@@ -33,6 +33,22 @@ dev: {
 - `useMockSteps=true`：同步步数提交固定 `mockSteps`。
 - 生产环境将 `ENV` 改为 `'prod'`，并配置 `prod.apiBaseUrl`、`useMockLogin=false`、`useMockSteps=false`。
 
+## HTTPS 隧道联调（方案 A）
+
+真机调试不能使用 `http://IP:3000` 时，先在后端机器运行：
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:3000
+```
+
+把输出的 `https://xxxx.trycloudflare.com` 填入 `config/index.js` 的 `TUNNEL_URL`，并把 `ENV` 改为 `'tunnel'`；同时后端设置：
+
+```bash
+PUBLIC_BASE_URL=https://xxxx.trycloudflare.com
+```
+
+重启后端，微信开发者工具勾选“不校验合法域名”后重新编译真机调试。隧道地址每次重启可能变化，仅用于联调，不要用于发布。
+
 ## 本地运行
 
 1. 启动后端（局域网联调需 `--host 0.0.0.0`）：

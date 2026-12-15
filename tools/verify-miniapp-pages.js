@@ -278,7 +278,10 @@ async function main() {
   couponPage.onLoad();
   couponPage.onShow();
   await waitFor(
-    () => couponPage.data.loading === false && couponPage.data.list.length > 0,
+    () =>
+      couponPage.data.loading === false &&
+      couponPage.data.list.length > 0 &&
+      couponPage.data.balance === '0.66',
     'coupon load'
   );
   assert(couponPage.data.balance === '0.66');

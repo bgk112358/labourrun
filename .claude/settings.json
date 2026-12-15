@@ -12,7 +12,16 @@
       "Bash(pwd; printf *)",
       "Read(//tmp/**)",
       "Bash(node --check tools/verify-miniapp.js)",
-      "Bash(node --check tools/verify-miniapp-pages.js)"
+      "Bash(node --check tools/verify-miniapp-pages.js)",
+      "Bash(cloudflared --version)",
+      "Bash(curl -fsS --max-time 2 http://127.0.0.1:3000/healthz)",
+      "Bash(break)",
+      "Bash(curl -fsS --max-time 20 __TRACKED_VAR__/healthz)",
+      "Bash(curl -fsS --max-time 20 __TRACKED_VAR__/api/v1/challenges/current)",
+      "Bash(curl -fsS --max-time 20 https://photos-conferences-bedroom-florida.trycloudflare.com/healthz)",
+      "Bash(node -)",
+      "Bash(curl -sS -o /dev/null -w '%{http_code}\\\\n' --max-time 20 https://photos-conferences-bedroom-florida.trycloudflare.com/admin/)",
+      "Bash(node -e \"const c=require\\('./LabourRunMiniProgram/config/index.js'\\); console.log\\(c.env, c.apiBaseUrl, c.useMockLogin, c.useMockSteps\\)\")"
     ]
   }
 }
