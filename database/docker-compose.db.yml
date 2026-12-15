@@ -1,0 +1,33 @@
+name: labour-activities-db
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?set MARIADB_ROOT_PASSWORD in database/.env}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-labour_activities}
+      MARIADB_USER: ${MARIADB_USER:-app}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?set MARIADB_PASSWORD in database/.env}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+      - --bind-address=0.0.0.0
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      # 全新空库首次启动时执行 init/ 下的 SQL；恢复已有 dump 时先注释掉本行。
+      - ./init:/docker-entrypoint-initdb.d:ro
+    ports:
+      # 默认只绑本机，避免误暴露公网；独立 DB 机请在 database/.env 设置私网 IP。
+      - "${DB_BIND_IP:-127.0.0.1}:3306:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    stop_grace_period: 60s
+
+volumes:
+  mariadb_data:

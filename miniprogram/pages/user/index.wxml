@@ -1,0 +1,88 @@
+<view class="page page-user">
+  <view class="user-header">
+    <nav-bar title="我的" background="transparent" color="#FFFFFF" show-back="{{false}}" />
+    <view class="header-main">
+      <button class="avatar avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image wx:if="{{avatarDisplayUrl}}" class="avatar-image" src="{{avatarDisplayUrl}}" mode="aspectFill" />
+        <view wx:else class="avatar-fallback">{{avatarText}}</view>
+      </button>
+      <view class="user-info">
+        <view class="nickname">{{user.nickname || '微信用户'}}</view>
+        <view class="phone">{{phoneText}}</view>
+      </view>
+      <view class="edit-btn" bindtap="openProfile">编辑</view>
+    </view>
+
+    <view class="stats">
+      <view class="stat-item">
+        <text class="stat-num">{{stats.total}}</text>
+        <text class="stat-label">全部报名</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-num">{{stats.approved}}</text>
+        <text class="stat-label">已通过</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-num">{{stats.checkedIn}}</text>
+        <text class="stat-label">已签到</text>
+      </view>
+    </view>
+    <view class="white-arc"></view>
+  </view>
+
+  <view wx:if="{{!user.phone}}" class="phone-card">
+    <view class="phone-info">
+      <text class="phone-title">填写手机号</text>
+      <text class="phone-sub">报名、签到和活动通知都需要手机号</text>
+    </view>
+    <button class="phone-btn" bindtap="openProfile">去填写</button>
+  </view>
+
+  <view class="menu-card">
+    <view
+      class="menu-item"
+      wx:for="{{menus}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="onMenuTap"
+      hover-class="menu-hover"
+    >
+      <view class="menu-icon">{{item.icon}}</view>
+      <text class="menu-label">{{item.label}}</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view wx:if="{{isLoggedIn}}" class="logout" bindtap="logout">退出登录</view>
+
+  <view class="version">职工活动报名 v0.1.0</view>
+  <view class="safe-bottom"></view>
+</view>
+
+<view wx:if="{{profileVisible}}" class="modal-mask" bindtap="closeProfile">
+  <view class="modal" catchtap="noop">
+    <view class="modal-title">个人资料</view>
+    <view class="modal-field">
+      <text class="modal-label">昵称</text>
+      <input class="modal-input" type="nickname" value="{{profileForm.nickname}}" data-field="nickname" bindinput="onProfileInput" placeholder="请输入昵称" />
+    </view>
+    <view class="modal-field">
+      <text class="modal-label">手机号</text>
+      <input class="modal-input" type="number" maxlength="11" value="{{profileForm.phone}}" data-field="phone" bindinput="onProfileInput" placeholder="请输入手机号" />
+    </view>
+    <view class="modal-field">
+      <text class="modal-label">真实姓名</text>
+      <input class="modal-input" value="{{profileForm.realName}}" data-field="realName" bindinput="onProfileInput" placeholder="请输入真实姓名" />
+    </view>
+    <view class="modal-field">
+      <text class="modal-label">工会会员号</text>
+      <input class="modal-input" value="{{profileForm.memberNo}}" data-field="memberNo" bindinput="onProfileInput" placeholder="选填，部分活动需要" />
+    </view>
+    <view class="modal-actions">
+      <view class="modal-cancel" bindtap="closeProfile">取消</view>
+      <view class="modal-save" bindtap="saveProfile">保存</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,75 @@
+name: labour-activities
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      - labour-net
+    stop_grace_period: 60s
+
+  api:
+    image: labour-api:${APP_VERSION:-0.1.0}
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: prod
+      TZ: Asia/Shanghai
+      DATABASE_URL: mysql+aiomysql://${MARIADB_USER}:${MARIADB_PASSWORD}@db:3306/${MARIADB_DATABASE}?charset=utf8mb4
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads_data:/app/uploads
+    expose:
+      - "3307"
+    networks:
+      - labour-net
+    stop_grace_period: 30s
+
+  web:
+    image: labour-web:${APP_VERSION:-0.1.0}
+    build:
+      context: ./admin-web
+      dockerfile: Dockerfile
+      args:
+        NPM_REGISTRY: https://registry.npmmirror.com
+        VITE_TENCENT_MAP_KEY: ${VITE_TENCENT_MAP_KEY:-}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3308:3308"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - labour-net
+
+volumes:
+  mariadb_data:
+  uploads_data:
+
+networks:
+  labour-net:
+    driver: bridge

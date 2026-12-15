@@ -1,0 +1,43 @@
+# secrets / local environment
+.env
+.env.*
+!.env.example
+!**/.env.example
+!**/.env.*.example
+
+# TLS certificates
+certs/*.key
+certs/*.pem
+
+# local backups
+backups/
+database/backup/
+database/backup/*.sql
+database/backup/*.sql.gz
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# local caches
+.pip-cache/
+
+# admin web
+admin-web/node_modules/
+admin-web/dist/
+admin-web/.npm/
+
+# local uploads
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# local tooling / OS files
+.claude/settings.local.json
+.idea/
+*.log
+.DS_Store
+Thumbs.db

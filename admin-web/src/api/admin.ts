@@ -1,0 +1,335 @@
+import http from './http'
+import type {
+  ActivityDetail,
+  ActivityStaffResponse,
+  AdminAccount,
+  AdminUserDetail,
+  AdminUserItem,
+  BlacklistEntry,
+  ActivityListItem,
+  AdminProfile,
+  Category,
+  CheckinItem,
+  CoverUploadResult,
+  CheckinStats,
+  ContentBanner,
+  ContentNotice,
+  DashboardStats,
+  FormInfo,
+  LoginResult,
+  LotteryState,
+  OperationLogItem,
+  PageResult,
+  RegistrationDetail,
+  RegistrationListItem,
+  RegistrationReport,
+  SessionInfo,
+} from './types'
+
+export async function login(username: string, password: string): Promise<LoginResult> {
+  const res = await http.post<LoginResult>('/auth/login', { username, password })
+  return res.data
+}
+
+export async function getMe(): Promise<AdminProfile> {
+  const res = await http.get<AdminProfile>('/auth/me')
+  return res.data
+}
+
+export async function getDashboard(): Promise<DashboardStats> {
+  const res = await http.get<DashboardStats>('/dashboard')
+  return res.data
+}
+
+export async function getCategories(): Promise<Category[]> {
+  const res = await http.get<Category[]>('/categories')
+  return res.data
+}
+
+export async function getActivities(params: Record<string, unknown>): Promise<{ list: ActivityListItem[]; page: number; pageSize: number; total: number }> {
+  const res = await http.get('/activities', { params })
+  return res.data
+}
+
+export async function getActivity(id: string): Promise<ActivityDetail> {
+  const res = await http.get<ActivityDetail>(`/activities/${id}`)
+  return res.data
+}
+
+export async function createActivity(payload: Record<string, unknown>): Promise<ActivityDetail> {
+  const res = await http.post<ActivityDetail>('/activities', payload)
+  return res.data
+}
+
+export async function updateActivity(id: string, payload: Record<string, unknown>): Promise<ActivityDetail> {
+  const res = await http.put<ActivityDetail>(`/activities/${id}`, payload)
+  return res.data
+}
+
+export async function publishActivity(id: string): Promise<ActivityDetail> {
+  const res = await http.post<ActivityDetail>(`/activities/${id}/publish`)
+  return res.data
+}
+
+export async function offlineActivity(id: string): Promise<ActivityDetail> {
+  const res = await http.post<ActivityDetail>(`/activities/${id}/offline`)
+  return res.data
+}
+
+export async function deleteActivity(id: string): Promise<void> {
+  await http.delete(`/activities/${id}`)
+}
+
+export async function getSessions(activityId: string): Promise<SessionInfo[]> {
+  const res = await http.get<SessionInfo[]>(`/activities/${activityId}/sessions`)
+  return res.data
+}
+
+export async function createSession(activityId: string, payload: Record<string, unknown>): Promise<SessionInfo> {
+  const res = await http.post<SessionInfo>(`/activities/${activityId}/sessions`, payload)
+  return res.data
+}
+
+export async function updateSession(id: string, payload: Record<string, unknown>): Promise<SessionInfo> {
+  const res = await http.put<SessionInfo>(`/sessions/${id}`, payload)
+  return res.data
+}
+
+export async function deleteSession(id: string): Promise<void> {
+  await http.delete(`/sessions/${id}`)
+}
+
+export async function getForm(activityId: string): Promise<FormInfo | null> {
+  const res = await http.get<FormInfo | null>(`/activities/${activityId}/form`)
+  return res.data
+}
+
+export async function saveForm(activityId: string, payload: Record<string, unknown>): Promise<FormInfo> {
+  const res = await http.put<FormInfo>(`/activities/${activityId}/form`, payload)
+  return res.data
+}
+
+export async function publishForm(activityId: string): Promise<FormInfo> {
+  const res = await http.post<FormInfo>(`/activities/${activityId}/form/publish`)
+  return res.data
+}
+
+export async function getRegistrations(params: Record<string, unknown>): Promise<{ list: RegistrationListItem[]; page: number; pageSize: number; total: number }> {
+  const res = await http.get('/registrations', { params })
+  return res.data
+}
+
+export async function getRegistrationReport(
+  params: Record<string, unknown>,
+): Promise<RegistrationReport> {
+  const res = await http.get<RegistrationReport>('/registrations/report', { params })
+  return res.data
+}
+
+export async function exportRegistrationReportExcel(
+  params: Record<string, unknown>,
+): Promise<{ blob: Blob; filename: string }> {
+  const res = await http.get<Blob>('/registrations/report/export', {
+    params,
+    responseType: 'blob',
+  })
+  const blob = res.data
+  if (blob.type.includes('application/json')) {
+    const text = await blob.text()
+    let body: { message?: string } = {}
+    try {
+      body = JSON.parse(text)
+    } catch {
+      throw new Error('导出失败')
+    }
+    throw new Error(body.message || '导出失败')
+  }
+  const disposition = String(res.headers?.['content-disposition'] || '')
+  const match = disposition.match(/filename\*=UTF-8''([^;]+)/i)
+  const filename = match ? decodeURIComponent(match[1]) : 'registration-report.xlsx'
+  return { blob, filename }
+}
+
+export async function getRegistration(id: string): Promise<RegistrationDetail> {
+  const res = await http.get<RegistrationDetail>(`/registrations/${id}`)
+  return res.data
+}
+
+export async function auditRegistration(id: string, payload: Record<string, unknown>): Promise<RegistrationDetail> {
+  const res = await http.post<RegistrationDetail>(`/registrations/${id}/audit`, payload)
+  return res.data
+}
+
+export async function cancelRegistration(id: string, payload: Record<string, unknown>): Promise<RegistrationDetail> {
+  const res = await http.post<RegistrationDetail>(`/registrations/${id}/cancel`, payload)
+  return res.data
+}
+
+export async function getCheckins(params: Record<string, unknown>): Promise<{ list: CheckinItem[]; page: number; pageSize: number; total: number }> {
+  const res = await http.get('/check-ins', { params })
+  return res.data
+}
+
+export async function manualCheckin(payload: Record<string, unknown>): Promise<CheckinItem> {
+  const res = await http.post<CheckinItem>('/check-ins/manual', payload)
+  return res.data
+}
+
+export async function getCheckinStats(activityId: string, sessionId?: string): Promise<CheckinStats> {
+  const res = await http.get<CheckinStats>(`/activities/${activityId}/checkin-stats`, {
+    params: sessionId ? { sessionId } : {},
+  })
+  return res.data
+}
+
+export async function getUsers(params: Record<string, unknown>): Promise<PageResult<AdminUserItem>> {
+  const res = await http.get('/users', { params })
+  return res.data
+}
+
+export async function getUserDetail(id: string): Promise<AdminUserDetail> {
+  const res = await http.get<AdminUserDetail>(`/users/${id}`)
+  return res.data
+}
+
+export async function getBlacklist(params: Record<string, unknown>): Promise<PageResult<BlacklistEntry>> {
+  const res = await http.get('/blacklist', { params })
+  return res.data
+}
+
+export async function addBlacklist(payload: Record<string, unknown>): Promise<BlacklistEntry> {
+  const res = await http.post<BlacklistEntry>('/blacklist', payload)
+  return res.data
+}
+
+export async function removeBlacklist(id: string): Promise<void> {
+  await http.delete(`/blacklist/${id}`)
+}
+
+export async function uploadActivityCover(file: File): Promise<CoverUploadResult> {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await http.post<CoverUploadResult>('/files/cover', form)
+  return res.data
+}
+
+export async function freezeActivity(id: string): Promise<ActivityDetail> {
+  const res = await http.post<ActivityDetail>(`/activities/${id}/freeze`)
+  return res.data
+}
+
+export async function unfreezeActivity(id: string): Promise<ActivityDetail> {
+  const res = await http.post<ActivityDetail>(`/activities/${id}/unfreeze`)
+  return res.data
+}
+
+export async function getAdmins(): Promise<AdminAccount[]> {
+  const res = await http.get<AdminAccount[]>('/admins')
+  return res.data
+}
+
+export async function updateAdminRoles(id: string, roleCodes: string[]): Promise<AdminAccount> {
+  const res = await http.put<AdminAccount>(`/admins/${id}/roles`, { roleCodes })
+  return res.data
+}
+
+export interface ChangePasswordResult {
+  success: boolean
+  token: string
+  admin: AdminProfile
+}
+
+export async function createAdmin(payload: Record<string, unknown>): Promise<AdminAccount> {
+  const res = await http.post<AdminAccount>('/admins', payload)
+  return res.data
+}
+
+export async function changeMyPassword(oldPassword: string, newPassword: string): Promise<ChangePasswordResult> {
+  const res = await http.put<ChangePasswordResult>('/auth/password', { oldPassword, newPassword })
+  return res.data
+}
+
+export async function uploadBannerImage(file: File): Promise<CoverUploadResult> {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await http.post<CoverUploadResult>('/files/banner', form)
+  return res.data
+}
+
+export async function getBanners(): Promise<ContentBanner[]> {
+  const res = await http.get<ContentBanner[]>('/content/banners')
+  return res.data
+}
+
+export async function createBanner(payload: Record<string, unknown>): Promise<ContentBanner> {
+  const res = await http.post<ContentBanner>('/content/banners', payload)
+  return res.data
+}
+
+export async function updateBanner(id: string, payload: Record<string, unknown>): Promise<ContentBanner> {
+  const res = await http.put<ContentBanner>(`/content/banners/${id}`, payload)
+  return res.data
+}
+
+export async function deleteBanner(id: string): Promise<void> {
+  await http.delete(`/content/banners/${id}`)
+}
+
+export async function getNotices(): Promise<ContentNotice[]> {
+  const res = await http.get<ContentNotice[]>('/content/notices')
+  return res.data
+}
+
+export async function createNotice(payload: Record<string, unknown>): Promise<ContentNotice> {
+  const res = await http.post<ContentNotice>('/content/notices', payload)
+  return res.data
+}
+
+export async function updateNotice(id: string, payload: Record<string, unknown>): Promise<ContentNotice> {
+  const res = await http.put<ContentNotice>(`/content/notices/${id}`, payload)
+  return res.data
+}
+
+export async function deleteNotice(id: string): Promise<void> {
+  await http.delete(`/content/notices/${id}`)
+}
+
+export async function setAdminStatus(id: string, status: 'normal' | 'disabled'): Promise<AdminAccount> {
+  const res = await http.put<AdminAccount>(`/admins/${id}/status`, { status })
+  return res.data
+}
+
+export async function resetAdminPassword(id: string, password: string): Promise<AdminAccount> {
+  const res = await http.post<AdminAccount>(`/admins/${id}/reset-password`, { password })
+  return res.data
+}
+
+export async function getActivityStaff(activityId: string): Promise<ActivityStaffResponse> {
+  const res = await http.get<ActivityStaffResponse>(`/activities/${activityId}/staff`)
+  return res.data
+}
+
+export async function saveActivityStaff(
+  activityId: string,
+  items: { adminId: string; staffRole: string }[],
+): Promise<ActivityStaffResponse> {
+  const res = await http.put<ActivityStaffResponse>(`/activities/${activityId}/staff`, { items })
+  return res.data
+}
+
+export async function getLotteryState(activityId: string): Promise<LotteryState> {
+  const res = await http.get<LotteryState>(`/lotteries/${activityId}`)
+  return res.data
+}
+
+export async function drawLottery(activityId: string, sessionId?: string | null): Promise<LotteryState> {
+  const res = await http.post<LotteryState>(`/lotteries/${activityId}/draw`, {
+    sessionId: sessionId || null,
+  })
+  return res.data
+}
+
+export async function getOperationLogs(params: Record<string, unknown>): Promise<PageResult<OperationLogItem>> {
+  const res = await http.get<PageResult<OperationLogItem>>('/logs', { params })
+  return res.data
+}

@@ -1,0 +1,33 @@
+from fastapi import APIRouter
+
+from app.api.admin.endpoints import (
+    activities,
+    admins,
+    auth,
+    blacklist,
+    categories,
+    checkins,
+    content,
+    dashboard,
+    files,
+    logs,
+    lottery,
+    registrations,
+    users,
+)
+
+admin_router = APIRouter()
+admin_router.include_router(auth.router)
+admin_router.include_router(dashboard.router)
+admin_router.include_router(categories.router)
+admin_router.include_router(activities.router)
+admin_router.include_router(activities.sessions_router)
+admin_router.include_router(registrations.router)
+admin_router.include_router(checkins.router)
+admin_router.include_router(users.router)
+admin_router.include_router(blacklist.router)
+admin_router.include_router(files.router)
+admin_router.include_router(content.router)
+admin_router.include_router(lottery.router)
+admin_router.include_router(logs.router)
+admin_router.include_router(admins.router)

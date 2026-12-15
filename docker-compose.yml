@@ -1,0 +1,69 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: labour-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      # 首次初始化执行 database/init/ 下的 V1/V2；已有数据卷时不会重复执行
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - labour-net
+
+  app:
+    image: python:3.12-slim
+    container_name: labour-app
+    working_dir: /workspace
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+      TZ: Asia/Shanghai
+      PYTHONUNBUFFERED: "1"
+      PIP_CACHE_DIR: /tmp/pip-cache
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      APP_ENV: ${APP_ENV:-dev}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      SNOWFLAKE_WORKER_ID: ${SNOWFLAKE_WORKER_ID:-1}
+      ADMIN_INIT_USERNAME: ${ADMIN_INIT_USERNAME:-admin}
+      ADMIN_INIT_PASSWORD: ${ADMIN_INIT_PASSWORD:-}
+      DATABASE_URL: mysql+aiomysql://${MARIADB_USER}:${MARIADB_PASSWORD}@db:3306/${MARIADB_DATABASE}?charset=utf8mb4
+    volumes:
+      # 后端源码目录与容器 /workspace 双向共享
+      - ./backend:/workspace
+      # 本地上传文件
+      - ./backend/uploads:/workspace/uploads
+      # pip 缓存，避免每次重建容器都重新下载
+      - ./.pip-cache:/tmp/pip-cache
+    ports:
+      - "${APP_PORT:-8000}:3307"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["bash", "scripts/dev-entrypoint.sh"]
+    init: true
+    networks:
+      - labour-net
+
+volumes:
+  mariadb_data:
+
+networks:
+  labour-net:
+    driver: bridge

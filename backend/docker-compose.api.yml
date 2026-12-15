@@ -1,0 +1,25 @@
+name: labour-api
+
+services:
+  api:
+    image: labour-api:${APP_VERSION:-0.1.0}
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: prod
+      TZ: Asia/Shanghai
+    volumes:
+      - uploads_data:/app/uploads
+    ports:
+      # 默认只允许宿主机回环访问，由 host Nginx 或本机 web 容器反代。
+      # 独立 web 机器需要访问时，改成该机器可达的私网 IP，并限制防火墙。
+      - "${API_BIND_IP:-127.0.0.1}:3307:3307"
+    stop_grace_period: 30s
+
+volumes:
+  uploads_data:
+
+networks:
+  default:
+    name: labour-api-net

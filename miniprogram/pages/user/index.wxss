@@ -1,0 +1,280 @@
+.page-user {
+  background: #F7F7F7;
+}
+.user-header {
+  position: relative;
+  height: 500rpx;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F4533F 0%, #F86A52 55%, #F98C76 100%);
+}
+.header-main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 24rpx 40rpx 0;
+}
+.avatar {
+  flex: none;
+  width: 130rpx;
+  height: 130rpx;
+  margin-right: 24rpx;
+  border: 4rpx solid rgba(255, 255, 255, .85);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #FFE0C4;
+}
+.avatar-btn {
+  padding: 0;
+  margin-right: 24rpx;
+  line-height: 1;
+  background: transparent;
+  border: none;
+  overflow: hidden;
+}
+.avatar-btn::after {
+  border: none;
+}
+.avatar-image {
+  width: 130rpx;
+  height: 130rpx;
+}
+.avatar-fallback {
+  width: 130rpx;
+  height: 130rpx;
+  color: #E93B33;
+  font-size: 56rpx;
+  font-weight: 700;
+  line-height: 130rpx;
+  text-align: center;
+}
+.user-info {
+  flex: 1;
+  min-width: 0;
+}
+.nickname {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.phone {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, .82);
+}
+.edit-btn {
+  flex: none;
+  padding: 10rpx 24rpx;
+  border: 2rpx solid rgba(255, 255, 255, .6);
+  border-radius: 999rpx;
+  color: #FFFFFF;
+  font-size: 22rpx;
+}
+.stats {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100rpx;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+.stat-item {
+  width: 210rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.stat-num {
+  font-size: 56rpx;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #FFFFFF;
+}
+.stat-label {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, .82);
+}
+.stat-divider {
+  width: 2rpx;
+  height: 62rpx;
+  margin-top: 8rpx;
+  background: rgba(255, 255, 255, .4);
+}
+.white-arc {
+  position: absolute;
+  left: -10%;
+  bottom: -80rpx;
+  width: 120%;
+  height: 170rpx;
+  border-radius: 50% 50% 0 0;
+  background: #F7F7F7;
+  z-index: 1;
+}
+
+/* 手机号 */
+.phone-card {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  margin: -28rpx 30rpx 0;
+  padding: 24rpx 28rpx;
+  background: #FFF7E3;
+  border-radius: 20rpx;
+}
+.phone-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.phone-title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #B77900;
+}
+.phone-sub {
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  color: #B77900;
+  opacity: .8;
+}
+.phone-btn {
+  margin: 0;
+  padding: 0 24rpx;
+  height: 60rpx;
+  border-radius: 999rpx;
+  background: #F5A623;
+  color: #FFFFFF;
+  font-size: 23rpx;
+  line-height: 60rpx;
+}
+.phone-btn::after {
+  border: none;
+}
+
+/* 菜单 */
+.menu-card {
+  margin: 24rpx 30rpx 0;
+  padding: 0 28rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, .04);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  height: 104rpx;
+  border-bottom: 2rpx solid #F5F5F5;
+}
+.menu-item:last-child {
+  border-bottom: none;
+}
+.menu-hover {
+  opacity: .7;
+}
+.menu-icon {
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 20rpx;
+  border-radius: 16rpx;
+  background: #FFF0EE;
+  color: #E93B33;
+  font-size: 30rpx;
+  line-height: 56rpx;
+  text-align: center;
+}
+.menu-label {
+  flex: 1;
+  font-size: 28rpx;
+  color: #1A1A1A;
+}
+.menu-arrow {
+  color: #CCCCCC;
+  font-size: 38rpx;
+}
+.logout {
+  margin: 28rpx 30rpx 0;
+  height: 88rpx;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  color: #E93B33;
+  font-size: 28rpx;
+  line-height: 88rpx;
+  text-align: center;
+}
+.version {
+  padding: 30rpx 0;
+  text-align: center;
+  font-size: 21rpx;
+  color: #BBBBBB;
+}
+
+/* 资料弹窗 */
+.modal-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, .45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal {
+  width: 620rpx;
+  padding: 34rpx 30rpx 28rpx;
+  background: #FFFFFF;
+  border-radius: 26rpx;
+}
+.modal-title {
+  margin-bottom: 24rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+  text-align: center;
+}
+.modal-field {
+  margin-bottom: 18rpx;
+}
+.modal-label {
+  display: block;
+  margin-bottom: 8rpx;
+  font-size: 24rpx;
+  color: #666666;
+}
+.modal-input {
+  width: 100%;
+  height: 78rpx;
+  padding: 0 20rpx;
+  border-radius: 14rpx;
+  background: #F7F8FA;
+  font-size: 26rpx;
+}
+.modal-actions {
+  display: flex;
+  gap: 18rpx;
+  margin-top: 26rpx;
+}
+.modal-cancel, .modal-save {
+  flex: 1;
+  height: 78rpx;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  line-height: 78rpx;
+  text-align: center;
+}
+.modal-cancel {
+  background: #F2F2F2;
+  color: #666666;
+}
+.modal-save {
+  background: #E93B33;
+  color: #FFFFFF;
+  font-weight: 600;
+}

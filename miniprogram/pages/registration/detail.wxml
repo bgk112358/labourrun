@@ -1,0 +1,62 @@
+<nav-bar title="报名详情" />
+
+<view wx:if="{{loading}}" class="loading-page">加载中...</view>
+
+<view wx:elif="{{registration}}" class="page page-registration">
+  <view class="status-hero {{registration.statusClass}}">
+    <view class="status-top">
+      <text class="status-title">{{registration.statusText}}</text>
+      <text class="status-no">{{registration.registrationNo}}</text>
+    </view>
+    <text class="status-desc">{{statusDesc}}</text>
+  </view>
+
+  <view class="activity-card" bindtap="goActivity">
+    <view class="activity-cover theme-{{registration.activityTheme}}">
+      <text class="activity-emoji">{{registration.activityEmoji}}</text>
+    </view>
+    <view class="activity-body">
+      <view class="activity-title">{{registration.activityTitle}}</view>
+      <view class="activity-meta">{{registration.activityStartText}}</view>
+      <view class="activity-meta">{{registration.activityLocation}}</view>
+      <view wx:if="{{registration.sessionName}}" class="activity-meta">场次：{{registration.sessionName}}</view>
+    </view>
+    <view class="activity-arrow">›</view>
+  </view>
+
+  <view class="card section">
+    <view class="card-title">报名信息</view>
+    <view class="entry" wx:for="{{formEntries}}" wx:key="label">
+      <text class="entry-label">{{item.label}}</text>
+      <text class="entry-value">{{item.value}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{registration.auditRemark}}" class="card section">
+    <view class="card-title">审核备注</view>
+    <text class="remark">{{registration.auditRemark}}</text>
+  </view>
+
+  <view wx:if="{{checkinInfo || checkinCode}}" class="card section checkin-card">
+    <view class="card-title">签到信息</view>
+    <view wx:if="{{checkinCode}}" class="checkin-code">{{checkinCode}}</view>
+    <view wx:if="{{checkinInfo}}" class="checkin-meta">
+      已签到：{{checkinInfo.checkedInAt}}
+    </view>
+    <view wx:if="{{checkinCode && !checkinInfo}}" class="checkin-tip">
+      到场后向工作人员出示此签到码
+    </view>
+  </view>
+
+  <view class="reg-actions">
+    <view wx:if="{{registration.canCancel}}" class="btn-ghost" bindtap="cancel">取消报名</view>
+    <view class="btn-primary" bindtap="goActivity">查看活动</view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>
+
+<view wx:else class="empty">
+  <view class="empty-icon">!</view>
+  <text>报名记录不存在</text>
+</view>

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>职工活动报名小程序用户使用说明书</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #e5e7eb;
+  }
+  body {
+    padding: 18px 0;
+    overflow-x: auto;
+  }
+  .a4-page {
+    box-sizing: border-box;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 18px auto;
+    padding: 16mm 15mm 18mm 15mm;
+    background: #ffffff;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
+  }
+  @page {
+    size: A4;
+    margin: 16mm 15mm 18mm 15mm;
+  }
+  @media print {
+    html, body {
+      padding: 0;
+      background: #ffffff;
+      overflow: visible;
+    }
+    .a4-page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="a4-page">
+<style>
+@page {
+  size: A4;
+  margin: 16mm 15mm 18mm 15mm;
+}
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.8;
+  color: #222222;
+}
+
+h1 {
+  font-size: 21pt;
+  margin: 0 0 7mm 0;
+  padding-bottom: 3mm;
+  border-bottom: 2px solid #303133;
+  page-break-after: avoid;
+}
+
+h2 {
+  font-size: 15pt;
+  margin: 7mm 0 3mm 0;
+  padding-left: 3mm;
+  border-left: 4px solid #e93b33;
+  page-break-after: avoid;
+}
+
+h3 {
+  font-size: 12pt;
+  margin: 5mm 0 2mm 0;
+  color: #1f5fa8;
+  page-break-after: avoid;
+}
+
+p, ul, ol {
+  margin: 2mm 0;
+}
+
+table {
+  width: 100%;
+  margin: 3mm 0 5mm 0;
+  border-collapse: collapse;
+  font-size: 9pt;
+  page-break-inside: auto;
+}
+
+th, td {
+  padding: 2mm 2.8mm;
+  border: 0.3mm solid #c5ccd3;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+th {
+  background: #fff1ef;
+  font-weight: 600;
+  text-align: left;
+}
+
+tr {
+  page-break-inside: avoid;
+}
+
+blockquote {
+  margin: 3mm 0;
+  padding: 2mm 4mm;
+  border-left: 3px solid #e93b33;
+  background: #fff7f6;
+}
+
+.tip {
+  margin: 3mm 0;
+  padding: 2.5mm 4mm;
+  border-left: 3px solid #409eff;
+  background: #f4f9ff;
+}
+
+.page-break {
+  page-break-before: always;
+  break-before: page;
+}
+
+.cover {
+  min-height: 235mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.cover h1 {
+  border: none;
+  font-size: 27pt;
+  margin-bottom: 5mm;
+  color: #1f2329;
+}
+
+.cover .subtitle {
+  font-size: 17pt;
+  color: #e93b33;
+  margin-bottom: 16mm;
+}
+
+.cover .meta {
+  color: #606266;
+  font-size: 11pt;
+  line-height: 2;
+}
+
+@media print {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+</style>
+<div class="cover">
+<h1>
+职工活动报名小程序
+</h1>
+<div class="subtitle">
+用户使用说明书
+</div>
+<div class="meta">
+<pre><code>适用对象：参加活动的职工、市民用户&lt;br /&gt;
+使用入口：微信小程序&lt;br /&gt;
+文档版本：v1.0&lt;br /&gt;
+日期：2026-12-15</code></pre>
+</div>
+</div>
+<div class="page-break">
+
+</div>
+<h1 id="欢迎使用">1. 欢迎使用</h1>
+<p>“职工活动报名”小程序用于查看活动、在线报名、查看报名结果和了解活动信息。</p>
+<p>使用小程序可以：</p>
+<ul>
+<li>浏览近期活动</li>
+<li>查看活动详情、地点和地图导航</li>
+<li>选择活动场次</li>
+<li>填写报名信息并提交报名</li>
+<li>查看报名状态和报名记录</li>
+<li>修改个人资料、头像和手机号</li>
+<li>查看活动图集、公告和活动介绍</li>
+<li>将活动分享给朋友</li>
+</ul>
+<p>小程序使用微信身份自动登录，不需要单独注册账号，也不需要记住密码。</p>
+<h2 id="使用前的准备">1.1 使用前的准备</h2>
+<p>建议在报名前先完善个人信息：</p>
+<ul>
+<li>手机号</li>
+<li>真实姓名</li>
+<li>工会会员号（部分活动要求填写）</li>
+</ul>
+<p>进入方式：</p>
+<pre class="text"><code>底部导航 → 我的 → 编辑</code></pre>
+<p>填写后点击“保存”。</p>
+<blockquote>
+<p>如果只是浏览活动，不填写个人资料也可以查看活动信息；正式报名时根据活动表单要求填写。</p>
+</blockquote>
+<hr />
+<h1 id="快速开始">2. 快速开始</h1>
+<h2 id="打开小程序">2.1 打开小程序</h2>
+<ol type="1">
+<li>在微信中打开“职工活动报名”小程序</li>
+<li>等待首页加载</li>
+<li>底部导航显示：</li>
+</ol>
+<pre class="text"><code>首页    报名    我的</code></pre>
+<ul>
+<li>首页：浏览和搜索活动</li>
+<li>报名：查看自己的报名记录</li>
+<li>我的：个人资料和报名统计</li>
+</ul>
+<h2 id="首页可以做什么">2.2 首页可以做什么</h2>
+<p>首页包括：</p>
+<ul>
+<li>顶部 Banner 活动推荐</li>
+<li>活动公告</li>
+<li>搜索框</li>
+<li>活动分类</li>
+<li>近期活动列表</li>
+</ul>
+<h3 id="查看-banner">查看 Banner</h3>
+<ul>
+<li>如果 Banner 对应某个活动，点击后会进入该活动详情</li>
+<li>如果 Banner 是外部链接，点击后会复制链接并提示</li>
+</ul>
+<h3 id="查看公告">查看公告</h3>
+<ul>
+<li>首页公告条显示最新滚动公告</li>
+<li>点击公告条可查看完整内容</li>
+<li>如果发布的是弹窗公告，首次进入首页会弹出提示，关闭后不会重复弹出</li>
+</ul>
+<h3 id="搜索活动">搜索活动</h3>
+<ol type="1">
+<li>点击首页搜索框</li>
+<li>输入活动名称关键词</li>
+<li>点击“搜索”或键盘上的搜索按钮</li>
+</ol>
+<h3 id="按分类查看">按分类查看</h3>
+<ol type="1">
+<li>在搜索框下方选择活动分类</li>
+<li>活动列表只显示该分类的活动</li>
+<li>如需查看全部，重新选择“全部”分类或清空条件</li>
+</ol>
+<h3 id="刷新和加载更多">刷新和加载更多</h3>
+<ul>
+<li>页面下拉可以刷新活动列表</li>
+<li>滑到页面底部会继续加载更多活动</li>
+</ul>
+<hr />
+<h1 id="查看活动详情">3. 查看活动详情</h1>
+<p>在首页点击任意活动卡片，进入活动详情页。</p>
+<h2 id="活动详情包含的信息">3.1 活动详情包含的信息</h2>
+<p>页面通常包括：</p>
+<ul>
+<li>活动封面</li>
+<li>活动标题和副标题</li>
+<li>活动状态</li>
+<li>活动时间</li>
+<li>报名截止时间</li>
+<li>活动地点</li>
+<li>报名名额和剩余名额</li>
+<li>活动场次</li>
+<li>活动地点地图</li>
+<li>活动简介</li>
+<li>活动介绍</li>
+<li>活动图集</li>
+<li>主办方和联系方式</li>
+</ul>
+<h2 id="活动状态说明">3.2 活动状态说明</h2>
+<table>
+<thead>
+<tr class="header">
+<th>页面显示</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>未开始</td>
+<td>还没有到报名开始时间</td>
+</tr>
+<tr class="even">
+<td>报名中</td>
+<td>当前可以报名</td>
+</tr>
+<tr class="odd">
+<td>可候补</td>
+<td>名额已满，但可以加入候补</td>
+</tr>
+<tr class="even">
+<td>已满</td>
+<td>名额已满，当前不能直接报名</td>
+</tr>
+<tr class="odd">
+<td>报名截止</td>
+<td>已过报名截止时间</td>
+</tr>
+<tr class="even">
+<td>进行中</td>
+<td>活动正在进行</td>
+</tr>
+<tr class="odd">
+<td>已结束</td>
+<td>活动已经结束</td>
+</tr>
+<tr class="even">
+<td>已取消</td>
+<td>活动已取消</td>
+</tr>
+</tbody>
+</table>
+<h2 id="选择场次">3.3 选择场次</h2>
+<p>如果活动分为多个场次：</p>
+<ul>
+<li>页面会显示“选择场次”</li>
+<li>每个场次显示名称、时间、剩余名额</li>
+<li>点击场次卡片可以选中</li>
+<li>选中后，场次卡片边框和圆点会变化</li>
+<li>报名时会使用当前选中的场次</li>
+</ul>
+<h2 id="查看地图和导航">3.4 查看地图和导航</h2>
+<p>活动设置地点后，页面会显示“活动地点”区域。</p>
+<h3 id="有地图时">有地图时</h3>
+<ul>
+<li>页面中显示地图和地点标记</li>
+<li>地图下方显示地点名称和详细地址</li>
+<li>点击“打开地图导航”会打开微信内置地图</li>
+<li>在微信地图中可以继续使用导航功能</li>
+</ul>
+<h3 id="没有地图时">没有地图时</h3>
+<ul>
+<li>页面只显示地点名称和地址</li>
+<li>可以点击“复制地址”</li>
+<li>把地址粘贴到地图应用中查看</li>
+</ul>
+<blockquote>
+<p>如果选择了不同场次，页面上的地图和地点可能会随场次地点变化。</p>
+</blockquote>
+<h2 id="查看活动图集">3.5 查看活动图集</h2>
+<ul>
+<li>活动有多张图片时，页面显示“活动图集”</li>
+<li>图片以网格排列</li>
+<li>点击任意图片可以放大查看</li>
+<li>可以左右滑动查看其他图片</li>
+</ul>
+<h2 id="联系主办方">3.6 联系主办方</h2>
+<p>活动详情页显示主办方、联系人、联系电话等信息。</p>
+<p>如有活动内容、集合地点、材料准备等问题，请通过页面提供的主办方信息联系工作人员。</p>
+<h2 id="分享活动">3.7 分享活动</h2>
+<ol type="1">
+<li>点击小程序右上角“···”</li>
+<li>选择“转发”</li>
+<li>选择要分享的微信好友</li>
+</ol>
+<p>分享内容会带上活动标题，朋友点击后可以进入活动详情。</p>
+<hr />
+<div class="page-break">
+
+</div>
+<h1 id="报名活动">4. 报名活动</h1>
+<h2 id="报名前检查">4.1 报名前检查</h2>
+<p>报名前请确认：</p>
+<ul>
+<li>活动处于“报名中”或可报名状态</li>
+<li>已选择正确的活动场次</li>
+<li>已准备好报名需要填写的信息</li>
+<li>活动要求会员号时，已经填写工会会员号</li>
+</ul>
+<h2 id="进入报名页面">4.2 进入报名页面</h2>
+<p>操作步骤：</p>
+<ol type="1">
+<li>打开活动详情</li>
+<li>选择场次（如果活动有多个场次）</li>
+<li>点击页面底部的“立即报名”</li>
+<li>进入“填写报名信息”页面</li>
+</ol>
+<h2 id="填写报名信息">4.3 填写报名信息</h2>
+<p>报名表单由主办方根据活动需要配置，可能包含以下内容：</p>
+<ul>
+<li>姓名</li>
+<li>手机号</li>
+<li>身份证号</li>
+<li>工作单位</li>
+<li>选择项</li>
+<li>日期</li>
+<li>地区</li>
+<li>图片</li>
+<li>附件</li>
+<li>协议勾选</li>
+<li>补充说明</li>
+</ul>
+<p>标有红色“*”或“必填”的字段必须填写。</p>
+<h3 id="手机号">手机号</h3>
+<ul>
+<li>需要填写 11 位手机号</li>
+<li>手机号会用于活动联系、签到和报名信息核对</li>
+<li>格式不正确时页面会提示</li>
+</ul>
+<h3 id="身份证号">身份证号</h3>
+<ul>
+<li>身份证号按页面提示填写</li>
+<li>格式不正确时页面会提示</li>
+</ul>
+<h3 id="日期和时间">日期和时间</h3>
+<ul>
+<li>日期字段点击后选择日期</li>
+<li>日期时间字段分别选择日期和时间</li>
+</ul>
+<h3 id="地区选择">地区选择</h3>
+<ul>
+<li>点击地区字段</li>
+<li>依次选择省、市、区</li>
+</ul>
+<h3 id="单选多选下拉">单选、多选、下拉</h3>
+<ul>
+<li>单选：只能选择一个选项</li>
+<li>多选：可以选择多个选项</li>
+<li>下拉：点击后从列表中选择</li>
+</ul>
+<h3 id="条件字段">条件字段</h3>
+<p>如果主办方设置条件字段：</p>
+<ul>
+<li>先填写某个前置字段</li>
+<li>满足条件时，相关字段才会显示</li>
+<li>不满足条件时，相关字段会隐藏</li>
+<li>隐藏的字段不需要填写</li>
+</ul>
+<h3 id="图片上传">图片上传</h3>
+<ol type="1">
+<li>在图片字段中点击“+”</li>
+<li>选择相册图片或拍照</li>
+<li>等待上传完成</li>
+<li>最多上传 3 张</li>
+<li>点击图片右上角“×”可以删除</li>
+</ol>
+<h3 id="附件上传">附件上传</h3>
+<ol type="1">
+<li>在附件字段中点击“上传附件”</li>
+<li>从微信聊天文件或其他文件中选择</li>
+<li>等待上传完成</li>
+<li>最多上传 3 个附件</li>
+<li>点击“删除”可以移除附件</li>
+</ol>
+<blockquote>
+<p>请上传与活动相关的材料；如果活动涉及敏感证件，请确认主办方要求后再上传。</p>
+</blockquote>
+<h3 id="协议勾选">协议勾选</h3>
+<ul>
+<li>页面底部有“我已阅读并同意《活动报名须知》”</li>
+<li>未勾选不能提交报名</li>
+<li>如果表单中有单独的协议字段，也需要按提示勾选</li>
+</ul>
+<h2 id="提交报名">4.4 提交报名</h2>
+<p>填写完成后：</p>
+<ol type="1">
+<li>检查所有必填项</li>
+<li>点击“提交报名”</li>
+<li>等待提交结果</li>
+</ol>
+<p>提交成功后进入“报名结果”页面；提交失败时页面会显示原因。</p>
+<h2 id="常见提交结果">4.5 常见提交结果</h2>
+<table>
+<thead>
+<tr class="header">
+<th>结果</th>
+<th>含义</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>报名成功</td>
+<td>免费先到先得活动已报名成功</td>
+<td>按时参加活动</td>
+</tr>
+<tr class="even">
+<td>待审核</td>
+<td>报名已提交，等待主办方审核</td>
+<td>在“我的报名”查看审核结果</td>
+</tr>
+<tr class="odd">
+<td>待抽签</td>
+<td>抽签制活动报名成功，等待抽签</td>
+<td>报名截止后查看中签结果</td>
+</tr>
+<tr class="even">
+<td>候补中</td>
+<td>当前名额已满，已加入候补</td>
+<td>等待有人取消后自动递补</td>
+</tr>
+<tr class="odd">
+<td>待支付</td>
+<td>活动需要支付</td>
+<td>按页面提示处理；如暂未开放支付请联系主办方</td>
+</tr>
+<tr class="even">
+<td>名额已满</td>
+<td>当前没有名额且未开启候补</td>
+<td>可关注后续活动</td>
+</tr>
+<tr class="odd">
+<td>报名未开始</td>
+<td>还没到报名时间</td>
+<td>到时间后再进入报名</td>
+</tr>
+<tr class="even">
+<td>报名已截止</td>
+<td>已经超过报名截止时间</td>
+<td>无法继续报名</td>
+</tr>
+<tr class="odd">
+<td>已报名，请勿重复提交</td>
+<td>当前微信已经报名该活动</td>
+<td>到“我的报名”查看</td>
+</tr>
+<tr class="even">
+<td>请联系工作人员报名</td>
+<td>当前信息不在线报名范围内</td>
+<td>请联系活动主办方</td>
+</tr>
+<tr class="odd">
+<td>需要填写工会会员号</td>
+<td>活动要求会员号</td>
+<td>到“我的”填写会员号后再报名</td>
+</tr>
+</tbody>
+</table>
+<h2 id="报名信息填错了怎么办">4.6 报名信息填错了怎么办</h2>
+<ul>
+<li>如果还没有超过报名截止时间，可以先取消报名，再重新填写</li>
+<li>取消方式：我的 → 报名 → 打开报名详情 → 取消报名</li>
+<li>如果页面没有取消按钮，或报名已截止，请联系主办方工作人员处理</li>
+<li>已签到、已截止或部分已支付状态的报名可能不能自行取消</li>
+<li>同一微信号在同一个活动下只能保留一条有效报名，不能重复提交</li>
+</ul>
+<hr />
+<div class="page-break">
+
+</div>
+<h1 id="查看报名记录">5. 查看报名记录</h1>
+<h2 id="进入我的报名">5.1 进入我的报名</h2>
+<p>点击底部导航：</p>
+<pre class="text"><code>报名</code></pre>
+<p>页面显示“我的报名”，包括：</p>
+<ul>
+<li>全部报名</li>
+<li>待审核</li>
+<li>已通过</li>
+<li>候补中</li>
+<li>已签到</li>
+<li>已取消</li>
+</ul>
+<p>点击顶部状态标签可以筛选不同状态的报名。</p>
+<h2 id="我的报名卡片">5.2 我的报名卡片</h2>
+<p>每条报名卡片显示：</p>
+<ul>
+<li>活动名称</li>
+<li>报名状态</li>
+<li>场次</li>
+<li>报名编号</li>
+<li>提交时间</li>
+</ul>
+<p>点击卡片进入报名详情。</p>
+<h2 id="报名详情">5.3 报名详情</h2>
+<p>报名详情页显示：</p>
+<ul>
+<li>当前报名状态</li>
+<li>报名编号</li>
+<li>活动信息</li>
+<li>活动地点</li>
+<li>场次</li>
+<li>报名时填写的内容</li>
+<li>审核备注（如有）</li>
+<li>签到信息（如有）</li>
+<li>取消报名按钮（符合条件时显示）</li>
+<li>查看活动按钮</li>
+</ul>
+<h2 id="报名状态说明">5.4 报名状态说明</h2>
+<table>
+<thead>
+<tr class="header">
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>待审核</td>
+<td>报名已提交，等待主办方审核</td>
+</tr>
+<tr class="even">
+<td>待支付</td>
+<td>报名需要支付，等待完成支付</td>
+</tr>
+<tr class="odd">
+<td>报名成功</td>
+<td>已通过审核或直接报名成功</td>
+</tr>
+<tr class="even">
+<td>候补中</td>
+<td>正在候补队列中，等待名额释放</td>
+</tr>
+<tr class="odd">
+<td>待抽签</td>
+<td>抽签制活动报名成功，等待抽签</td>
+</tr>
+<tr class="even">
+<td>未中签</td>
+<td>抽签结果未中签</td>
+</tr>
+<tr class="odd">
+<td>审核未通过</td>
+<td>主办方审核未通过</td>
+</tr>
+<tr class="even">
+<td>已取消</td>
+<td>报名已取消</td>
+</tr>
+<tr class="odd">
+<td>已签到</td>
+<td>已完成现场签到</td>
+</tr>
+</tbody>
+</table>
+<h2 id="取消报名">5.5 取消报名</h2>
+<p>操作步骤：</p>
+<ol type="1">
+<li>底部导航点击“报名”</li>
+<li>打开对应报名详情</li>
+<li>点击“取消报名”</li>
+<li>按提示确认</li>
+</ol>
+<p>注意：</p>
+<ul>
+<li>报名截止前，部分状态可以自行取消</li>
+<li>已签到不能取消</li>
+<li>报名截止后不能取消</li>
+<li>取消后名额可能自动让给候补用户</li>
+<li>已支付报名当前暂不支持在小程序自行取消，请联系主办方</li>
+<li>如果活动开启候补，取消后其他候补用户可能自动递补</li>
+</ul>
+<h2 id="候补说明">5.6 候补说明</h2>
+<p>当活动名额已满且开启候补时：</p>
+<ul>
+<li>提交报名后状态显示“候补中”</li>
+<li>候补用户有候补顺序</li>
+<li>当前报名用户取消或主办方释放名额后，系统会按顺序自动递补</li>
+<li>请进入“我的报名”查看最新状态</li>
+</ul>
+<p>当前版本不会主动发送微信服务通知，请自己及时查看报名状态。</p>
+<h2 id="抽签说明">5.7 抽签说明</h2>
+<p>抽签制活动：</p>
+<ol type="1">
+<li>报名成功后状态为“待抽签”</li>
+<li>报名截止后由主办方发起抽签</li>
+<li>中签后状态变为“报名成功”</li>
+<li>未中签状态变为“未中签”</li>
+</ol>
+<p>抽签结果请进入“我的报名”查看，当前版本不会主动发送通知。</p>
+<hr />
+<h1 id="我的资料">6. 我的资料</h1>
+<h2 id="进入我的页面">6.1 进入我的页面</h2>
+<p>点击底部导航：</p>
+<pre class="text"><code>我的</code></pre>
+<p>页面上方显示：</p>
+<ul>
+<li>头像</li>
+<li>昵称</li>
+<li>手机号</li>
+<li>编辑按钮</li>
+</ul>
+<p>下方显示报名统计：</p>
+<ul>
+<li>全部报名</li>
+<li>已通过</li>
+<li>已签到</li>
+</ul>
+<h2 id="修改头像">6.2 修改头像</h2>
+<ol type="1">
+<li>点击头像</li>
+<li>选择微信头像或从相册选择图片</li>
+<li>等待上传并保存</li>
+</ol>
+<h2 id="修改个人资料">6.3 修改个人资料</h2>
+<ol type="1">
+<li>点击“编辑”</li>
+<li>修改昵称、手机号、真实姓名、工会会员号</li>
+<li>点击“保存”</li>
+</ol>
+<p>字段说明：</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>是否必填</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>昵称</td>
+<td>否</td>
+<td>显示在小程序个人页面</td>
+</tr>
+<tr class="even">
+<td>手机号</td>
+<td>建议填写</td>
+<td>报名、联系和签到核对</td>
+</tr>
+<tr class="odd">
+<td>真实姓名</td>
+<td>建议填写</td>
+<td>报名和活动联系</td>
+</tr>
+<tr class="even">
+<td>工会会员号</td>
+<td>按活动要求</td>
+<td>部分活动报名时必须填写</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>手机号由用户手动填写，当前不发送短信验证码。请填写本人常用手机号。</p>
+</blockquote>
+<h2 id="退出登录">6.4 退出登录</h2>
+<p>“我的”页面底部有“退出登录”。</p>
+<p>退出后再次使用小程序会重新登录。退出登录不会删除报名记录。</p>
+<hr />
+<div class="page-break">
+
+</div>
+<h1 id="使用提示与常见问题">7. 使用提示与常见问题</h1>
+<h2 id="为什么看不到某个活动">7.1 为什么看不到某个活动</h2>
+<p>可能原因：</p>
+<ul>
+<li>活动还没有发布</li>
+<li>活动已经下架或取消</li>
+<li>活动不在当前分类中</li>
+<li>搜索关键词不是活动名称</li>
+<li>活动已结束</li>
+</ul>
+<p>可以尝试：</p>
+<ol type="1">
+<li>返回首页</li>
+<li>清空搜索词</li>
+<li>切换“全部”分类</li>
+<li>下拉刷新活动列表</li>
+</ol>
+<h2 id="为什么不能报名">7.2 为什么不能报名</h2>
+<p>常见提示和解决办法：</p>
+<table>
+<thead>
+<tr class="header">
+<th>提示</th>
+<th>原因</th>
+<th>解决办法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>报名未开始</td>
+<td>还没到报名开始时间</td>
+<td>到时间后再进入</td>
+</tr>
+<tr class="even">
+<td>报名已截止</td>
+<td>已超过报名截止时间</td>
+<td>无法报名，联系主办方</td>
+</tr>
+<tr class="odd">
+<td>名额已满</td>
+<td>没有剩余名额且未开启候补</td>
+<td>查看其他活动</td>
+</tr>
+<tr class="even">
+<td>你已报名该活动，请勿重复提交</td>
+<td>当前微信已有一条有效报名</td>
+<td>到“我的报名”查看</td>
+</tr>
+<tr class="odd">
+<td>请联系工作人员报名</td>
+<td>信息不在线上报名范围</td>
+<td>联系主办方</td>
+</tr>
+<tr class="even">
+<td>请先填写工会会员号</td>
+<td>活动要求会员号</td>
+<td>到“我的”填写会员号</td>
+</tr>
+<tr class="odd">
+<td>收费报名支付功能待接入</td>
+<td>当前版本暂未开放在线支付</td>
+<td>联系主办方确认报名方式</td>
+</tr>
+</tbody>
+</table>
+<h2 id="报名后在哪里看结果">7.3 报名后在哪里看结果</h2>
+<p>进入：</p>
+<pre class="text"><code>底部导航 → 报名</code></pre>
+<p>查看对应活动卡片的状态，点击可查看详情。</p>
+<p>当前版本不会主动发送微信通知，请及时进入“我的报名”查看审核、候补、抽签和活动状态。</p>
+<h2 id="一个微信可以给多个人报名吗">7.4 一个微信可以给多个人报名吗</h2>
+<p>当前规则：</p>
+<ul>
+<li>同一个微信号在同一个活动下只能保留一条有效报名</li>
+<li>同一个微信号可以报名多个不同活动</li>
+<li>如果活动要求填写参加人信息，请如实填写实际参加人</li>
+<li>如需为多位参加人报名同一活动，请分别使用各自微信报名，或联系主办方处理</li>
+</ul>
+<h2 id="报名后可以修改吗">7.5 报名后可以修改吗</h2>
+<ul>
+<li>报名截止前，可以取消后重新报名</li>
+<li>报名截止后，不能自行取消或修改</li>
+<li>可以在“我的”修改个人资料，但已经提交的报名内容不会自动更新</li>
+<li>特殊修改需求请联系主办方</li>
+</ul>
+<h2 id="地图打不开或导航不显示">7.6 地图打不开或导航不显示</h2>
+<ul>
+<li>活动没有设置经纬度时，只显示地址</li>
+<li>可以点击“复制地址”，打开手机地图应用粘贴查询</li>
+<li>有地图时点击“打开地图导航”</li>
+<li>请保持手机网络正常并允许微信使用地图能力</li>
+</ul>
+<h2 id="图片或附件上传失败">7.7 图片或附件上传失败</h2>
+<p>可能原因：</p>
+<ul>
+<li>图片或附件过大</li>
+<li>文件类型不支持</li>
+<li>网络不稳定</li>
+<li>上传数量超过 3 个</li>
+<li>登录状态过期</li>
+</ul>
+<p>建议：</p>
+<ol type="1">
+<li>删除不需要的上传项</li>
+<li>更换较小的图片或文件</li>
+<li>重新进入页面后再试</li>
+<li>仍然失败时联系主办方</li>
+</ol>
+<h2 id="活动地点和集合方式">7.8 活动地点和集合方式</h2>
+<ul>
+<li>活动详情会显示地点名称、详细地址和地图</li>
+<li>活动分场次时，请选择正确场次</li>
+<li>场次有独立地点时，以场次地点为准</li>
+<li>请提前查看活动开始时间、地点和主办方联系方式</li>
+<li>如有疑问，请直接联系主办方</li>
+</ul>
+<h2 id="个人资料和隐私">7.9 个人资料和隐私</h2>
+<ul>
+<li>手机号、姓名、会员号等资料用于活动报名、审核、联系和现场核对</li>
+<li>报名表单中的手机号、身份证等敏感信息会按页面规则展示</li>
+<li>请填写本人真实信息</li>
+<li>不要在报名表单或附件中上传与活动无关的敏感材料</li>
+</ul>
+<h2 id="退出或换手机后还能看到报名吗">7.10 退出或换手机后还能看到报名吗</h2>
+<p>报名记录与微信账号关联。只要使用同一个微信打开小程序，就可以在“我的报名”中查看。</p>
+<p>如果更换了微信账号，原微信下的报名记录不会自动显示在新微信中。</p>
+<hr />
+<h1 id="使用小贴士">8. 使用小贴士</h1>
+<ol type="1">
+<li>报名前先在“我的”填写手机号和真实姓名</li>
+<li>活动要求会员号时，提前填写工会会员号</li>
+<li>进入活动详情后先确认活动时间、地点和场次</li>
+<li>填写报名表时仔细检查必填项和手机号</li>
+<li>提交后保存报名编号，方便联系主办方时核对</li>
+<li>报名成功后按时参加，避免占用名额</li>
+<li>报名状态有变化时及时进入“我的报名”查看</li>
+<li>不参加时尽量在报名截止前取消报名，方便候补用户递补</li>
+<li>活动地点可通过“打开地图导航”或“复制地址”查看</li>
+<li>遇到问题时联系活动详情页中的主办方信息</li>
+</ol>
+<hr />
+<h1 id="重要说明">9. 重要说明</h1>
+<ul>
+<li>本手册中的页面文字、按钮名称和功能以小程序实际显示为准</li>
+<li>活动时间、地点、名额、费用和报名规则以主办方发布的活动详情为准</li>
+<li>收费活动、现场签到和消息通知等功能以小程序当前页面提示为准</li>
+<li>报名成功不代表可以重复报名，同一活动请按页面提示操作</li>
+<li>遇到无法自行处理的问题，请通过活动详情中的主办方联系方式咨询工作人员</li>
+</ul>
+
+</div>
+</body>
+</html>

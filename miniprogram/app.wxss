@@ -1,0 +1,133 @@
+page {
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, sans-serif;
+  color: #1A1A1A;
+  background: #F7F7F7;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, input, textarea, scroll-view, image {
+  box-sizing: border-box;
+}
+
+.page {
+  min-height: 100vh;
+  padding-bottom: 130rpx;
+  padding-bottom: calc(130rpx + env(safe-area-inset-bottom));
+}
+
+.card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, .04);
+}
+
+.muted {
+  color: #999999;
+}
+
+.primary {
+  color: #E93B33;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 42rpx 60rpx 24rpx;
+}
+
+.section-title .line {
+  flex: 1;
+  height: 2rpx;
+  background: #1A1A1A;
+}
+
+.section-title .text {
+  margin: 0 24rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  letter-spacing: 2rpx;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.tag-red {
+  color: #E93B33;
+  background: #FFF0EE;
+}
+
+.tag-blue {
+  color: #3E82CC;
+  background: #EDF5FF;
+}
+
+.tag-yellow {
+  color: #B77900;
+  background: #FFF7E3;
+}
+
+.tag-gray {
+  color: #777777;
+  background: #F0F0F0;
+}
+
+.btn-primary {
+  background: #E93B33;
+  color: #FFFFFF;
+  border-radius: 999rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.btn-ghost {
+  background: #FFFFFF;
+  color: #E93B33;
+  border: 2rpx solid #E93B33;
+  border-radius: 999rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.empty {
+  padding: 120rpx 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #999999;
+  font-size: 26rpx;
+}
+
+.empty-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 20rpx;
+  border-radius: 50%;
+  background: #EFEFEF;
+  color: #C8C8C8;
+  font-size: 56rpx;
+  line-height: 120rpx;
+  text-align: center;
+}
+
+.safe-bottom {
+  height: env(safe-area-inset-bottom);
+}

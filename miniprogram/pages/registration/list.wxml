@@ -1,0 +1,59 @@
+<nav-bar title="我的报名" show-back="{{false}}" />
+
+<view class="page page-list">
+  <view class="list-hero">
+    <view class="hero-circle c1"></view>
+    <view class="hero-circle c2"></view>
+    <view class="hero-title">我的报名</view>
+    <view class="hero-sub">共 {{total}} 条报名记录</view>
+    <view class="hero-tip">按时参加 · 珍惜名额</view>
+  </view>
+
+  <scroll-view class="filter-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="filter-row">
+      <view
+        class="filter-item {{activeStatus === item.key ? 'active' : ''}}"
+        wx:for="{{filters}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="selectStatus"
+      >{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="reg-list">
+    <view
+      class="reg-card"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+      hover-class="card-hover"
+    >
+      <view class="reg-cover theme-{{item.activityTheme}}">
+        <text class="reg-emoji">{{item.activityEmoji}}</text>
+      </view>
+      <view class="reg-body">
+        <view class="reg-head">
+          <text class="reg-title">{{item.activityTitle}}</text>
+          <text class="tag tag-{{item.statusClass}}">{{item.statusText}}</text>
+        </view>
+        <view wx:if="{{item.sessionName}}" class="reg-meta">场次：{{item.sessionName}}</view>
+        <view class="reg-meta">报名编号：{{item.registrationNo}}</view>
+        <view class="reg-meta">提交时间：{{item.submittedText}}</view>
+      </view>
+      <view class="reg-arrow">›</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+  <view wx:if="{{!loading && !list.length}}" class="empty">
+    <view class="empty-icon">▤</view>
+    <text>还没有报名记录</text>
+    <view class="empty-btn" bindtap="goIndex">去看看活动</view>
+  </view>
+  <view wx:if="{{loadingMore}}" class="loading-more">加载更多...</view>
+  <view wx:if="{{!hasMore && list.length}}" class="no-more">已经到底啦</view>
+
+  <view class="safe-bottom"></view>
+</view>

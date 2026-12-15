@@ -1,0 +1,41 @@
+<nav-bar title="报名结果" />
+
+<view class="page page-result">
+  <view wx:if="{{registration}}" class="result-card">
+    <view class="result-icon {{meta.theme}}">{{meta.icon}}</view>
+    <view class="result-title">{{meta.title}}</view>
+    <view class="result-desc">{{meta.desc}}</view>
+
+    <view class="result-info">
+      <view class="info-row">
+        <text class="info-label">报名编号</text>
+        <text class="info-value">{{registration.registrationNo}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">活动</text>
+        <text class="info-value">{{registration.activityTitle}}</text>
+      </view>
+      <view wx:if="{{registration.sessionName}}" class="info-row">
+        <text class="info-label">场次</text>
+        <text class="info-value">{{registration.sessionName}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">提交时间</text>
+        <text class="info-value">{{registration.submittedText}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{registration.status === 'pending_payment'}}" class="pay-btn" bindtap="pay">
+      去支付
+    </view>
+    <view class="result-actions">
+      <view class="btn-ghost" bindtap="goHome">返回首页</view>
+      <view class="btn-primary" bindtap="goDetail">查看报名详情</view>
+    </view>
+  </view>
+
+  <view wx:else class="empty">
+    <view class="empty-icon">⌕</view>
+    <text>报名记录不存在</text>
+  </view>
+</view>

@@ -1,0 +1,18 @@
+[project]
+name = "labour-activities-api"
+version = "0.1.0"
+description = "微信活动报名小程序后端"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+# Pydantic 泛型模型仍使用 typing.Generic，避免 UP046 改写后运行时行为变化
+ignore = ["UP046"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

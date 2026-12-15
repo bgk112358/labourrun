@@ -1,0 +1,121 @@
+<nav-bar title="活动报名" show-back="{{false}}" />
+
+<view class="page page-index">
+  <swiper
+    wx:if="{{banners.length}}"
+    class="home-banner"
+    indicator-dots
+    autoplay
+    circular
+    interval="4000"
+  >
+    <swiper-item
+      wx:for="{{banners}}"
+      wx:key="id"
+      data-index="{{index}}"
+      bindtap="tapBanner"
+    >
+      <image class="home-banner-image" src="{{item.imageUrl}}" mode="aspectFill" />
+    </swiper-item>
+  </swiper>
+
+  <view class="notice-strip" bindtap="openNotice">
+    <view class="notice-badge">{{notices.length ? '公告' : '★'}}</view>
+    <text class="notice-text">{{notices.length ? notices[0].title : '工会活动 · 在线报名'}}</text>
+    <text class="notice-more">{{notices.length ? '查看 ›' : '发现身边的好活动'}}</text>
+  </view>
+
+  <view class="hero">
+    <view class="hero-circle c1"></view>
+    <view class="hero-circle c2"></view>
+    <view class="hero-star s1">★</view>
+    <view class="hero-star s2">✦</view>
+    <view class="hero-content">
+      <text class="hero-title">职工活动报名</text>
+      <text class="hero-sub">运动 · 文娱 · 培训 · 志愿服务</text>
+      <view class="hero-badge">本周 {{activities.length}} 场活动</view>
+    </view>
+    <view class="hero-hill h1"></view>
+    <view class="hero-hill h2"></view>
+  </view>
+
+  <view class="search-card">
+    <view class="search-box">
+      <text class="search-icon">⌕</text>
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="搜索活动名称"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onSearch"
+      />
+      <text wx:if="{{keyword}}" class="search-clear" bindtap="clearSearch">×</text>
+    </view>
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="category-row">
+      <view
+        class="category-item {{activeCategory === item.id ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="selectCategory"
+      >
+        {{item.name}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="section-title">
+    <view class="line"></view>
+    <text class="text">近期活动</text>
+    <view class="line"></view>
+  </view>
+
+  <view class="activity-list">
+    <view
+      class="activity-card"
+      wx:for="{{activities}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+      hover-class="card-hover"
+    >
+      <view class="activity-cover theme-{{item.theme}}">
+        <image wx:if="{{item.coverUrl}}" class="cover-image" src="{{item.coverUrl}}" mode="aspectFill" />
+        <text wx:else class="cover-emoji">{{item.emoji}}</text>
+        <view class="cover-tag">{{item.displayStatusText}}</view>
+      </view>
+      <view class="activity-body">
+        <view class="activity-title">{{item.title}}</view>
+        <view wx:if="{{item.subtitle}}" class="activity-sub">{{item.subtitle}}</view>
+        <view wx:if="{{item.summary}}" class="activity-summary">{{item.summary}}</view>
+        <view class="activity-meta">🕘 {{item.startTimeText}} · {{item.locationName}}</view>
+        <view class="tag-row">
+          <text class="tag tag-red">{{item.feeText}}</text>
+          <text class="tag tag-blue">{{item.modeText}}</text>
+          <text class="tag tag-gray">{{item.categoryName}}</text>
+        </view>
+        <view class="progress-row">
+          <view class="progress">
+            <view class="progress-bar" style="width: {{item.progress}}%"></view>
+          </view>
+          <text class="progress-text">{{item.approvedCount}}/{{item.quota}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+  <view wx:if="{{!loading && !activities.length}}" class="empty">
+    <view class="empty-icon">⌕</view>
+    <text>暂无活动，换个分类看看</text>
+  </view>
+  <view wx:if="{{loadingMore}}" class="loading-more">加载更多...</view>
+  <view wx:if="{{!hasMore && activities.length}}" class="no-more">已经到底啦</view>
+
+  <view class="safe-bottom"></view>
+</view>

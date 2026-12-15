@@ -1,0 +1,177 @@
+.page-registration {
+  background: #F7F7F7;
+}
+.loading-page {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999999;
+  font-size: 26rpx;
+}
+
+/* 状态头 */
+.status-hero {
+  margin: 10rpx 30rpx 0;
+  padding: 34rpx 32rpx;
+  border-radius: 26rpx;
+  color: #FFFFFF;
+}
+.status-hero.success { background: linear-gradient(135deg, #2FA76F, #5ED09A); }
+.status-hero.warn { background: linear-gradient(135deg, #E89A17, #F7C05A); }
+.status-hero.blue { background: linear-gradient(135deg, #3E82CC, #74B0EA); }
+.status-hero.danger { background: linear-gradient(135deg, #E93B33, #F47A6C); }
+.status-hero.gray { background: linear-gradient(135deg, #8C8C8C, #BDBDBD); }
+.status-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.status-title {
+  font-size: 42rpx;
+  font-weight: 800;
+}
+.status-no {
+  font-size: 22rpx;
+  opacity: .8;
+}
+.status-desc {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  opacity: .9;
+  line-height: 1.6;
+}
+
+/* 活动卡 */
+.activity-card {
+  display: flex;
+  align-items: center;
+  margin: 22rpx 30rpx 0;
+  padding: 22rpx;
+  background: #FFFFFF;
+  border-radius: 22rpx;
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, .04);
+}
+.activity-cover {
+  flex: none;
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.theme-sport { background: linear-gradient(140deg, #4C8FD6, #86BCEB); }
+.theme-flower { background: linear-gradient(140deg, #F08AA6, #FBC6D4); }
+.theme-volunteer { background: linear-gradient(140deg, #F5A623, #FFD27A); }
+.theme-lecture { background: linear-gradient(140deg, #7C6BD0, #BEB3F2); }
+.activity-emoji { font-size: 52rpx; }
+.activity-body {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+.activity-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.activity-meta {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #888888;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.activity-arrow {
+  flex: none;
+  margin-left: 10rpx;
+  color: #CCCCCC;
+  font-size: 42rpx;
+}
+
+/* 通用 */
+.section {
+  margin: 22rpx 30rpx 0;
+  padding: 28rpx;
+}
+.card-title {
+  margin-bottom: 18rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+.entry {
+  display: flex;
+  align-items: flex-start;
+  padding: 14rpx 0;
+  border-bottom: 2rpx solid #F5F5F5;
+}
+.entry:last-child {
+  border-bottom: none;
+}
+.entry-label {
+  flex: none;
+  width: 180rpx;
+  font-size: 25rpx;
+  color: #999999;
+}
+.entry-value {
+  flex: 1;
+  font-size: 26rpx;
+  color: #1A1A1A;
+  line-height: 1.5;
+  word-break: break-all;
+}
+.remark {
+  font-size: 25rpx;
+  color: #666666;
+  line-height: 1.7;
+}
+
+/* 签到 */
+.checkin-card {
+  background: linear-gradient(180deg, #FFFDF7, #FFFFFF);
+  border: 2rpx solid #FFE7B8;
+}
+.checkin-code {
+  padding: 24rpx 0;
+  font-size: 60rpx;
+  font-weight: 800;
+  color: #B77900;
+  letter-spacing: 8rpx;
+  text-align: center;
+}
+.checkin-meta {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #B77900;
+  text-align: center;
+}
+.checkin-tip {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #B77900;
+  opacity: .8;
+  text-align: center;
+}
+
+/* 操作 */
+.reg-actions {
+  display: flex;
+  gap: 20rpx;
+  margin: 28rpx 30rpx;
+}
+.reg-actions .btn-ghost,
+.reg-actions .btn-primary {
+  flex: 1;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  font-size: 28rpx;
+}
