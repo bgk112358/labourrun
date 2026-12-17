@@ -1,6 +1,12 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    silentError?: boolean
+  }
+}
+
 const TOKEN_KEY = 'admin_token'
 const PROFILE_KEY = 'admin_profile'
 
@@ -23,8 +29,12 @@ http.interceptors.response.use(
     if (response.config.responseType === 'blob') return response
     const body = response.data
     if (body && typeof body.code === 'number' && body.code !== 0) {
-      ElMessage.error(body.message || '请求失败')
-      return Promise.reject(new Error(body.message || '请求失败'))
+      if (!response.config.silentError) {
+        ElMessage.error(body.message || '请求失败')
+      }
+      const error = new Error(body.message || '请求失败') as Error & { data?: unknown }
+      error.data = body.data
+      return Promise.reject(error)
     }
     response.data = body?.data
     return response
@@ -38,7 +48,9 @@ http.interceptors.response.use(
       }
     }
     const message = error.response?.data?.message || error.message || '网络错误'
-    ElMessage.error(message)
+    if (!error.config?.silentError) {
+      ElMessage.error(message)
+    }
     return Promise.reject(error)
   },
 )

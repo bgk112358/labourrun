@@ -26,7 +26,13 @@ database/
 │   ├── V3__user_blacklist.sql  # 用户黑名单表与权限
 │   ├── V4__activity_frozen_status.sql  # 活动冻结状态
 │   ├── V5__project_admin_role.sql      # 项目管理员角色
-│   └── V6__admin_must_change_password.sql  # 管理员首次登录改密
+│   ├── V6__admin_must_change_password.sql  # 管理员首次登录改密
+│   ├── V7__script_game.sql     # 剧本杀/单人推理表结构与权限
+│   ├── V8__script_templates.sql  # 8 个原创示例模板（入库即发布）
+│   ├── V9__script_clue_images.sql  # 线索图片字段（script_clue/script_solo_clue 增加 image_urls）
+│   ├── V10__script_image_template.sql  # 第 9 个示例模板：7009 图片线索 4 人本《静海博物馆的失窃夜》
+│   ├── V11__script_room_public.sql  # 公开房间：is_public 字段、索引与公开房间总开关
+│   └── V12__operation_log_user_operator.sql  # 操作日志允许 user 操作类型（房主移出成员）
 └── README.md
 ```
 
@@ -110,8 +116,8 @@ docker compose -f docker-compose.prod.yml up -d db
 - 后端容器不要用 `127.0.0.1:3306`，容器里的 `127.0.0.1` 是它自己。
 - 根目录 `.env` 提供 `MARIADB_*` 变量。
 - `database/init/` 只读挂载到 `/docker-entrypoint-initdb.d`。
-- 首次空数据卷会执行 `00-create-database.sql`、`V1__schema.sql`、`V2__seed.sql`、`V3__user_blacklist.sql`、`V4__activity_frozen_status.sql`、`V5__project_admin_role.sql`、`V6__admin_must_change_password.sql`。
-- **已有数据卷不会自动执行 V3/V4/V5/V6**；已有数据库需要手动执行一次 `V3__user_blacklist.sql`、`V4__activity_frozen_status.sql`、`V5__project_admin_role.sql` 和 `V6__admin_must_change_password.sql`。
+- 首次空数据卷会执行 `00-create-database.sql`、`V1__schema.sql`、`V2__seed.sql`、`V3__user_blacklist.sql`、`V4__activity_frozen_status.sql`、`V5__project_admin_role.sql`、`V6__admin_must_change_password.sql`、`V7__script_game.sql`、`V8__script_templates.sql`、`V9__script_clue_images.sql`、`V10__script_image_template.sql`、`V11__script_room_public.sql`、`V12__operation_log_user_operator.sql`。
+- **已有数据卷不会自动执行 V3/V4/V5/V6/V7/V8/V9/V10/V11/V12**；已有数据库需要手动执行缺失的迁移。剧本杀模块需依次执行 `V7`、`V8`，线索图片功能执行 `V9`，图片线索示例模板执行 `V10`，公开房间功能执行 `V11`，移出成员操作日志支持执行 `V12__operation_log_user_operator.sql`。
 - 不要同时再启动 `database/docker-compose.db.yml`，否则会争用 `3306` 或数据卷。
 
 ## 5. 部署方式二：数据库独立机器
@@ -200,9 +206,10 @@ docker compose -f docker-compose.db.yml exec -T db sh -c \
 
 预期：
 
-- 30 张表（V1 的 29 张 + V3 的 blacklist）。
-- `permission` 39 条。
+- 46 张表（V1 的 29 张 + V3 的 blacklist + V7 的 16 张剧本杀/单人推理/房间表）。
+- `permission` 42 条。
 - `role` 7 条。
+- `script` 9 条已发布的原创示例模板（4 人本 3 个（含图片线索示例 7009）+ 6 人本 2 个 + 8 人本 2 个 + 单人推理 2 个），其中 7009 带 10 张线索图片。
 
 管理员账号不由 SQL 创建，而是后端首次启动时根据 `ADMIN_INIT_*` 创建。数据库先启动、后端后启动即可。
 
@@ -427,6 +434,12 @@ mariadb -h 127.0.0.1 -u root -p labour_activities < database/init/V3__user_black
 mariadb -h 127.0.0.1 -u root -p labour_activities < database/init/V4__activity_frozen_status.sql
 mariadb -h 127.0.0.1 -u root -p labour_activities < database/init/V5__project_admin_role.sql
 mariadb -h 127.0.0.1 -u root -p labour_activities < database/init/V6__admin_must_change_password.sql
+mariadb -h 127.0.0.1 -u root -p labour_activities < database/init/V7__script_game.sql
+mariadb -h 127.0.0.1 -u root -p labour_activities < database/init/V8__script_templates.sql
+mariadb -h 127.0.0.1 -u root -p labour_activities < database/init/V9__script_clue_images.sql
+mariadb -h 127.0.0.1 -u root -p labour_activities < database/init/V10__script_image_template.sql
+mariadb -h 127.0.0.1 -u root -p labour_activities < database/init/V11__script_room_public.sql
+mariadb -h 127.0.0.1 -u root -p labour_activities < database/init/V12__operation_log_user_operator.sql
 ```
 
 Flyway 在项目根目录执行时，migration location 用：
@@ -438,7 +451,7 @@ flyway.password=<strong-password>
 flyway.locations=filesystem:./database/init
 ```
 
-`00-create-database.sql` 不匹配 `V*` 命名，Flyway 会忽略；先手工创建数据库，再由 Flyway 执行 `V1/V2/V3/V4/V5/V6`。
+`00-create-database.sql` 不匹配 `V*` 命名，Flyway 会忽略；先手工创建数据库，再由 Flyway 执行 `V1/V2/V3/V4/V5/V6/V7/V8/V9/V10/V11/V12`。
 
 本地临时验证：
 
@@ -456,15 +469,26 @@ mariadb -h 127.0.0.1 -P 3307 -u root -ptest-root-pass labour_activities < databa
 mariadb -h 127.0.0.1 -P 3307 -u root -ptest-root-pass labour_activities < database/init/V4__activity_frozen_status.sql
 mariadb -h 127.0.0.1 -P 3307 -u root -ptest-root-pass labour_activities < database/init/V5__project_admin_role.sql
 mariadb -h 127.0.0.1 -P 3307 -u root -ptest-root-pass labour_activities < database/init/V6__admin_must_change_password.sql
+mariadb -h 127.0.0.1 -P 3307 -u root -ptest-root-pass labour_activities < database/init/V7__script_game.sql
+mariadb -h 127.0.0.1 -P 3307 -u root -ptest-root-pass labour_activities < database/init/V8__script_templates.sql
+mariadb -h 127.0.0.1 -P 3307 -u root -ptest-root-pass labour_activities < database/init/V9__script_clue_images.sql
+mariadb -h 127.0.0.1 -P 3307 -u root -ptest-root-pass labour_activities < database/init/V10__script_image_template.sql
+mariadb -h 127.0.0.1 -P 3307 -u root -ptest-root-pass labour_activities < database/init/V11__script_room_public.sql
+mariadb -h 127.0.0.1 -P 3307 -u root -ptest-root-pass labour_activities < database/init/V12__operation_log_user_operator.sql
 ```
 
 验证：
 
 ```sql
-SHOW TABLES;                       -- 30 张表
-SELECT COUNT(*) FROM permission;   -- 39
-SELECT COUNT(*) FROM role;         -- 6
+SHOW TABLES;                       -- 46 张表
+SELECT COUNT(*) FROM permission;   -- 42
+SELECT COUNT(*) FROM role;         -- 7
 SELECT COUNT(*) FROM category;     -- 6
+SELECT COUNT(*) FROM script WHERE status = 'published'; -- 9 个示例模板
+SHOW COLUMNS FROM script_clue LIKE 'image_urls';       -- 线索图片字段（V9）
+SHOW COLUMNS FROM script_solo_clue LIKE 'image_urls';  -- 单人线索图片字段（V9）
+SHOW COLUMNS FROM script_room LIKE 'is_public';         -- 公开房间字段（V11）
+SELECT * FROM system_config WHERE config_key='script.public_room_enabled'; -- 公开房间总开关（V11）
 SHOW CREATE TABLE registration;    -- active_reg_key 生成列
 SHOW CREATE TABLE lottery_draw;    -- session_key 生成列
 ```
@@ -490,7 +514,7 @@ SHOW CREATE TABLE lottery_draw;    -- session_key 生成列
 - [ ] `DB_BIND_IP` 是私网 IP；只有本机客户端调试才用 `127.0.0.1`
 - [ ] `database/init/` 已挂载或已有 dump 可恢复
 - [ ] `docker compose -f docker-compose.db.yml ps` 显示 healthy
-- [ ] 30 张表、39 条权限、7 个角色
+- [ ] 46 张表、42 条权限、7 个角色，`script` 中有 9 个已发布示例模板（含图片线索模板 7009）
 - [ ] 后端 `DATABASE_URL` 指向正确地址
 - [ ] 安全组只允许应用机访问 3306
 - [ ] 每日备份和恢复演练已安排

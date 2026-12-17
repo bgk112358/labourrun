@@ -1,0 +1,191 @@
+<nav-bar title="单人推理" />
+
+<view wx:if="{{loading}}" class="loading-page">加载题目中...</view>
+
+<view wx:elif="{{error}}" class="state-wrap">
+  <view class="state-card">
+    <view class="state-icon">!</view>
+    <view class="state-title">{{error}}</view>
+    <view class="state-actions">
+      <view class="state-btn ghost" bindtap="retryLoad">重试</view>
+      <view class="state-btn primary" bindtap="goIndex">返回剧本首页</view>
+    </view>
+  </view>
+</view>
+
+<view wx:elif="{{script}}" class="page page-solo-play">
+  <view class="play-head">
+    <view class="play-script-title">{{script.title}}</view>
+    <view class="play-script-meta">共 {{script.questionCount}} 题 · 满分 {{script.totalScore}} 分</view>
+  </view>
+
+  <block wx:if="{{!result}}">
+    <view class="progress-card">
+      <view class="progress-top">
+        <view class="progress-info">
+          <view class="progress-title">答题进度</view>
+          <view class="progress-text">已答 {{answeredCount}} / {{totalCount}} 题</view>
+        </view>
+        <view class="submit-mini {{submitting ? 'disabled' : ''}}" bindtap="submitAnswers">{{submitting ? '提交中...' : '提交答案'}}</view>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progressPercent}}%;"></view>
+      </view>
+      <view class="progress-foot">
+        <view class="case-entry" bindtap="openCaseSheet">📖 查看案情与线索</view>
+        <text class="progress-hint">{{answeredCount === totalCount ? '已全部作答，可提交' : '答完全部题目后可提交'}}</text>
+      </view>
+    </view>
+
+    <scroll-view class="qnav" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="qnav-inner">
+        <view
+          class="qnav-item {{index === currentIndex ? 'current' : ''}} {{item.answered ? 'answered' : ''}}"
+          wx:for="{{questions}}"
+          wx:key="id"
+          data-index="{{index}}"
+          bindtap="jumpQuestion"
+        >
+          <text>{{item.number}}</text>
+          <view wx:if="{{item.answered}}" class="qnav-dot"></view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view wx:if="{{currentQuestion}}" class="question-card">
+      <view class="question-head">
+        <text class="question-type">{{currentQuestion.typeText}}</text>
+        <text class="question-score">{{currentQuestion.score}} 分</text>
+      </view>
+      <view class="question-prompt">
+        <text class="question-number">第 {{currentQuestion.number}} 题</text>
+        <text class="question-text">{{currentQuestion.prompt}}</text>
+      </view>
+      <view class="question-hint">{{currentQuestion.answerHint}}</view>
+      <view class="option-list">
+        <view
+          class="option-item {{opt.selected ? 'selected' : ''}}"
+          wx:for="{{currentQuestion.options}}"
+          wx:for-item="opt"
+          wx:key="key"
+          data-question-id="{{currentQuestion.id}}"
+          data-key="{{opt.key}}"
+          bindtap="selectOption"
+          hover-class="option-hover"
+        >
+          <view class="option-check {{currentQuestion.questionType === 'multiple' ? 'square' : ''}} {{opt.selected ? 'checked' : ''}}">
+            <text wx:if="{{opt.selected}}">✓</text>
+          </view>
+          <text wx:if="{{currentQuestion.questionType !== 'judge'}}" class="option-key">{{opt.key}}</text>
+          <text class="option-text">{{opt.text}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-space"></view>
+
+    <view class="play-bottom">
+      <view class="bottom-btn ghost {{currentIndex === 0 ? 'disabled' : ''}}" bindtap="prevQuestion">上一题</view>
+      <view wx:if="{{currentIndex < totalCount - 1}}" class="bottom-btn primary" bindtap="nextQuestion">下一题</view>
+      <view wx:else class="bottom-btn primary {{submitting ? 'disabled' : ''}}" bindtap="submitAnswers">{{submitting ? '提交中...' : '提交答案'}}</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="result-hero">
+      <view class="result-kicker">推理结果</view>
+      <view class="result-score-row">
+        <text class="result-score">{{result.score}}</text>
+        <text class="result-total">/ {{result.totalScore}} 分</text>
+      </view>
+      <view class="result-stats">答对 {{result.correctCount}} / {{result.questionCount}} 题</view>
+      <view class="result-progress">
+        <view class="result-progress-fill" style="width: {{result.scorePercent}}%;"></view>
+      </view>
+      <view class="result-comment">{{result.comment}}</view>
+    </view>
+
+    <view class="result-section-title">逐题解析</view>
+    <view class="result-item-card {{item.correct ? 'right' : 'wrong'}}" wx:for="{{resultItems}}" wx:key="id">
+      <view class="result-item-head">
+        <text class="result-item-title">第{{item.number}}题 · {{item.typeText}}</text>
+        <text class="result-badge {{item.correct ? 'right' : 'wrong'}}">{{item.scoreBadge}}</text>
+      </view>
+      <view class="result-prompt">{{item.prompt}}</view>
+      <view class="result-options">
+        <view class="result-option {{opt.state}}" wx:for="{{item.options}}" wx:for-item="opt" wx:key="key">
+          <text wx:if="{{item.questionType !== 'judge'}}" class="result-key">{{opt.key}}</text>
+          <text class="result-option-text">{{opt.text}}</text>
+          <text wx:if="{{opt.tag}}" class="result-tag {{opt.state}}">{{opt.tag}}</text>
+        </view>
+      </view>
+      <view class="result-answer-row">
+        <text class="result-answer-label">我的答案</text>
+        <text class="result-answer-value">{{item.myAnswerText}}</text>
+      </view>
+      <view class="result-answer-row">
+        <text class="result-answer-label">正确答案</text>
+        <text class="result-answer-value correct-value">{{item.correctAnswerText}}</text>
+      </view>
+      <view wx:if="{{item.explanation}}" class="result-explanation">
+        <view class="explanation-label">解析</view>
+        <text class="explanation-text" user-select>{{item.explanation}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{result.truthContent}}" class="truth-card">
+      <view class="truth-title">完整真相</view>
+      <text class="truth-text" user-select>{{result.truthContent}}</text>
+    </view>
+
+    <view class="bottom-space"></view>
+
+    <view class="play-bottom">
+      <view class="bottom-btn ghost" bindtap="goDetail">返回详情</view>
+      <view class="bottom-btn primary" bindtap="restart">重新挑战</view>
+    </view>
+  </block>
+
+  <view class="safe-bottom"></view>
+</view>
+
+<!-- 案情与线索抽屉 -->
+<view wx:if="{{caseSheetVisible}}" class="sheet-mask" bindtap="closeCaseSheet">
+  <view class="case-sheet" catchtap="stopPropagation">
+    <view class="sheet-head">
+      <view class="sheet-title">案情与线索</view>
+      <view class="sheet-close" bindtap="closeCaseSheet">×</view>
+    </view>
+    <scroll-view class="case-sheet-body" scroll-y>
+      <view wx:if="{{script.background}}" class="case-block">
+        <view class="case-block-title">案情介绍</view>
+        <text class="case-text" user-select>{{script.background}}</text>
+      </view>
+      <view wx:if="{{script.soloClues.length}}" class="case-block">
+        <view class="case-block-title">公开线索</view>
+        <view class="case-clue" wx:for="{{script.soloClues}}" wx:key="id">
+          <view class="case-clue-title">{{item.number}}. {{item.title}}</view>
+          <text class="case-clue-text" user-select>{{item.content}}</text>
+          <view wx:if="{{item.imageUrls.length}}" class="case-clue-images">
+            <image
+              wx:for="{{item.imageUrls}}"
+              wx:for-item="img"
+              wx:for-index="imgIndex"
+              wx:key="*this"
+              class="case-clue-image"
+              src="{{img}}"
+              mode="aspectFill"
+              data-clue-index="{{index}}"
+              data-image-index="{{imgIndex}}"
+              bindtap="previewCaseClueImage"
+            />
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{script.notice}}" class="case-block">
+        <view class="case-block-title">玩家须知</view>
+        <text class="case-text" user-select>{{script.notice}}</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

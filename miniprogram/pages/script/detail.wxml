@@ -1,0 +1,65 @@
+<nav-bar title="剧本详情" />
+
+<view wx:if="{{loading}}" class="loading-page">加载中...</view>
+
+<view wx:elif="{{script}}" class="page page-script-detail">
+  <view class="cover-card">
+    <image wx:if="{{script.coverUrl}}" class="cover-image" src="{{script.coverUrl}}" mode="aspectFill" />
+    <view wx:else class="cover-fallback">🎭</view>
+  </view>
+
+  <view class="head-card">
+    <view class="head-title">{{script.title}}</view>
+    <view wx:if="{{script.subtitle}}" class="head-subtitle">{{script.subtitle}}</view>
+    <view class="head-tags">
+      <text class="tag tag-purple">{{script.playerLabel}}</text>
+      <text class="tag tag-red">难度 {{script.difficultyText}}</text>
+      <text class="tag tag-blue">{{script.durationText}}</text>
+    </view>
+    <view wx:if="{{script.tags.length}}" class="tag-row">
+      <text class="mini-tag" wx:for="{{script.tags}}" wx:key="*this">{{item}}</text>
+    </view>
+    <view wx:if="{{script.summary}}" class="head-summary">{{script.summary}}</view>
+  </view>
+
+  <view wx:if="{{script.background}}" class="section-card">
+    <view class="section-title">故事背景</view>
+    <text class="section-text">{{script.background}}</text>
+  </view>
+
+  <view wx:if="{{script.roles.length}}" class="section-card">
+    <view class="section-title">角色介绍</view>
+    <view class="role-card" wx:for="{{script.roles}}" wx:key="id">
+      <view class="role-avatar">
+        <image wx:if="{{item.avatarUrl}}" class="role-avatar-image" src="{{item.avatarUrl}}" mode="aspectFill" />
+        <text wx:else class="role-emoji">{{item.emoji}}</text>
+      </view>
+      <view class="role-body">
+        <view class="role-name">{{item.name}}</view>
+        <text class="role-profile">{{item.publicProfile}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{script.notice}}" class="section-card">
+    <view class="section-title">玩家须知</view>
+    <text class="section-text">{{script.notice}}</text>
+  </view>
+
+  <view class="bottom-space"></view>
+
+  <view class="action-bar">
+    <button class="action-share" open-type="share" hover-class="none">分享</button>
+    <view
+      wx:if="{{script.gameMode === 'multi'}}"
+      class="action-primary {{creating ? 'disabled' : ''}}"
+      bindtap="createRoom"
+    >{{creating ? '创建中...' : '创建房间'}}</view>
+    <view wx:else class="action-primary disabled">单人推理</view>
+  </view>
+</view>
+
+<view wx:else class="empty">
+  <view class="empty-icon">🎭</view>
+  <text>剧本不存在或已下架</text>
+</view>

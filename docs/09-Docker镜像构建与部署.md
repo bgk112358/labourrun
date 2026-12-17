@@ -142,7 +142,7 @@ db 健康
 
 | 组件 | 依赖 | 说明 |
 |---|---|---|
-| `db` | 无 | 首次执行 `database/init/00`、`V1`、`V2` |
+| `db` | 无 | 首次执行 `database/init/00` 及 `V1`～`V12` |
 | `api` | `db` 健康 | `depends_on: condition: service_healthy` |
 | `web` | `api` 健康 | Nginx 启动后反代 `/admin/v1`、`/api/v1` |
 | 浏览器 | `web` | 只访问 80/443 |
@@ -635,7 +635,7 @@ docker compose -f docker-compose.prod.yml logs -f api
 首次启动：
 
 1. 创建 `labour-activities_mariadb_data` 数据卷。
-2. 执行 `database/init/00-create-database.sql`、`V1__schema.sql`、`V2__seed.sql`。
+2. 执行 `database/init/00-create-database.sql` 及 `V1__schema.sql`～`V12__operation_log_user_operator.sql`（首次空数据卷时自动执行，含 9 个剧本杀模板、图片线索示例 7009、公开房间与操作日志扩展）。
 3. `api` 启动并创建管理员。
 4. `web` 启动，浏览器访问 `https://你的域名/`。
 

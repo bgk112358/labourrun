@@ -1,0 +1,151 @@
+<nav-bar title="剧本杀" show-back="{{false}}" />
+
+<view class="page page-script">
+  <view class="script-hero">
+    <view class="hero-ring r1"></view>
+    <view class="hero-ring r2"></view>
+    <view class="hero-title">剧本杀</view>
+    <view class="hero-sub">选一个故事，和好友一起入戏</view>
+  </view>
+
+  <view class="mode-switch">
+    <view
+      class="mode-item {{activeTab === 'multi' ? 'active' : ''}}"
+      data-tab="multi"
+      bindtap="switchTab"
+    >
+      <text class="mode-title">多人剧本</text>
+      <text class="mode-desc">组队开局</text>
+    </view>
+    <view
+      class="mode-item {{activeTab === 'solo' ? 'active' : ''}}"
+      data-tab="solo"
+      bindtap="switchTab"
+    >
+      <text class="mode-title">单人推理</text>
+      <text class="mode-desc">独立答题</text>
+    </view>
+  </view>
+
+  <view wx:if="{{activeTab === 'multi'}}" class="quick-card">
+    <view class="quick-join-row">
+      <view class="quick-input-wrap">
+        <text class="quick-icon">⌗</text>
+        <input
+          class="quick-input"
+          value="{{roomCodeInput}}"
+          maxlength="6"
+          placeholder="输入6位房间码加入"
+          confirm-type="done"
+          bindinput="onRoomCodeInput"
+          bindconfirm="joinByCode"
+        />
+      </view>
+      <view class="quick-btn" bindtap="joinByCode">加入房间</view>
+    </view>
+    <view class="quick-link-row" bindtap="goPublicRooms">
+      <text class="quick-link">公开房间 · 发现等待中的房间</text>
+      <text class="quick-arrow">›</text>
+    </view>
+    <view class="quick-link-row" bindtap="goMyRooms">
+      <text class="quick-link">我的房间 / 游戏记录</text>
+      <text class="quick-arrow">›</text>
+    </view>
+  </view>
+
+  <view wx:if="{{activeTab === 'solo'}}" class="solo-intro">
+    <view class="solo-intro-icon">🔍</view>
+    <view class="solo-intro-body">
+      <view class="solo-intro-title">独立推理 · 自动判分</view>
+      <view class="solo-intro-desc">阅读案情与线索，完成全部题目后提交，查看得分、逐题解析与完整真相。</view>
+    </view>
+  </view>
+
+  <view class="search-card">
+    <view class="search-box">
+      <text class="search-icon">⌕</text>
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="{{activeTab === 'solo' ? '搜索推理案件' : '搜索剧本名称'}}"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onSearch"
+      />
+      <text wx:if="{{keyword}}" class="search-clear" bindtap="clearSearch">×</text>
+    </view>
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <scroll-view class="chip-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="chip-row">
+      <view
+        class="chip {{difficulty === item.value ? 'active' : ''}}"
+        wx:for="{{difficultyOptions}}"
+        wx:key="value"
+        data-value="{{item.value}}"
+        bindtap="selectDifficulty"
+      >{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <scroll-view wx:if="{{activeTab === 'multi'}}" class="chip-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="chip-row">
+      <view
+        class="chip {{players === item.value ? 'active' : ''}}"
+        wx:for="{{playerOptions}}"
+        wx:key="value"
+        data-value="{{item.value}}"
+        bindtap="selectPlayers"
+      >{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="script-list">
+    <view
+      class="script-card"
+      wx:for="{{scripts}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+      hover-class="card-hover"
+    >
+      <view class="script-cover">
+        <image wx:if="{{item.coverUrl}}" class="script-cover-image" src="{{item.coverUrl}}" mode="aspectFill" />
+        <view wx:else class="script-cover-fallback">{{item.gameMode === 'solo' ? '🔍' : '🎭'}}</view>
+        <view class="script-cover-badge">{{item.playerLabel}}</view>
+      </view>
+      <view class="script-info">
+        <view class="script-title">{{item.title}}</view>
+        <view wx:if="{{item.subtitle}}" class="script-subtitle">{{item.subtitle}}</view>
+        <view wx:if="{{item.summary}}" class="script-summary">{{item.summary}}</view>
+        <view class="script-meta">
+          <text class="meta-item">难度 {{item.difficultyText}}</text>
+          <text class="meta-dot">·</text>
+          <text class="meta-item">{{item.durationText}}</text>
+        </view>
+        <view wx:if="{{item.gameMode === 'solo' && item.bestScoreText}}" class="solo-best-row">
+          <text class="solo-best-tag">{{item.bestScoreText}}</text>
+        </view>
+        <view class="script-tags" wx:if="{{item.tags.length}}">
+          <text class="script-tag" wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+  <view wx:if="{{!loading && error && !scripts.length}}" class="empty">
+    <view class="empty-icon">!</view>
+    <text>{{error}}</text>
+    <view class="empty-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+  <view wx:if="{{!loading && !error && !scripts.length}}" class="empty">
+    <view class="empty-icon">{{activeTab === 'solo' ? '🔍' : '🎭'}}</view>
+    <text>{{activeTab === 'solo' ? '暂无单人推理题目' : '暂无可玩剧本'}}</text>
+  </view>
+  <view wx:if="{{loadingMore}}" class="loading-more">加载更多...</view>
+  <view wx:if="{{!hasMore && scripts.length}}" class="no-more">已经到底啦</view>
+
+  <view class="safe-bottom"></view>
+</view>

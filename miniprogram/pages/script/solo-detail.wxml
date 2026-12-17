@@ -1,0 +1,89 @@
+<nav-bar title="单人推理" />
+
+<view wx:if="{{loading}}" class="loading-page">加载中...</view>
+
+<view wx:elif="{{error}}" class="state-wrap">
+  <view class="state-card">
+    <view class="state-icon">!</view>
+    <view class="state-title">{{error}}</view>
+    <view class="state-actions">
+      <view class="state-btn ghost" bindtap="retryLoad">重试</view>
+      <view class="state-btn primary" bindtap="goIndex">返回剧本首页</view>
+    </view>
+  </view>
+</view>
+
+<view wx:elif="{{script}}" class="page page-solo-detail">
+  <view class="cover-card">
+    <image wx:if="{{script.coverUrl}}" class="cover-image" src="{{script.coverUrl}}" mode="aspectFill" />
+    <view wx:else class="cover-fallback">🔍</view>
+  </view>
+
+  <view class="head-card">
+    <view class="head-title">{{script.title}}</view>
+    <view wx:if="{{script.subtitle}}" class="head-subtitle">{{script.subtitle}}</view>
+    <view class="head-tags">
+      <text class="tag tag-purple">{{script.playerLabel}}</text>
+      <text class="tag tag-red">难度 {{script.difficultyText}}</text>
+      <text class="tag tag-blue">{{script.durationText}}</text>
+    </view>
+    <view wx:if="{{script.tags.length}}" class="tag-row">
+      <text class="mini-tag" wx:for="{{script.tags}}" wx:key="*this">{{item}}</text>
+    </view>
+    <view wx:if="{{script.questionLabel}}" class="question-meta">{{script.questionLabel}}</view>
+    <view wx:if="{{script.summary}}" class="head-summary">{{script.summary}}</view>
+  </view>
+
+  <view wx:if="{{script.hasAttempt}}" class="best-card">
+    <view class="best-left">
+      <view class="best-label">历史最佳成绩</view>
+      <view class="best-score">{{script.bestScoreText}}</view>
+    </view>
+    <view class="best-right">已作答 {{script.myAttemptCount}} 次</view>
+  </view>
+
+  <view wx:if="{{script.background}}" class="section-card">
+    <view class="section-title">案情介绍</view>
+    <text class="section-text" user-select>{{script.background}}</text>
+  </view>
+
+  <view wx:if="{{script.soloClues.length}}" class="section-card">
+    <view class="section-title-row">
+      <view class="section-title">公开线索</view>
+      <text class="section-count">共 {{script.soloClues.length}} 条</text>
+    </view>
+    <view class="clue-card" wx:for="{{script.soloClues}}" wx:key="id">
+      <view class="clue-head">
+        <text class="clue-number">{{item.number}}</text>
+        <text class="clue-title">{{item.title}}</text>
+      </view>
+      <text class="clue-text" user-select>{{item.content}}</text>
+      <view wx:if="{{item.imageUrls.length}}" class="clue-images">
+        <image
+          wx:for="{{item.imageUrls}}"
+          wx:for-item="img"
+          wx:for-index="imgIndex"
+          wx:key="*this"
+          class="clue-image"
+          src="{{img}}"
+          mode="aspectFill"
+          data-clue-index="{{index}}"
+          data-image-index="{{imgIndex}}"
+          bindtap="previewClueImage"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{script.notice}}" class="section-card">
+    <view class="section-title">玩家须知</view>
+    <text class="section-text" user-select>{{script.notice}}</text>
+  </view>
+
+  <view class="bottom-space"></view>
+
+  <view class="action-bar">
+    <button class="action-share" open-type="share" hover-class="none">分享</button>
+    <view class="action-primary" bindtap="startPlay">{{script.hasAttempt ? '再次挑战' : '开始推理'}}</view>
+  </view>
+</view>

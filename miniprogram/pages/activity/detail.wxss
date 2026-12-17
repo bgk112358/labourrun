@@ -310,6 +310,27 @@
   font-size: 22rpx;
   color: #999999;
 }
+.action-share {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140rpx;
+  height: 88rpx;
+  margin: 0 16rpx 0 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: 2rpx solid #E93B33;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  color: #E93B33;
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+.action-share::after {
+  border: none;
+}
 .action-btn {
   width: 360rpx;
   height: 88rpx;

@@ -5,7 +5,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppError
-from app.models import AdminUser, OperationLog
+from app.models import AdminUser, OperationLog, User
 
 
 def _dt(value: datetime | None) -> str | None:
@@ -52,15 +52,28 @@ async def list_operation_logs(
         .limit(page_size)
     )
     logs = list(result.scalars().all())
-    operator_ids = {
-        item.operator_id for item in logs if item.operator_id is not None
+    admin_ids = {
+        item.operator_id
+        for item in logs
+        if item.operator_id is not None and item.operator_type == "admin"
+    }
+    user_ids = {
+        item.operator_id
+        for item in logs
+        if item.operator_id is not None and item.operator_type == "user"
     }
     admins: dict[int, AdminUser] = {}
-    if operator_ids:
+    if admin_ids:
         admins_result = await session.execute(
-            select(AdminUser).where(AdminUser.id.in_(operator_ids))
+            select(AdminUser).where(AdminUser.id.in_(admin_ids))
         )
         admins = {item.id: item for item in admins_result.scalars().all()}
+    users: dict[int, User] = {}
+    if user_ids:
+        users_result = await session.execute(
+            select(User).where(User.id.in_(user_ids))
+        )
+        users = {item.id: item for item in users_result.scalars().all()}
     return {
         "list": [
             {
@@ -73,8 +86,20 @@ async def list_operation_logs(
                         "name": admins[item.operator_id].real_name
                         or admins[item.operator_id].username,
                     }
-                    if item.operator_id is not None and item.operator_id in admins
-                    else None
+                    if item.operator_type == "admin"
+                    and item.operator_id is not None
+                    and item.operator_id in admins
+                    else (
+                        {
+                            "id": str(item.operator_id),
+                            "username": "",
+                            "name": users[item.operator_id].nickname or "微信用户",
+                        }
+                        if item.operator_type == "user"
+                        and item.operator_id is not None
+                        and item.operator_id in users
+                        else None
+                    )
                 ),
                 "action": item.action,
                 "targetType": item.target_type,

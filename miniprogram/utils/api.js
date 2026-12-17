@@ -165,6 +165,131 @@ function uploadFormFile(filePath, retried) {
   })
 }
 
+function getScripts(params) {
+  return request({ url: '/scripts', data: params || {} })
+}
+
+function getScriptDetail(id) {
+  return request({ url: '/scripts/' + id })
+}
+
+function submitSoloScript(scriptId, answers) {
+  return request({
+    url: '/scripts/' + scriptId + '/solo/submit',
+    method: 'POST',
+    data: { answers: answers || {} }
+  })
+}
+
+function createScriptRoom(scriptId) {
+  return request({ url: '/script-rooms', method: 'POST', data: { scriptId: scriptId } })
+}
+
+function previewScriptRoom(code) {
+  return request({ url: '/script-rooms/preview', data: { code: code } })
+}
+
+function joinScriptRoom(roomCode) {
+  return request({ url: '/script-rooms/join', method: 'POST', data: { roomCode: roomCode } })
+}
+
+function getMyScriptRooms(status) {
+  return request({ url: '/script-rooms/mine', data: status ? { status: status } : {} })
+}
+
+function getPublicScriptRooms(params) {
+  return request({ url: '/script-rooms/public', data: params || {} })
+}
+
+function setScriptRoomVisibility(roomId, isPublic) {
+  return request({
+    url: '/script-rooms/' + roomId + '/visibility',
+    method: 'POST',
+    data: { isPublic: !!isPublic }
+  })
+}
+
+function kickScriptRoomMember(roomId, userId) {
+  return request({
+    url: '/script-rooms/' + roomId + '/kick',
+    method: 'POST',
+    data: { userId: userId }
+  })
+}
+
+function getScriptRoomState(roomId, version) {
+  const data = {}
+  if (version !== undefined && version !== null) data.version = version
+  return request({ url: '/script-rooms/' + roomId + '/state', data: data })
+}
+
+function leaveScriptRoom(roomId) {
+  return request({ url: '/script-rooms/' + roomId + '/leave', method: 'POST' })
+}
+
+function dissolveScriptRoom(roomId) {
+  return request({ url: '/script-rooms/' + roomId + '/dissolve', method: 'POST' })
+}
+
+function claimScriptRole(roomId, characterId) {
+  return request({
+    url: '/script-rooms/' + roomId + '/roles/claim',
+    method: 'POST',
+    data: { characterId: characterId }
+  })
+}
+
+function assignScriptRole(roomId, userId, characterId) {
+  return request({
+    url: '/script-rooms/' + roomId + '/roles/assign',
+    method: 'POST',
+    data: { userId: userId, characterId: characterId }
+  })
+}
+
+function randomScriptRoles(roomId) {
+  return request({ url: '/script-rooms/' + roomId + '/roles/random', method: 'POST' })
+}
+
+function startScriptRoom(roomId) {
+  return request({ url: '/script-rooms/' + roomId + '/start', method: 'POST' })
+}
+
+function nextScriptPhase(roomId) {
+  return request({ url: '/script-rooms/' + roomId + '/next-phase', method: 'POST' })
+}
+
+function searchScriptClue(roomId, target) {
+  return request({
+    url: '/script-rooms/' + roomId + '/search',
+    method: 'POST',
+    data: { target: target }
+  })
+}
+
+function shareScriptSearch(roomId, searchId) {
+  return request({
+    url: '/script-rooms/' + roomId + '/searches/' + searchId + '/share',
+    method: 'POST'
+  })
+}
+
+function toggleScriptTask(roomId, taskId, completed) {
+  return request({
+    url: '/script-rooms/' + roomId + '/tasks/' + taskId,
+    method: 'POST',
+    data: { completed: !!completed }
+  })
+}
+
+function voteScriptRoom(roomId, voteId, targetCharacterId) {
+  return request({
+    url: '/script-rooms/' + roomId + '/votes/' + voteId,
+    method: 'POST',
+    data: { targetCharacterId: targetCharacterId === undefined ? null : targetCharacterId }
+  })
+}
+
 module.exports = {
   login,
   bindPhone,
@@ -180,5 +305,27 @@ module.exports = {
   getRegistration,
   cancelRegistration,
   uploadAvatar,
-  uploadFormFile
+  uploadFormFile,
+  getScripts,
+  getScriptDetail,
+  submitSoloScript,
+  createScriptRoom,
+  previewScriptRoom,
+  joinScriptRoom,
+  getMyScriptRooms,
+  getPublicScriptRooms,
+  setScriptRoomVisibility,
+  kickScriptRoomMember,
+  getScriptRoomState,
+  leaveScriptRoom,
+  dissolveScriptRoom,
+  claimScriptRole,
+  assignScriptRole,
+  randomScriptRoles,
+  startScriptRoom,
+  nextScriptPhase,
+  searchScriptClue,
+  shareScriptSearch,
+  toggleScriptTask,
+  voteScriptRoom
 }

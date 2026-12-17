@@ -4,6 +4,7 @@ Component({
     safeBottom: 0,
     list: [
       { pagePath: '/pages/index/index', text: '首页' },
+      { pagePath: '/pages/script/index', text: '剧本' },
       { pagePath: '/pages/registration/list', text: '报名' },
       { pagePath: '/pages/user/index', text: '我的' }
     ]

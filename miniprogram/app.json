@@ -1,6 +1,15 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/script/index",
+    "pages/script/detail",
+    "pages/script/join",
+    "pages/script/room",
+    "pages/script/rooms",
+    "pages/script/public-rooms",
+    "pages/script/game",
+    "pages/script/solo-detail",
+    "pages/script/solo-play",
     "pages/activity/detail",
     "pages/registration/form",
     "pages/registration/result",
@@ -24,6 +33,10 @@
       {
         "pagePath": "pages/index/index",
         "text": "首页"
+      },
+      {
+        "pagePath": "pages/script/index",
+        "text": "剧本"
       },
       {
         "pagePath": "pages/registration/list",

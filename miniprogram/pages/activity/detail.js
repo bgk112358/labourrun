@@ -112,6 +112,7 @@ Page({
   },
 
   onLoad(options) {
+    this.enableShareMenu()
     this.setData({ id: options.id || '' })
     auth.ensureLogin()
       .then((user) => {
@@ -126,6 +127,14 @@ Page({
 
   onShow() {
     if (this.data.activity) this.refreshRegistration()
+  },
+
+  enableShareMenu() {
+    if (typeof wx.showShareMenu !== 'function') return
+    wx.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage', 'shareTimeline']
+    })
   },
 
   load() {
@@ -287,9 +296,21 @@ Page({
 
   onShareAppMessage() {
     const activity = this.data.activity
-    return {
+    const payload = {
       title: activity ? activity.title : '职工活动报名',
       path: '/pages/activity/detail?id=' + this.data.id
     }
+    if (activity && activity.coverUrl) payload.imageUrl = activity.coverUrl
+    return payload
+  },
+
+  onShareTimeline() {
+    const activity = this.data.activity
+    const payload = {
+      title: activity ? activity.title : '职工活动报名',
+      query: 'id=' + this.data.id
+    }
+    if (activity && activity.coverUrl) payload.imageUrl = activity.coverUrl
+    return payload
   }
 })

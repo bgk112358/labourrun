@@ -35,7 +35,7 @@ Page({
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 2 })
+      this.getTabBar().setData({ selected: 3 })
     }
     auth.ensureLogin()
       .then((user) => {
@@ -165,5 +165,12 @@ Page({
         wx.showToast({ title: '已退出', icon: 'success' })
       }
     })
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '职工活动报名',
+      path: '/pages/index/index'
+    }
   }
 })

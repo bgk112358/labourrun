@@ -77,6 +77,34 @@ const router = createRouter({
           meta: { title: '抽签管理' },
         },
         {
+          path: 'scripts',
+          name: 'scripts',
+          component: () => import('@/pages/Scripts.vue'),
+          meta: { title: '剧本管理' },
+        },
+        {
+          path: 'scripts/new',
+          redirect: '/scripts',
+        },
+        {
+          path: 'scripts/:id/edit',
+          name: 'script-edit',
+          component: () => import('@/pages/ScriptEdit.vue'),
+          meta: { title: '编辑剧本' },
+        },
+        {
+          path: 'scripts/:id',
+          name: 'script-detail',
+          component: () => import('@/pages/ScriptDetail.vue'),
+          meta: { title: '剧本详情' },
+        },
+        {
+          path: 'script-rooms',
+          name: 'script-rooms',
+          component: () => import('@/pages/ScriptRooms.vue'),
+          meta: { title: '游戏记录' },
+        },
+        {
           path: 'content',
           name: 'content',
           component: () => import('@/pages/Content.vue'),

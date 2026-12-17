@@ -1,0 +1,45 @@
+<nav-bar title="加入房间" />
+
+<view wx:if="{{loading}}" class="loading-page">正在查询房间...</view>
+
+<view wx:elif="{{error}}" class="state-wrap">
+  <view class="state-card">
+    <view class="state-icon">⌗</view>
+    <view class="state-title">{{error}}</view>
+    <view class="state-code" wx:if="{{code}}">房间码：{{code}}</view>
+    <view class="state-actions">
+      <view class="state-btn ghost" bindtap="retry">重新查询</view>
+      <view class="state-btn primary" bindtap="goIndex">返回剧本首页</view>
+    </view>
+  </view>
+</view>
+
+<view wx:elif="{{preview}}" class="page page-join">
+  <view class="preview-card">
+    <image wx:if="{{preview.coverUrl}}" class="preview-cover" src="{{preview.coverUrl}}" mode="aspectFill" />
+    <view wx:else class="preview-cover preview-fallback">🎭</view>
+    <view class="preview-body">
+      <view class="preview-title">{{preview.scriptTitle}}</view>
+      <view class="preview-tags">
+        <text class="tag tag-purple">房间码 {{preview.roomCode}}</text>
+        <text class="tag tag-blue">{{preview.statusText}}</text>
+      </view>
+      <view class="preview-meta">房主：{{preview.host.nickname || '微信用户'}}</view>
+      <view class="preview-meta">人数：{{preview.playerCount}} / {{preview.roleCount}}</view>
+    </view>
+  </view>
+
+  <view class="invite-card">
+    <view class="invite-title">好友邀请你一起玩</view>
+    <view class="invite-text">加入房间后在大厅选择角色，等待房主开始游戏。</view>
+    <view wx:if="{{preview.canJoin}}" class="join-btn {{joining ? 'disabled' : ''}}" bindtap="joinRoom">
+      {{joining ? '加入中...' : '加入房间'}}
+    </view>
+    <view wx:else class="cannot-join">
+      <view class="cannot-title">{{preview.cannotJoinReason}}</view>
+      <view class="state-btn primary" bindtap="goIndex">返回剧本首页</view>
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

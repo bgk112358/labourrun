@@ -26,7 +26,7 @@ Page({
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 1 })
+      this.getTabBar().setData({ selected: 2 })
     }
     auth.ensureLogin()
       .then(() => this.load(true))
@@ -98,5 +98,12 @@ Page({
     if (!this.data.hasMore || this.data.loading) return
     this.setData({ page: this.data.page + 1 })
     this.load(false)
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '职工活动报名',
+      path: '/pages/index/index'
+    }
   }
 })

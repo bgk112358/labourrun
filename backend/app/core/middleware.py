@@ -50,10 +50,11 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
                 return response
 
             segments = [item for item in path.split("/") if item]
-            target_type = segments[3] if len(segments) > 3 else None
+            # /admin/v1/<resource>/<id>/<sub-action>
+            target_type = segments[2] if len(segments) > 2 else None
             target_id = None
-            if len(segments) > 4 and segments[4].isdigit():
-                target_id = int(segments[4])
+            if len(segments) > 3 and segments[3].isdigit():
+                target_id = int(segments[3])
             queries = {}
             for key in request.query_params:
                 values = request.query_params.getlist(key)

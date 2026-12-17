@@ -514,3 +514,261 @@ export interface OperationLogItem {
   userAgent?: string | null
   createdAt?: string | null
 }
+
+export interface ScriptPublicRoomSetting {
+  publicRoomEnabled: boolean
+  updatedAt?: string | null
+}
+
+export interface ScriptListItem {
+  id: string
+  gameMode: 'multi' | 'solo' | string
+  title: string
+  subtitle?: string | null
+  coverUrl?: string | null
+  author?: string | null
+  difficulty: 'easy' | 'medium' | 'hard' | string
+  durationMinutes: number
+  minPlayers: number
+  maxPlayers: number
+  tags: string[]
+  summary: string
+  background?: string | null
+  notice?: string | null
+  searchPointsPerAct: number
+  truthContent?: string | null
+  hostGuide?: string | null
+  status: 'draft' | 'published' | 'offline' | string
+  sortOrder: number
+  publishedAt?: string | null
+  createdAt?: string | null
+  updatedAt?: string | null
+  roleCount: number
+  questionCount: number
+}
+
+export interface ScriptRoleActInfo {
+  actNo: number
+  content: string
+}
+
+export interface ScriptRoleInfo {
+  id?: string
+  key: string
+  name: string
+  emoji?: string | null
+  avatarUrl?: string | null
+  publicProfile: string
+  isAnswer: boolean
+  sortOrder: number
+  actContents: ScriptRoleActInfo[]
+}
+
+export interface ScriptActInfo {
+  id?: string
+  actNo: number
+  title: string
+  publicContent: string
+  hostTips?: string | null
+}
+
+export interface ScriptClueInfo {
+  id?: string
+  actNo: number
+  clueType: 'public' | 'searchable' | 'private' | string
+  characterId?: string | null
+  characterKey?: string | null
+  title: string
+  content: string
+  imageUrls: string[]
+  searchTarget?: string | null
+  searchLimit: number
+  sortOrder: number
+}
+
+export interface ScriptTaskInfo {
+  id?: string
+  actNo: number
+  characterId?: string | null
+  characterKey?: string | null
+  title: string
+  description?: string | null
+  sortOrder: number
+}
+
+export interface ScriptVoteInfo {
+  id?: string
+  actNo: number
+  title: string
+  description?: string | null
+  allowAbstain: boolean
+  isCulpritVote: boolean
+  sortOrder: number
+}
+
+export interface ScriptEndingInfo {
+  id?: string
+  endingType: 'correct' | 'wrong' | string
+  title: string
+  content: string
+}
+
+export interface ScriptSoloClueInfo {
+  id?: string
+  title: string
+  content: string
+  imageUrls: string[]
+  sortOrder: number
+}
+
+export interface ScriptSoloOptionInfo {
+  key: string
+  text: string
+}
+
+export interface ScriptSoloQuestionInfo {
+  id?: string
+  questionType: 'single' | 'multiple' | 'judge' | string
+  prompt: string
+  options: ScriptSoloOptionInfo[]
+  correctAnswer: string | string[]
+  explanation: string
+  score: number
+  sortOrder: number
+}
+
+export interface ScriptDetail extends ScriptListItem {
+  roles: ScriptRoleInfo[]
+  acts: ScriptActInfo[]
+  clues: ScriptClueInfo[]
+  tasks: ScriptTaskInfo[]
+  votes: ScriptVoteInfo[]
+  endings: ScriptEndingInfo[]
+  soloClues: ScriptSoloClueInfo[]
+  soloQuestions: ScriptSoloQuestionInfo[]
+}
+
+export interface ScriptRoomHost {
+  id: string
+  nickname: string
+  realName?: string | null
+  avatarUrl?: string | null
+}
+
+export interface ScriptRoomListItem {
+  id: string
+  roomCode: string
+  scriptId: string
+  scriptTitle: string
+  coverUrl?: string | null
+  status: 'waiting' | 'playing' | 'finished' | 'dissolved' | string
+  phase: 'lobby' | 'reading' | 'search' | 'discussion' | 'voting' | 'reveal' | string
+  currentActNo: number
+  totalActs: number
+  playerCount: number
+  roleCount: number
+  host?: ScriptRoomHost | null
+  isPublic?: boolean
+  startedAt?: string | null
+  finishedAt?: string | null
+  lastActiveAt?: string | null
+  createdAt?: string | null
+  expiresAt?: string | null
+  remainingSeconds?: number
+  updatedAt?: string | null
+}
+
+export interface ScriptRoomPlayerInfo {
+  id: string
+  userId: string
+  nickname: string
+  realName?: string | null
+  avatarUrl?: string | null
+  characterId?: string | null
+  characterName?: string | null
+  isHost: boolean
+  status: string
+  joinedAt?: string | null
+  leftAt?: string | null
+  lastSeenAt?: string | null
+}
+
+export interface ScriptRoomSearchInfo {
+  id: string
+  actNo: number
+  userId: string
+  nickname: string
+  characterName?: string | null
+  clueId: string
+  clueTitle?: string | null
+  clueContent?: string | null
+  searchTarget: string
+  isShared: boolean
+  createdAt?: string | null
+}
+
+export interface ScriptRoomVoteCount {
+  characterId: string
+  characterName: string
+  votes: number
+}
+
+export interface ScriptRoomVoteDetail {
+  userId: string
+  nickname: string
+  targetCharacterId?: string | null
+  targetCharacterName?: string | null
+  abstain: boolean
+  updatedAt?: string | null
+}
+
+export interface ScriptRoomVoteResult {
+  voteId: string
+  actNo?: number | null
+  title: string
+  description?: string | null
+  isCulpritVote: boolean
+  totalPlayers: number
+  submittedCount: number
+  abstainCount: number
+  notVotedCount: number
+  counts: ScriptRoomVoteCount[]
+  details: ScriptRoomVoteDetail[]
+}
+
+export interface ScriptRoomEndingResult {
+  resultType: 'correct' | 'wrong' | string
+  endingTitle?: string | null
+  endingContent?: string | null
+  truthContent?: string | null
+}
+
+export interface ScriptRoomDetail {
+  id: string
+  roomCode: string
+  scriptId: string
+  scriptTitle: string
+  coverUrl?: string | null
+  status: string
+  phase: string
+  currentActNo: number
+  totalActs: number
+  version: number
+  host?: ScriptRoomHost | null
+  playerCount: number
+  roleCount: number
+  roles: { id: string; name: string; emoji?: string | null; isAnswer: boolean }[]
+  acts: { actNo: number; title: string }[]
+  players: ScriptRoomPlayerInfo[]
+  searches: ScriptRoomSearchInfo[]
+  votes: ScriptRoomVoteResult[]
+  result?: ScriptRoomEndingResult | null
+  isPublic?: boolean
+  startedAt?: string | null
+  finishedAt?: string | null
+  lastActiveAt?: string | null
+  createdAt?: string | null
+  expiresAt?: string | null
+  remainingSeconds?: number
+  updatedAt?: string | null
+}

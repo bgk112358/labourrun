@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -22,9 +23,24 @@ from app.core.logging import setup_logging
 from app.core.middleware import OperationLogMiddleware, TraceIdMiddleware
 from app.db.session import SessionLocal, dispose_engine
 from app.services.admin_auth import bootstrap_admin
+from app.services.c_end_script_rooms import expire_overdue_rooms
 from app.utils.response import ok
 
 logger = logging.getLogger(__name__)
+
+
+async def _expire_script_rooms_loop() -> None:
+    while True:
+        try:
+            await asyncio.sleep(30)
+            async with SessionLocal() as session:
+                expired = await expire_overdue_rooms(session)
+                if expired:
+                    logger.info("auto closed %s overdue script rooms", expired)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("script room auto-expire loop failed")
 
 
 @asynccontextmanager
@@ -43,9 +59,17 @@ async def lifespan(app: FastAPI):
             await bootstrap_admin(session)
     except Exception:
         logger.exception("admin bootstrap failed")
-    yield
-    await dispose_engine()
-    logger.info("shutdown complete")
+    expire_task = asyncio.create_task(_expire_script_rooms_loop())
+    try:
+        yield
+    finally:
+        expire_task.cancel()
+        try:
+            await expire_task
+        except asyncio.CancelledError:
+            pass
+        await dispose_engine()
+        logger.info("shutdown complete")
 
 
 app = FastAPI(

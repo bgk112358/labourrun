@@ -23,6 +23,11 @@ import type {
   RegistrationDetail,
   RegistrationListItem,
   RegistrationReport,
+  ScriptDetail,
+  ScriptListItem,
+  ScriptPublicRoomSetting,
+  ScriptRoomDetail,
+  ScriptRoomListItem,
   SessionInfo,
 } from './types'
 
@@ -331,5 +336,78 @@ export async function drawLottery(activityId: string, sessionId?: string | null)
 
 export async function getOperationLogs(params: Record<string, unknown>): Promise<PageResult<OperationLogItem>> {
   const res = await http.get<PageResult<OperationLogItem>>('/logs', { params })
+  return res.data
+}
+
+export async function getScripts(params: Record<string, unknown>): Promise<PageResult<ScriptListItem>> {
+  const res = await http.get<PageResult<ScriptListItem>>('/scripts', { params })
+  return res.data
+}
+
+export async function createScript(payload: Record<string, unknown>): Promise<ScriptDetail> {
+  const res = await http.post<ScriptDetail>('/scripts', payload)
+  return res.data
+}
+
+export async function getScript(id: string): Promise<ScriptDetail> {
+  const res = await http.get<ScriptDetail>(`/scripts/${id}`)
+  return res.data
+}
+
+export async function saveScript(id: string, payload: Record<string, unknown>): Promise<ScriptDetail> {
+  const res = await http.put<ScriptDetail>(`/scripts/${id}`, payload)
+  return res.data
+}
+
+export async function publishScript(id: string): Promise<ScriptDetail> {
+  const res = await http.post<ScriptDetail>(`/scripts/${id}/publish`, undefined, { silentError: true })
+  return res.data
+}
+
+export async function offlineScript(id: string): Promise<ScriptDetail> {
+  const res = await http.post<ScriptDetail>(`/scripts/${id}/offline`)
+  return res.data
+}
+
+export async function deleteScript(id: string): Promise<void> {
+  await http.delete(`/scripts/${id}`)
+}
+
+export async function uploadScriptCover(file: File): Promise<CoverUploadResult> {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await http.post<CoverUploadResult>('/files/script-cover', form)
+  return res.data
+}
+
+export async function uploadScriptClueImage(file: File): Promise<CoverUploadResult> {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await http.post<CoverUploadResult>('/files/script-clue-image', form)
+  return res.data
+}
+
+export async function getScriptPublicRoomSetting(): Promise<ScriptPublicRoomSetting> {
+  const res = await http.get<ScriptPublicRoomSetting>('/script-settings/public-room')
+  return res.data
+}
+
+export async function updateScriptPublicRoomSetting(enabled: boolean): Promise<ScriptPublicRoomSetting> {
+  const res = await http.put<ScriptPublicRoomSetting>('/script-settings/public-room', { enabled })
+  return res.data
+}
+
+export async function getScriptRooms(params: Record<string, unknown>): Promise<PageResult<ScriptRoomListItem>> {
+  const res = await http.get<PageResult<ScriptRoomListItem>>('/script-rooms', { params })
+  return res.data
+}
+
+export async function getScriptRoom(id: string): Promise<ScriptRoomDetail> {
+  const res = await http.get<ScriptRoomDetail>(`/script-rooms/${id}`)
+  return res.data
+}
+
+export async function removeScriptRoomPlayer(roomId: string, userId: string): Promise<ScriptRoomDetail> {
+  const res = await http.post<ScriptRoomDetail>(`/script-rooms/${roomId}/players/${userId}/remove`)
   return res.data
 }

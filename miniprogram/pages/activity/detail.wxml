@@ -146,6 +146,7 @@
       <text class="action-fee">{{activity.feeText}}</text>
       <text class="action-mode">{{activity.modeText}}</text>
     </view>
+    <button class="action-share" open-type="share" hover-class="none">分享</button>
     <view class="action-btn {{ctaDisabled ? 'disabled' : ''}}" bindtap="goRegister">
       {{ctaText}}
     </view>

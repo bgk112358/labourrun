@@ -64,6 +64,18 @@ def require_permission(code: str):
     return checker
 
 
+def require_any_permission(*codes: str):
+    async def checker(
+        admin: Annotated[AdminUser, Depends(get_current_admin)],
+    ) -> AdminUser:
+        permissions = admin_permission_codes(admin)
+        if "*" not in permissions and not any(code in permissions for code in codes):
+            raise AppError(40301, "无操作权限", http_status=403)
+        return admin
+
+    return checker
+
+
 async def require_super_admin(
     admin: Annotated[AdminUser, Depends(get_current_admin)],
 ) -> AdminUser:

@@ -1,0 +1,66 @@
+<nav-bar title="公开房间" />
+
+<view wx:if="{{loading}}" class="loading-page">加载公开房间中...</view>
+
+<view wx:elif="{{error}}" class="state-wrap">
+  <view class="state-card">
+    <view class="state-icon">!</view>
+    <view class="state-title">{{error}}</view>
+    <view class="state-actions">
+      <view class="state-btn ghost" bindtap="retryLoad">重试</view>
+      <view class="state-btn primary" bindtap="goIndex">返回剧本首页</view>
+    </view>
+  </view>
+</view>
+
+<view wx:else class="page page-public-rooms">
+  <view class="public-head">
+    <view class="public-head-title">等待中的公开房间</view>
+    <view class="public-head-sub">每 5 秒自动刷新 · 仅展示等待中的房间 · 不展示玩家角色信息</view>
+    <view wx:if="{{enabled}}" class="public-head-count">共 {{total}} 个公开房间</view>
+  </view>
+
+  <view wx:if="{{!enabled}}" class="state-card public-disabled">
+    <view class="state-icon">🔒</view>
+    <view class="state-title">公开房间功能暂未开放</view>
+    <view class="state-desc">可以先通过房间码或邀请加入好友的房间</view>
+  </view>
+
+  <block wx:elif="{{list.length}}">
+    <view class="public-list">
+      <view class="public-card" wx:for="{{list}}" wx:key="roomId">
+        <view class="public-card-top">
+          <view class="public-cover">
+            <image wx:if="{{item.coverUrl}}" class="public-cover-image" src="{{item.coverUrl}}" mode="aspectFill" />
+            <view wx:else class="public-cover-fallback">🎭</view>
+          </view>
+          <view class="public-info">
+            <view class="public-title">{{item.scriptTitle}}</view>
+            <view class="public-meta">房主：{{item.hostName}}</view>
+            <view class="public-meta">{{item.playerCount}} / {{item.roleCount}} 人 · {{item.full ? '人数已满' : '等待加入'}}</view>
+            <view class="public-time">{{item.elapsedText}}</view>
+          </view>
+        </view>
+        <view class="public-card-foot">
+          <text class="public-code">房间码 {{item.roomCode}}</text>
+          <view
+            class="public-action {{item.joined ? 'joined' : ''}} {{(item.full && !item.joined) || joiningRoomId ? 'disabled' : ''}}"
+            data-id="{{item.roomId}}"
+            bindtap="joinRoom"
+          >{{joiningRoomId === item.roomId ? '加入中...' : item.actionText}}</view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{loadingMore}}" class="loading-more">加载更多...</view>
+    <view wx:if="{{!hasMore}}" class="no-more">已经到底啦</view>
+  </block>
+
+  <view wx:else class="empty">
+    <view class="empty-icon">🚪</view>
+    <text>暂时没有公开的房间</text>
+    <view class="empty-tip">可以自己创建房间并设为公开，或使用房间码加入好友的房间</view>
+    <view class="empty-btn" bindtap="goIndex">去剧本首页</view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

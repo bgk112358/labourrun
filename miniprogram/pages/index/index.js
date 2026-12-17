@@ -36,9 +36,18 @@ Page({
   },
 
   onLoad() {
+    this.enableShareMenu()
     auth.ensureLogin().catch(() => {})
     this.loadHome()
     this.loadActivities(true)
+  },
+
+  enableShareMenu() {
+    if (typeof wx.showShareMenu !== 'function') return
+    wx.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage', 'shareTimeline']
+    })
   },
 
   onShow() {
@@ -179,6 +188,12 @@ Page({
     return {
       title: '职工活动报名',
       path: '/pages/index/index'
+    }
+  },
+
+  onShareTimeline() {
+    return {
+      title: '职工活动报名'
     }
   }
 })

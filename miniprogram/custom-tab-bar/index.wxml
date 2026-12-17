@@ -15,6 +15,11 @@
           <view class="house"></view>
         </block>
         <block wx:elif="{{index === 1}}">
+          <view class="book-cover"></view>
+          <view class="book-spine"></view>
+          <view class="book-line"></view>
+        </block>
+        <block wx:elif="{{index === 2}}">
           <view class="li-dot d1"></view>
           <view class="li-dot d2"></view>
           <view class="li-dot d3"></view>

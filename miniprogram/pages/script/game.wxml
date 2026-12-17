@@ -1,0 +1,411 @@
+<view class="game-fixed">
+  <nav-bar title="剧本杀" background="#2E1B3D" color="#FFFFFF" />
+  <view wx:if="{{room}}" class="game-bar">
+    <view class="game-bar-row">
+      <view class="game-bar-title">{{script.title}}</view>
+      <view wx:if="{{isHost}}" class="host-entry" bindtap="openHostPanel">主持台</view>
+    </view>
+    <view class="game-bar-row meta">
+      <text class="game-bar-code">房间码 {{room.roomCode}}</text>
+      <text wx:if="{{room.currentActNo}}" class="game-bar-act">第 {{room.currentActNo}}/{{room.totalActs}} 幕</text>
+      <text class="game-bar-phase">{{headerPhaseText}}</text>
+    </view>
+  </view>
+  <scroll-view wx:if="{{room}}" class="game-tabs" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="game-tabs-inner">
+      <view
+        class="game-tab {{activeTab === item.key ? 'active' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="key"
+        data-tab="{{item.key}}"
+        bindtap="switchTab"
+      >
+        <text>{{item.label}}</text>
+        <text wx:if="{{item.badge}}" class="game-tab-badge">{{item.badge}}</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+<view style="height: {{navHeight}}px;"></view>
+<view wx:if="{{room}}" class="game-head-placeholder"></view>
+
+<view wx:if="{{loading}}" class="loading-page">加载游戏中...</view>
+
+<view wx:elif="{{error}}" class="state-wrap">
+  <view class="state-card">
+    <view class="state-icon">!</view>
+    <view class="state-title">{{error}}</view>
+    <view class="state-actions">
+      <view class="state-btn ghost" bindtap="retryLoad">重试</view>
+      <view class="state-btn primary" bindtap="goIndex">返回剧本首页</view>
+    </view>
+  </view>
+</view>
+
+<view wx:elif="{{room}}" class="page page-game">
+  <view wx:if="{{phaseBanner}}" class="phase-banner">{{phaseBanner}}</view>
+
+  <!-- 剧情 -->
+  <view wx:if="{{activeTab === 'story'}}" class="tab-panel">
+    <view wx:if="{{act}}" class="game-card">
+      <view class="card-kicker">第{{act.actNo}}幕</view>
+      <view class="card-title">{{act.title}}</view>
+      <text wx:if="{{act.publicContent}}" class="card-text story-text" user-select>{{act.publicContent}}</text>
+      <view wx:else class="card-empty">本幕暂无公共剧情</view>
+    </view>
+
+    <view wx:if="{{myRole}}" class="game-card rolebook-card">
+      <view class="rolebook-head">
+        <view class="rolebook-avatar">
+          <image wx:if="{{myRole.avatarUrl}}" class="rolebook-avatar-image" src="{{myRole.avatarUrl}}" mode="aspectFill" />
+          <text wx:else>{{myRole.emoji}}</text>
+        </view>
+        <view class="rolebook-meta">
+          <view class="rolebook-label">我的角色本</view>
+          <view class="rolebook-name">{{myRole.name}}</view>
+        </view>
+      </view>
+      <text wx:if="{{myRole.content}}" class="card-text story-text" user-select>{{myRole.content}}</text>
+      <view wx:else class="card-empty">本幕暂无角色本内容</view>
+    </view>
+
+    <view wx:if="{{!act && !myRole}}" class="empty">
+      <view class="empty-icon">📖</view>
+      <text>暂无可展示的剧情内容</text>
+    </view>
+  </view>
+
+  <!-- 搜证 -->
+  <view wx:if="{{activeTab === 'search'}}" class="tab-panel">
+    <view wx:if="{{search}}" class="game-card search-points-card">
+      <view class="points-left">
+        <view class="points-label">本幕搜证次数</view>
+        <view class="points-value">
+          <text class="points-num">{{search.pointsRemaining}}</text>
+          <text class="points-unit">次剩余</text>
+        </view>
+      </view>
+      <view class="points-right">
+        <text>已用 {{search.pointsUsed}} / 共 {{search.pointsTotal}} 次</text>
+        <text wx:if="{{searchTargets.length}}">可搜查地点 {{searchTargets.length}} 处</text>
+      </view>
+    </view>
+
+    <view wx:if="{{searchTip}}" class="search-tip {{canSearch ? '' : 'locked'}}">{{searchTip}}</view>
+
+    <view wx:if="{{searchTargets.length}}" class="game-card">
+      <view class="card-head">
+        <text class="card-title">搜查对象</text>
+        <text class="card-sub">点击地点消耗次数搜证</text>
+      </view>
+      <view
+        class="search-target {{item.disabled ? 'disabled' : ''}} {{item.searched ? 'done' : ''}}"
+        wx:for="{{searchTargets}}"
+        wx:key="name"
+        data-name="{{item.name}}"
+        bindtap="tapSearchTarget"
+      >
+        <view class="target-icon">🔍</view>
+        <view class="target-info">
+          <view class="target-name">{{item.name}}</view>
+          <view class="target-meta">已发现 {{item.foundCount}} / {{item.searchLimit}}</view>
+        </view>
+        <view class="target-action">{{item.actionText}}</view>
+      </view>
+    </view>
+
+    <view wx:elif="{{search}}" class="empty">
+      <view class="empty-icon">🔍</view>
+      <text>本幕没有可搜查的对象</text>
+    </view>
+
+    <view wx:else class="empty">
+      <view class="empty-icon">🔍</view>
+      <text>本幕暂无搜证内容</text>
+    </view>
+  </view>
+
+  <!-- 线索 -->
+  <view wx:if="{{activeTab === 'clues'}}" class="tab-panel">
+    <view class="clue-filter">
+      <view
+        class="clue-filter-item {{clueScope === 'all' ? 'active' : ''}}"
+        data-scope="all"
+        bindtap="selectClueScope"
+      >全部线索</view>
+      <view
+        class="clue-filter-item {{clueScope === 'current' ? 'active' : ''}}"
+        data-scope="current"
+        bindtap="selectClueScope"
+      >仅看本幕</view>
+    </view>
+
+    <block wx:if="{{clueGroups.length}}">
+      <view class="game-card" wx:for="{{clueGroups}}" wx:for-item="group" wx:key="key">
+        <view class="card-head">
+          <text class="card-title">{{group.title}}</text>
+          <text class="card-sub">{{group.items.length}} 条</text>
+        </view>
+        <view class="clue-item" wx:for="{{group.items}}" wx:for-item="clue" wx:key="id">
+          <view class="clue-title-row">
+            <text class="clue-title">{{clue.title}}</text>
+            <text class="clue-act">第{{clue.actNo}}幕</text>
+          </view>
+          <text class="clue-content" user-select>{{clue.content}}</text>
+          <view wx:if="{{clue.imageUrls.length}}" class="clue-images">
+            <image
+              wx:for="{{clue.imageUrls}}"
+              wx:for-item="img"
+              wx:for-index="imgIndex"
+              wx:key="*this"
+              class="clue-image"
+              src="{{img}}"
+              mode="aspectFill"
+              data-key="{{clue.imgKey}}"
+              data-index="{{imgIndex}}"
+              bindtap="previewClueImage"
+            />
+          </view>
+          <view class="clue-foot">
+            <text class="clue-source">{{clue.sourceText}}</text>
+            <view wx:if="{{group.key === 'mine'}}">
+              <text wx:if="{{clue.isShared}}" class="clue-shared-tag">已公开</text>
+              <view
+                wx:elif="{{clue.canShare}}"
+                class="clue-share-btn {{acting ? 'disabled' : ''}}"
+                data-search-id="{{clue.searchId}}"
+                bindtap="shareClue"
+              >公开线索</view>
+              <text wx:else class="clue-unshared-tag">未公开</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-icon">🗂</view>
+      <text>{{clueScope === 'current' ? '本幕暂无线索' : '暂未获得任何线索'}}</text>
+    </view>
+  </view>
+
+  <!-- 任务 -->
+  <view wx:if="{{activeTab === 'tasks'}}" class="tab-panel">
+    <view wx:if="{{myRole && myRole.tasks.length}}" class="game-card">
+      <view class="card-head">
+        <text class="card-title">我的任务</text>
+        <text class="card-sub">{{taskDoneCount}}/{{myRole.tasks.length}} 已完成</text>
+      </view>
+      <view class="task-list">
+        <view
+          class="task-item {{item.completed ? 'done' : ''}}"
+          wx:for="{{myRole.tasks}}"
+          wx:key="taskId"
+          data-task-id="{{item.taskId}}"
+          bindtap="toggleTask"
+        >
+          <view class="task-check">
+            <text wx:if="{{item.completed}}">✓</text>
+          </view>
+          <view class="task-body">
+            <view class="task-title">{{item.title}}</view>
+            <text wx:if="{{item.description}}" class="task-desc">{{item.description}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="task-note">任务完成情况仅自己可见</view>
+    </view>
+
+    <view wx:else class="empty">
+      <view class="empty-icon">📝</view>
+      <text>{{myRole ? '本幕暂无任务' : '尚未分配角色'}}</text>
+    </view>
+  </view>
+
+  <!-- 投票 -->
+  <view wx:if="{{activeTab === 'vote'}}" class="tab-panel">
+    <block wx:if="{{votes.length}}">
+      <view class="vote-card" wx:for="{{votes}}" wx:for-item="vote" wx:key="voteId">
+        <view class="vote-title-row">
+          <text class="vote-index">投票 {{index + 1}}</text>
+          <text class="vote-status {{vote.mySubmitted ? 'done' : ''}}">{{vote.statusText}}</text>
+        </view>
+        <view class="vote-title">{{vote.title}}</view>
+        <text wx:if="{{vote.description}}" class="vote-desc">{{vote.description}}</text>
+
+        <view class="vote-progress">
+          <view class="vote-progress-text">已提交 {{vote.submittedCount}} / {{vote.totalPlayers}} 人</view>
+          <view class="vote-progress-bar">
+            <view class="vote-progress-fill" style="width: {{vote.progressPercent}}%;"></view>
+          </view>
+        </view>
+
+        <view class="vote-options">
+          <view
+            class="vote-option {{vote.selected === opt.id ? 'selected' : ''}} {{votingOpen ? '' : 'readonly'}}"
+            wx:for="{{vote.options}}"
+            wx:for-item="opt"
+            wx:key="id"
+            data-vote-id="{{vote.voteId}}"
+            data-value="{{opt.id}}"
+            bindtap="selectVoteOption"
+          >
+            <view class="option-radio">
+              <view wx:if="{{vote.selected === opt.id}}" class="option-radio-dot"></view>
+            </view>
+            <text class="option-emoji">{{opt.emoji}}</text>
+            <text class="option-name">{{opt.name}}</text>
+            <text wx:if="{{opt.isAbstain}}" class="option-tag">不投给任何角色</text>
+          </view>
+        </view>
+
+        <view wx:if="{{!votingOpen}}" class="vote-locked-tip">{{voteNotice}}</view>
+        <view
+          wx:else
+          class="vote-submit {{vote.canSubmit ? '' : 'disabled'}}"
+          data-vote-id="{{vote.voteId}}"
+          bindtap="submitVote"
+        >{{vote.submitLabel}}</view>
+      </view>
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-icon">🗳</view>
+      <text>本幕无投票题</text>
+    </view>
+  </view>
+
+  <!-- 复盘 -->
+  <view wx:if="{{activeTab === 'reveal'}}" class="tab-panel">
+    <block wx:if="{{room.phase === 'reveal'}}">
+      <view wx:if="{{revealVotes.length}}">
+        <view class="game-card" wx:for="{{revealVotes}}" wx:for-item="rv" wx:key="voteId">
+          <view class="card-head">
+            <text class="card-title">{{rv.title}}</text>
+            <text class="card-sub">第{{rv.actNo}}幕</text>
+          </view>
+          <text wx:if="{{rv.description}}" class="reveal-desc">{{rv.description}}</text>
+          <view class="reveal-summary">已提交 {{rv.submittedCount}} 人 · 弃权 {{rv.abstainCount}} 人 · 未投票 {{rv.notVotedCount}} 人</view>
+          <view class="reveal-count-list">
+            <view
+              class="reveal-count-row {{row.isTop ? 'top' : ''}}"
+              wx:for="{{rv.counts}}"
+              wx:for-item="row"
+              wx:key="characterId"
+            >
+              <view class="reveal-count-head">
+                <text class="reveal-name">{{row.characterName}}</text>
+                <text class="reveal-votes">{{row.votes}} 票</text>
+              </view>
+              <view class="reveal-bar">
+                <view class="reveal-bar-fill" style="width: {{row.barWidth}}%;"></view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:else class="game-card">
+        <view class="card-empty">本幕没有设置投票题</view>
+      </view>
+
+      <view wx:if="{{ending}}" class="ending-card {{ending.resultType}}">
+        <view class="ending-kicker">结局 · {{ending.resultText}}</view>
+        <view class="ending-title">{{ending.endingTitle}}</view>
+        <text wx:if="{{ending.endingContent}}" class="ending-content" user-select>{{ending.endingContent}}</text>
+      </view>
+
+      <view wx:if="{{ending && ending.truthContent}}" class="game-card">
+        <view class="card-head">
+          <text class="card-title">真相复盘</text>
+        </view>
+        <text class="card-text story-text" user-select>{{ending.truthContent}}</text>
+      </view>
+
+      <view wx:if="{{revealNotice}}" class="reveal-notice">{{revealNotice}}</view>
+    </block>
+
+    <view wx:else class="game-card locked-reveal">
+      <view class="locked-icon">🕯</view>
+      <view class="locked-title">尚未揭晓</view>
+      <view class="locked-text">本幕讨论和投票结束后，由房主推进到揭晓阶段，这里会展示投票结果、结局和真相复盘。</view>
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>
+
+<!-- 主持台 -->
+<view wx:if="{{hostPanelVisible}}" class="sheet-mask" bindtap="closeHostPanel">
+  <view class="host-sheet" catchtap="stopPropagation">
+    <view class="sheet-head">
+      <view class="sheet-title">主持台</view>
+      <view class="sheet-close" bindtap="closeHostPanel">×</view>
+    </view>
+    <scroll-view class="sheet-body" scroll-y>
+      <view class="host-phase-card">
+        <view class="host-phase-row">
+          <text class="host-phase-pill">{{phaseLabel}}</text>
+          <text wx:if="{{act}}" class="host-act">第{{act.actNo}}/{{room.totalActs}}幕 · {{act.title}}</text>
+        </view>
+        <text class="host-phase-desc">{{hostPhaseDesc}}</text>
+      </view>
+
+      <view wx:if="{{hostTips}}" class="host-block">
+        <view class="host-block-title">本幕主持提示</view>
+        <text class="host-block-text" user-select>{{hostTips}}</text>
+      </view>
+
+      <view wx:if="{{votingOpen && votes.length}}" class="host-block">
+        <view class="host-block-title">投票进度</view>
+        <view class="host-vote-row" wx:for="{{votes}}" wx:for-item="vote" wx:key="voteId">
+          <text class="host-vote-title">{{vote.title}}</text>
+          <text class="host-vote-count">已提交 {{vote.submittedCount}}/{{vote.totalPlayers}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{hostGuide}}" class="host-block">
+        <view class="host-block-title">开局指南</view>
+        <text class="host-block-text" user-select>{{hostGuide}}</text>
+      </view>
+
+      <view class="sheet-actions">
+        <view
+          wx:if="{{canAdvance}}"
+          class="sheet-primary {{acting ? 'disabled' : ''}}"
+          bindtap="advancePhase"
+        >{{nextPhaseLabel}}</view>
+        <view wx:else class="sheet-done-tip">{{isFinished ? '游戏已结束，可组织玩家复盘。' : '当前无需推进阶段。'}}</view>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+
+<!-- 搜证结果弹窗 -->
+<view wx:if="{{clueDialogVisible}}" class="dialog-mask">
+  <view class="dialog-card" catchtap="stopPropagation">
+    <view class="dialog-tag">获得线索 · {{clueDialog.searchTarget}}</view>
+    <view class="dialog-title">{{clueDialog.title}}</view>
+    <view class="dialog-body">
+      <text class="dialog-text" user-select>{{clueDialog.content}}</text>
+      <view wx:if="{{clueDialog.imageUrls.length}}" class="dialog-images">
+        <image
+          wx:for="{{clueDialog.imageUrls}}"
+          wx:for-item="img"
+          wx:for-index="imgIndex"
+          wx:key="*this"
+          class="dialog-image"
+          src="{{img}}"
+          mode="widthFix"
+          data-index="{{imgIndex}}"
+          bindtap="previewDialogImage"
+        />
+      </view>
+    </view>
+    <view class="dialog-actions">
+      <view class="dialog-btn ghost" bindtap="closeClueDialog">收起</view>
+      <view wx:if="{{clueDialog.isShared}}" class="dialog-btn disabled">已公开</view>
+      <view wx:elif="{{isPlaying}}" class="dialog-btn primary" bindtap="shareClueDialog">公开线索</view>
+    </view>
+  </view>
+</view>

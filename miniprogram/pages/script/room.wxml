@@ -1,0 +1,129 @@
+<nav-bar title="房间大厅" />
+
+<view wx:if="{{loading}}" class="loading-page">加载房间中...</view>
+
+<view wx:elif="{{error}}" class="state-wrap">
+  <view class="state-card">
+    <view class="state-icon">⌂</view>
+    <view class="state-title">{{error}}</view>
+    <view class="state-actions">
+      <view class="state-btn ghost" bindtap="retryLoad">重试</view>
+      <view class="state-btn primary" bindtap="goIndex">返回剧本首页</view>
+    </view>
+  </view>
+</view>
+
+<view wx:elif="{{room}}" class="page page-room">
+  <view class="room-code-card">
+    <view class="room-code-top">
+      <view class="room-label">房间码</view>
+      <view class="room-code">{{room.roomCode}}</view>
+      <view class="room-copy" bindtap="copyRoomCode">复制</view>
+    </view>
+    <view class="room-script-title">{{script.title}}</view>
+    <view class="room-script-meta">{{playerCount}} / {{roleCount}} 人 · 等待开始 · {{room.isPublic ? '公开房间' : '私密房间'}}</view>
+    <view wx:if="{{elapsedText}}" class="room-expire">{{elapsedText}}</view>
+    <button class="room-share" open-type="share" hover-class="none">邀请好友加入</button>
+  </view>
+
+  <view class="section-card">
+    <view class="section-head">
+      <text class="section-title">房间成员</text>
+      <text class="section-count">{{playerCount}} / {{roleCount}}</text>
+    </view>
+    <view class="member-row" wx:for="{{players}}" wx:key="userId">
+      <view class="member-avatar">
+        <image wx:if="{{item.avatarDisplayUrl}}" class="member-avatar-image" src="{{item.avatarDisplayUrl}}" mode="aspectFill" />
+        <text wx:else>{{item.avatarText}}</text>
+      </view>
+      <view class="member-info">
+        <view class="member-name-row">
+          <text class="member-name">{{item.nickname || '微信用户'}}</text>
+          <text wx:if="{{item.isHost}}" class="badge badge-red">房主</text>
+          <text wx:if="{{item.isSelf}}" class="badge badge-blue">我</text>
+        </view>
+        <text class="member-role">{{item.roleText}}</text>
+      </view>
+      <view wx:if="{{isHost}}" class="member-actions">
+        <picker
+          mode="selector"
+          range="{{roleOptions}}"
+          range-key="display"
+          data-user-id="{{item.userId}}"
+          bindchange="assignRole"
+        >
+          <view class="assign-btn">分配角色</view>
+        </picker>
+        <view
+          wx:if="{{!item.isHost && room.status === 'waiting'}}"
+          class="kick-btn"
+          data-user-id="{{item.userId}}"
+          data-nickname="{{item.nickname}}"
+          bindtap="kickMember"
+        >移出</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-head">
+      <text class="section-title">选择角色</text>
+      <text class="section-tip">点击空闲角色即可选择</text>
+    </view>
+    <view class="role-list">
+      <view
+        class="role-card {{item.isMine ? 'mine' : ''}} {{item.taken && !item.isMine ? 'occupied' : ''}}"
+        wx:for="{{roles}}"
+        wx:key="id"
+      >
+        <view class="role-head">
+          <view class="role-avatar">
+            <image wx:if="{{item.avatarUrl}}" class="role-avatar-image" src="{{item.avatarUrl}}" mode="aspectFill" />
+            <text wx:else class="role-emoji">{{item.emoji || '🎭'}}</text>
+          </view>
+          <view class="role-title-wrap">
+            <view class="role-name">{{item.name || '未命名角色'}}</view>
+            <view class="role-status">
+              <text wx:if="{{item.isMine}}" class="badge badge-red">我的角色</text>
+              <text wx:elif="{{item.taken}}" class="badge badge-gray">{{item.occupant.nickname || '玩家'}} 已选择</text>
+              <text wx:else class="badge badge-green">空闲</text>
+            </view>
+          </view>
+          <view
+            wx:if="{{!item.taken}}"
+            class="role-claim-btn"
+            data-role-id="{{item.id}}"
+            bindtap="claimRole"
+          >选择</view>
+        </view>
+        <text class="role-profile">{{item.publicProfile}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{isHost}}" class="host-panel">
+    <view class="public-row">
+      <view class="public-info">
+        <view class="public-title">公开到房间列表</view>
+        <view class="public-desc">{{room.isPublic ? '所有玩家可在“公开房间”看到并加入' : '仅通过房间码或邀请加入'}}</view>
+      </view>
+      <switch checked="{{room.isPublic}}" disabled="{{acting}}" color="#E93B33" bindchange="togglePublic" />
+    </view>
+    <view class="host-hint">{{startHint}}</view>
+    <view class="host-buttons">
+      <view class="host-btn ghost" bindtap="randomRoles">随机分配角色</view>
+      <view class="host-btn danger" bindtap="dissolveRoom">解散房间</view>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+
+  <view class="lobby-bar">
+    <view
+      wx:if="{{isHost}}"
+      class="bar-primary {{canStart ? '' : 'disabled'}}"
+      bindtap="startGame"
+    >开始游戏</view>
+    <view wx:else class="bar-ghost" bindtap="leaveRoom">退出房间</view>
+  </view>
+</view>

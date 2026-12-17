@@ -8,7 +8,25 @@ from app.models.form import Form, FormField
 from app.models.lottery import LotteryDraw
 from app.models.payment import PaymentOrder
 from app.models.registration import AuditRecord, CheckIn, Registration
-from app.models.system import OperationLog
+from app.models.script import (
+    Script,
+    ScriptAct,
+    ScriptCharacter,
+    ScriptCharacterAct,
+    ScriptClue,
+    ScriptEnding,
+    ScriptRoom,
+    ScriptRoomPlayer,
+    ScriptRoomSearch,
+    ScriptRoomTask,
+    ScriptRoomVote,
+    ScriptSoloAttempt,
+    ScriptSoloClue,
+    ScriptSoloQuestion,
+    ScriptTask,
+    ScriptVote,
+)
+from app.models.system import OperationLog, SystemConfig
 from app.models.user import User
 
 __all__ = [
@@ -31,5 +49,22 @@ __all__ = [
     "CheckIn",
     "PaymentOrder",
     "OperationLog",
+    "SystemConfig",
     "User",
+    "Script",
+    "ScriptCharacter",
+    "ScriptAct",
+    "ScriptCharacterAct",
+    "ScriptClue",
+    "ScriptTask",
+    "ScriptVote",
+    "ScriptEnding",
+    "ScriptSoloClue",
+    "ScriptSoloQuestion",
+    "ScriptSoloAttempt",
+    "ScriptRoom",
+    "ScriptRoomPlayer",
+    "ScriptRoomSearch",
+    "ScriptRoomTask",
+    "ScriptRoomVote",
 ]

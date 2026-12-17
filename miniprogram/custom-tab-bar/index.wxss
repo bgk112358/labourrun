@@ -105,3 +105,31 @@
   border-radius: 16rpx 16rpx 4rpx 4rpx;
   background: currentColor;
 }
+
+/* 剧本：书本 */
+.book-cover {
+  position: absolute;
+  top: 4rpx;
+  left: 5rpx;
+  width: 34rpx;
+  height: 36rpx;
+  border: 4rpx solid currentColor;
+  border-radius: 6rpx;
+}
+.book-spine {
+  position: absolute;
+  top: 4rpx;
+  left: 13rpx;
+  width: 4rpx;
+  height: 36rpx;
+  background: currentColor;
+}
+.book-line {
+  position: absolute;
+  top: 15rpx;
+  left: 21rpx;
+  width: 11rpx;
+  height: 4rpx;
+  border-radius: 2rpx;
+  background: currentColor;
+}

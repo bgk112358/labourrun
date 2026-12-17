@@ -1,0 +1,64 @@
+<nav-bar title="我的房间" />
+
+<view class="page page-rooms">
+  <view class="tab-switch">
+    <view
+      class="tab-item {{activeTab === 'active' ? 'active' : ''}}"
+      data-tab="active"
+      bindtap="switchTab"
+    >进行中</view>
+    <view
+      class="tab-item {{activeTab === 'finished' ? 'active' : ''}}"
+      data-tab="finished"
+      bindtap="switchTab"
+    >已结束</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+
+  <view wx:elif="{{error}}" class="empty">
+    <view class="empty-icon">!</view>
+    <text>{{error}}</text>
+    <view class="empty-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view class="room-list">
+      <view
+        class="room-card"
+        wx:for="{{list}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="openRoom"
+        hover-class="card-hover"
+      >
+        <view class="room-cover">
+          <image wx:if="{{item.coverUrl}}" class="room-cover-image" src="{{item.coverUrl}}" mode="aspectFill" />
+          <view wx:else class="room-cover-fallback">🎭</view>
+          <view class="room-status-badge {{item.status}}">{{item.statusText}}</view>
+        </view>
+        <view class="room-body">
+          <view class="room-title">{{item.scriptTitle}}</view>
+          <view class="room-meta-row">
+            <text class="room-code">房间码 {{item.roomCode}}</text>
+            <text class="room-progress">{{item.progressText}}</text>
+          </view>
+          <view class="room-meta-row">
+            <text class="room-role">{{item.myRoleText}}</text>
+            <text class="room-count">{{item.playerCount}}/{{item.roleCount}} 人</text>
+          </view>
+          <view class="room-time">{{item.updatedText}}</view>
+        </view>
+        <view class="room-arrow">›</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!list.length}}" class="empty">
+      <view class="empty-icon">🎭</view>
+      <text>{{activeTab === 'active' ? '还没有进行中的房间' : '还没有已结束的房间'}}</text>
+      <view class="empty-btn" bindtap="goIndex">去选择剧本</view>
+    </view>
+  </block>
+
+  <view class="safe-bottom"></view>
+</view>

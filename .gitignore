@@ -34,6 +34,11 @@ admin-web/.npm/
 # local uploads
 backend/uploads/*
 !backend/uploads/.gitkeep
+# 剧本杀示例模板封面需要随代码分发
+!backend/uploads/script/
+backend/uploads/script/*
+!backend/uploads/script/templates/
+!backend/uploads/script/templates/*.jpg
 
 # local tooling / OS files
 .claude/settings.local.json

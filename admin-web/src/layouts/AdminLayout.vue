@@ -5,7 +5,9 @@ import {
   CircleCheck,
   DataBoard,
   Memo,
+  Notebook,
   Picture,
+  Reading,
   Tickets,
   Trophy,
   UserFilled,
@@ -22,6 +24,8 @@ const auth = useAuthStore()
 const activeMenu = computed(() => {
   if (route.path.startsWith('/activities')) return '/activities'
   if (route.path.startsWith('/registrations')) return '/registrations'
+  if (route.path.startsWith('/scripts')) return '/scripts'
+  if (route.path.startsWith('/script-rooms')) return '/script-rooms'
   return route.path
 })
 
@@ -38,6 +42,16 @@ const canManageLottery = computed(() => {
 const canManageContent = computed(() => {
   const permissions = auth.admin?.permissions || []
   return permissions.includes('*') || permissions.includes('content:manage')
+})
+
+const canViewScripts = computed(() => {
+  const permissions = auth.admin?.permissions || []
+  return permissions.includes('*') || permissions.includes('script:list')
+})
+
+const canViewScriptRooms = computed(() => {
+  const permissions = auth.admin?.permissions || []
+  return permissions.includes('*') || permissions.includes('script:room:list')
 })
 
 const canViewLogs = computed(() => {
@@ -83,6 +97,14 @@ function handleCommand(command: string) {
         <el-menu-item v-if="canManageLottery" index="/lotteries">
           <el-icon><Trophy /></el-icon>
           <span>抽签管理</span>
+        </el-menu-item>
+        <el-menu-item v-if="canViewScripts" index="/scripts">
+          <el-icon><Reading /></el-icon>
+          <span>剧本管理</span>
+        </el-menu-item>
+        <el-menu-item v-if="canViewScriptRooms" index="/script-rooms">
+          <el-icon><Notebook /></el-icon>
+          <span>游戏记录</span>
         </el-menu-item>
         <el-menu-item v-if="canManageContent" index="/content">
           <el-icon><Picture /></el-icon>

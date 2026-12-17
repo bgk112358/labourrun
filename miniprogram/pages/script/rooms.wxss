@@ -1,0 +1,132 @@
+.page-rooms {
+  padding-top: 20rpx;
+}
+.tab-switch {
+  display: flex;
+  margin: 0 30rpx;
+  padding: 8rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, .04);
+}
+.tab-item {
+  flex: 1;
+  height: 68rpx;
+  line-height: 68rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  font-size: 27rpx;
+  color: #888888;
+}
+.tab-item.active {
+  background: #FFF0EE;
+  color: #E93B33;
+  font-weight: 700;
+}
+.room-list {
+  margin: 22rpx 30rpx 0;
+}
+.room-card {
+  display: flex;
+  align-items: center;
+  margin-bottom: 18rpx;
+  padding: 20rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, .04);
+}
+.card-hover {
+  opacity: .86;
+}
+.room-cover {
+  position: relative;
+  width: 190rpx;
+  height: 108rpx;
+  border-radius: 14rpx;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #2E1B3D;
+}
+.room-cover-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.room-cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46rpx;
+  color: rgba(255, 255, 255, .8);
+}
+.room-status-badge {
+  position: absolute;
+  left: 8rpx;
+  top: 8rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(0, 0, 0, .55);
+  color: #FFFFFF;
+  font-size: 19rpx;
+}
+.room-status-badge.playing {
+  background: #2E9B5B;
+}
+.room-status-badge.waiting {
+  background: #D08A00;
+}
+.room-body {
+  flex: 1;
+  margin-left: 18rpx;
+  min-width: 0;
+}
+.room-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  line-height: 1.35;
+}
+.room-meta-row {
+  margin-top: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 22rpx;
+  color: #777777;
+}
+.room-code {
+  letter-spacing: 1rpx;
+}
+.room-progress {
+  color: #6B3FA0;
+  font-weight: 600;
+}
+.room-time {
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  color: #AAAAAA;
+}
+.room-arrow {
+  margin-left: 10rpx;
+  color: #CCCCCC;
+  font-size: 38rpx;
+}
+.loading {
+  padding: 60rpx 0;
+  text-align: center;
+  color: #999999;
+  font-size: 25rpx;
+}
+.empty-btn {
+  margin-top: 24rpx;
+  padding: 0 40rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  border-radius: 999rpx;
+  background: #E93B33;
+  color: #FFFFFF;
+  font-size: 26rpx;
+  font-weight: 600;
+}
