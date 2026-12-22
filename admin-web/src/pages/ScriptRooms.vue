@@ -114,7 +114,8 @@ onMounted(load)
 
 <template>
   <div>
-    <el-card shadow="never">
+    <div class="page-shell">
+    <el-card shadow="never" class="top-card">
       <el-form :inline="true" class="filter">
         <el-form-item label="关键词">
           <el-input
@@ -152,43 +153,45 @@ onMounted(load)
     </el-card>
 
     <el-card class="table-card" shadow="never">
-      <el-table v-loading="loading" :data="rows" border>
-        <el-table-column label="房间码" width="110">
+      <div class="table-body">
+      <el-table v-loading="loading" :data="rows" border height="100%">
+        <el-table-column label="房间码" width="78">
           <template #default="{ row }">
             <el-link type="primary" :underline="false" @click="openDetail(row)">
               {{ row.roomCode }}
             </el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="scriptTitle" label="剧本" min-width="180" show-overflow-tooltip />
-        <el-table-column label="房主" min-width="130" show-overflow-tooltip>
+        <el-table-column prop="scriptTitle" label="剧本" min-width="90" show-overflow-tooltip />
+        <el-table-column label="房主" min-width="70" show-overflow-tooltip>
           <template #default="{ row }">{{ row.host?.nickname || '-' }}</template>
         </el-table-column>
-        <el-table-column label="人数" width="95">
+        <el-table-column label="人数" width="56">
           <template #default="{ row }">{{ row.playerCount }} / {{ row.roleCount }}</template>
         </el-table-column>
-        <el-table-column label="状态" width="95">
+        <el-table-column label="状态" width="74">
           <template #default="{ row }">
             <el-tag :type="scriptRoomStatusTagType(row.status)">
               {{ scriptRoomStatusText[row.status] || row.status }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="当前进度" width="150">
+        <el-table-column label="当前进度" width="122" show-overflow-tooltip>
           <template #default="{ row }">{{ phaseActText(row) }}</template>
         </el-table-column>
-        <el-table-column label="开始时间" width="150">
+        <el-table-column label="开始时间" width="148">
           <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
         </el-table-column>
-        <el-table-column label="结束时间" width="150">
+        <el-table-column label="结束时间" width="148">
           <template #default="{ row }">{{ formatDateTime(row.finishedAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="90" fixed="right">
+        <el-table-column label="操作" width="64">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row)">详情</el-button>
           </template>
         </el-table-column>
       </el-table>
+      </div>
 
       <el-pagination
         v-model:current-page="filters.page"
@@ -202,6 +205,7 @@ onMounted(load)
         @size-change="search"
       />
     </el-card>
+    </div>
 
     <el-drawer v-model="drawerVisible" title="游戏记录详情" size="880px">
       <div v-loading="detailLoading" class="drawer-body">
@@ -333,13 +337,48 @@ onMounted(load)
 </template>
 
 <style scoped>
+:deep(.el-table .cell) {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.page-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  box-sizing: border-box;
+  margin: -20px -20px -20px;
+  padding: 20px 20px 24px;
+  overflow: hidden;
+}
+.top-card {
+  flex: 0 0 auto;
+}
 .filter {
   margin-bottom: -18px;
 }
 .table-card {
+  flex: 1;
+  min-height: 0;
   margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.table-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.table-body {
+  flex: 1;
+  min-height: 0;
+}
+.table-body :deep(.el-table) {
+  height: 100%;
 }
 .pagination {
+  flex: 0 0 auto;
   margin-top: 16px;
   justify-content: flex-end;
 }

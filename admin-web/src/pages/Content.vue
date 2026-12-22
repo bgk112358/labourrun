@@ -187,13 +187,16 @@ onMounted(load)
 
 <template>
   <div v-loading="loading">
-    <el-card shadow="never">
+    <div class="content-shell">
+    <el-card shadow="never" class="content-card">
       <el-tabs v-model="activeTab">
         <el-tab-pane label="Banner 管理" name="banners">
+          <div class="panel">
           <div class="toolbar">
             <el-button type="primary" @click="openBanner()">新增 Banner</el-button>
           </div>
-          <el-table :data="banners" border>
+          <div class="table-body">
+          <el-table :data="banners" border height="100%">
             <el-table-column label="图片" width="150">
               <template #default="{ row }">
                 <el-image
@@ -229,13 +232,17 @@ onMounted(load)
               </template>
             </el-table-column>
           </el-table>
+          </div>
+          </div>
         </el-tab-pane>
 
         <el-tab-pane label="公告管理" name="notices">
+          <div class="panel">
           <div class="toolbar">
             <el-button type="primary" @click="openNotice()">新增公告</el-button>
           </div>
-          <el-table :data="notices" border>
+          <div class="table-body">
+          <el-table :data="notices" border height="100%">
             <el-table-column prop="title" label="标题" min-width="180" />
             <el-table-column label="类型" width="100">
               <template #default="{ row }">
@@ -261,9 +268,12 @@ onMounted(load)
               </template>
             </el-table-column>
           </el-table>
+          </div>
+          </div>
         </el-tab-pane>
       </el-tabs>
     </el-card>
+    </div>
 
     <el-dialog v-model="bannerDialog" :title="bannerForm.id ? '编辑 Banner' : '新增 Banner'" width="560px">
       <el-form label-width="90px">
@@ -360,7 +370,59 @@ onMounted(load)
 </template>
 
 <style scoped>
+.content-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  box-sizing: border-box;
+  margin: -20px -20px -20px;
+  padding: 20px 20px 24px;
+  overflow: hidden;
+}
+.content-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.content-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.content-card :deep(.el-tabs) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.content-card :deep(.el-tabs__header) {
+  flex: 0 0 auto;
+}
+.content-card :deep(.el-tabs__content) {
+  flex: 1;
+  min-height: 0;
+}
+.content-card :deep(.el-tab-pane) {
+  height: 100%;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.table-body {
+  flex: 1;
+  min-height: 0;
+}
+.table-body :deep(.el-table) {
+  height: 100%;
+}
 .toolbar {
+  flex: 0 0 auto;
   margin-bottom: 12px;
 }
 .banner-thumb {

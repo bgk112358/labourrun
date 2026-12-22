@@ -410,9 +410,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-card shadow="never">
+  <div class="users-page">
+  <el-card shadow="never" class="users-card">
     <el-tabs v-model="activeTab" @tab-change="handleTabChange">
       <el-tab-pane label="注册用户" name="users">
+        <div class="panel">
         <el-form inline class="filters">
           <el-form-item label="关键词">
             <el-input
@@ -440,7 +442,8 @@ onMounted(() => {
           </el-form-item>
         </el-form>
 
-        <el-table v-loading="loading" :data="users" stripe>
+        <div class="table-body">
+        <el-table v-loading="loading" :data="users" stripe height="100%">
           <el-table-column label="姓名" min-width="200" class-name="nowrap-cell">
             <template #default="{ row }">{{ row.realName || row.nickname || '-' }}</template>
           </el-table-column>
@@ -469,6 +472,7 @@ onMounted(() => {
             </template>
           </el-table-column>
         </el-table>
+        </div>
         <el-pagination
           v-model:current-page="userFilters.page"
           v-model:page-size="userFilters.pageSize"
@@ -478,9 +482,11 @@ onMounted(() => {
           :total="total"
           @current-change="loadUsers"
         />
+        </div>
       </el-tab-pane>
 
       <el-tab-pane label="黑名单" name="blacklist">
+        <div class="panel">
         <el-form inline class="filters">
           <el-form-item label="类型">
             <el-select v-model="blacklistFilters.type" clearable placeholder="全部" style="width: 110px">
@@ -498,7 +504,8 @@ onMounted(() => {
           </el-form-item>
         </el-form>
 
-        <el-table v-loading="blacklistLoading" :data="blacklist" stripe>
+        <div class="table-body">
+        <el-table v-loading="blacklistLoading" :data="blacklist" stripe height="100%">
           <el-table-column label="类型" width="90">
             <template #default="{ row }">
               <el-tag :type="typeTag(row.type)" size="small">{{ typeText(row.type) }}</el-tag>
@@ -518,6 +525,7 @@ onMounted(() => {
             </template>
           </el-table-column>
         </el-table>
+        </div>
         <el-pagination
           v-model:current-page="blacklistFilters.page"
           v-model:page-size="blacklistFilters.pageSize"
@@ -527,13 +535,16 @@ onMounted(() => {
           :total="blacklistTotal"
           @current-change="loadBlacklist"
         />
+        </div>
       </el-tab-pane>
 
       <el-tab-pane v-if="isSuperAdmin" label="管理员" name="admins">
+        <div class="panel">
         <div class="admin-toolbar">
           <el-button type="primary" @click="openCreateDialog">新建管理员</el-button>
         </div>
-        <el-table v-loading="adminsLoading" :data="admins" stripe>
+        <div class="table-body">
+        <el-table v-loading="adminsLoading" :data="admins" stripe height="100%">
           <el-table-column prop="username" label="账号" min-width="140" />
           <el-table-column label="姓名" min-width="200" class-name="nowrap-cell">
             <template #default="{ row }">{{ row.realName || '-' }}</template>
@@ -575,9 +586,12 @@ onMounted(() => {
             </template>
           </el-table-column>
         </el-table>
+        </div>
+        </div>
       </el-tab-pane>
     </el-tabs>
   </el-card>
+  </div>
 
   <el-drawer v-model="detailVisible" title="用户详情" size="920px">
     <div v-loading="detailLoading">
@@ -716,10 +730,63 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.users-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  box-sizing: border-box;
+  margin: -20px -20px -20px;
+  padding: 20px 20px 24px;
+  overflow: hidden;
+}
+.users-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.users-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.users-card :deep(.el-tabs) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.users-card :deep(.el-tabs__header) {
+  flex: 0 0 auto;
+}
+.users-card :deep(.el-tabs__content) {
+  flex: 1;
+  min-height: 0;
+}
+.users-card :deep(.el-tab-pane) {
+  height: 100%;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.table-body {
+  flex: 1;
+  min-height: 0;
+}
+.table-body :deep(.el-table) {
+  height: 100%;
+}
 .filters {
+  flex: 0 0 auto;
   margin-bottom: 8px;
 }
 .pager {
+  flex: 0 0 auto;
   margin-top: 16px;
   justify-content: flex-end;
 }
@@ -738,6 +805,7 @@ onMounted(() => {
   margin-right: 6px;
 }
 .admin-toolbar {
+  flex: 0 0 auto;
   margin-bottom: 12px;
 }
 .role-target {

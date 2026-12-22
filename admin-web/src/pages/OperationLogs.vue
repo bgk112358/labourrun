@@ -97,8 +97,8 @@ onMounted(load)
 </script>
 
 <template>
-  <div>
-    <el-card shadow="never">
+  <div class="logs-page">
+    <el-card shadow="never" class="log-card">
       <el-form inline class="filters">
         <el-form-item label="关键词">
           <el-input
@@ -124,7 +124,8 @@ onMounted(load)
         </el-form-item>
       </el-form>
 
-      <el-table v-loading="loading" :data="rows" border>
+      <div class="table-body">
+        <el-table v-loading="loading" :data="rows" border height="100%">
         <el-table-column label="时间" width="170">
           <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
         </el-table-column>
@@ -170,7 +171,8 @@ onMounted(load)
             </div>
           </template>
         </el-table-column>
-      </el-table>
+        </el-table>
+      </div>
 
       <el-pagination
         v-model:current-page="filters.page"
@@ -196,10 +198,41 @@ onMounted(load)
 </template>
 
 <style scoped>
+.logs-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  box-sizing: border-box;
+  margin: -20px -20px -20px;
+  padding: 20px 20px 24px;
+  overflow: hidden;
+}
+.log-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.log-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 .filters {
+  flex: 0 0 auto;
   margin-bottom: 8px;
 }
+.table-body {
+  flex: 1;
+  min-height: 0;
+}
+.table-body :deep(.el-table) {
+  height: 100%;
+}
 .pager {
+  flex: 0 0 auto;
   margin-top: 16px;
   justify-content: flex-end;
 }

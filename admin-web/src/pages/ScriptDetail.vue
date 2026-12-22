@@ -81,8 +81,9 @@ onMounted(() => {
 <template>
   <div v-loading="loading" class="script-detail">
     <template v-if="detail">
-      <el-card shadow="never" class="header-card">
-        <div class="header-row">
+      <div class="header-sticky">
+        <el-card shadow="never" class="header-card">
+          <div class="header-row">
           <div class="header-left">
             <el-button link @click="router.push('/scripts')">← 返回列表</el-button>
             <span class="page-title">{{ detail.title }}</span>
@@ -95,12 +96,13 @@ onMounted(() => {
             <el-tag type="info">{{ scriptTypeLabel(detail) }}</el-tag>
             <el-tag type="info">只读查看</el-tag>
           </div>
-          <div class="header-actions">
-            <el-button @click="router.push('/scripts')">返回列表</el-button>
-            <el-button type="primary" @click="router.push(`/scripts/${detail.id}/edit`)">编辑</el-button>
+            <div class="header-actions">
+              <el-button @click="router.push('/scripts')">返回列表</el-button>
+              <el-button type="primary" @click="router.push(`/scripts/${detail.id}/edit`)">编辑</el-button>
+            </div>
           </div>
-        </div>
-      </el-card>
+        </el-card>
+      </div>
 
       <el-card shadow="never" class="content-card">
         <div class="overview">
@@ -328,12 +330,17 @@ onMounted(() => {
 
 <style scoped>
 .script-detail {
-  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  box-sizing: border-box;
+  margin: -20px -20px -20px;
+  padding: 20px 20px 24px;
+  overflow: hidden;
 }
-.header-card {
-  position: sticky;
-  top: 0;
-  z-index: 20;
+.header-sticky {
+  flex: 0 0 auto;
+  background: #f5f7fa;
 }
 .header-row {
   display: flex;
@@ -358,7 +365,17 @@ onMounted(() => {
   gap: 8px;
 }
 .content-card {
+  flex: 1;
+  min-height: 0;
   margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.content-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .overview {
   display: flex;

@@ -194,8 +194,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
-    <el-card shadow="never">
+  <div class="scripts-page">
+    <el-card shadow="never" class="top-card">
       <div class="public-setting-bar">
         <div class="public-setting-main">
           <span class="public-setting-label">公开房间功能</span>
@@ -255,7 +255,8 @@ onMounted(() => {
     </el-card>
 
     <el-card class="table-card" shadow="never">
-      <el-table v-loading="loading" :data="rows" border>
+      <div class="table-body">
+      <el-table v-loading="loading" :data="rows" border height="100%">
         <el-table-column label="封面" width="126">
           <template #default="{ row }">
             <el-image
@@ -330,6 +331,7 @@ onMounted(() => {
           </template>
         </el-table-column>
       </el-table>
+      </div>
 
       <el-pagination
         v-model:current-page="filters.page"
@@ -380,6 +382,18 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.scripts-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  box-sizing: border-box;
+  margin: -20px -20px -20px;
+  padding: 20px 20px 24px;
+  overflow: hidden;
+}
+.top-card {
+  flex: 0 0 auto;
+}
 .public-setting-bar {
   margin-bottom: 14px;
   padding: 12px 14px;
@@ -407,7 +421,25 @@ onMounted(() => {
   margin-bottom: -18px;
 }
 .table-card {
+  flex: 1;
+  min-height: 0;
   margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.table-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.table-body {
+  flex: 1;
+  min-height: 0;
+}
+.table-body :deep(.el-table) {
+  height: 100%;
 }
 .cover-thumb {
   width: 100px;
@@ -438,6 +470,7 @@ onMounted(() => {
   white-space: nowrap;
 }
 .pagination {
+  flex: 0 0 auto;
   margin-top: 16px;
   justify-content: flex-end;
 }

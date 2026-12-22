@@ -72,7 +72,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div v-loading="loading">
+  <div v-loading="loading" class="lottery-page">
     <el-card class="filter-card" shadow="never">
       <el-form inline>
         <el-form-item label="活动">
@@ -116,7 +116,8 @@ onMounted(async () => {
 
       <el-card class="table-card" shadow="never">
         <template #header>抽签场次</template>
-        <el-table :data="state.buckets" border>
+        <div class="table-body">
+        <el-table :data="state.buckets" border height="100%">
           <el-table-column prop="sessionName" label="场次" min-width="150" />
           <el-table-column label="名额" width="90">
             <template #default="{ row }">{{ row.quota ?? '不限' }}</template>
@@ -141,11 +142,13 @@ onMounted(async () => {
             </template>
           </el-table-column>
         </el-table>
+        </div>
       </el-card>
 
       <el-card class="table-card" shadow="never">
         <template #header>抽签记录</template>
-        <el-table :data="state.draws" border>
+        <div class="table-body">
+        <el-table :data="state.draws" border height="100%">
           <el-table-column prop="drawNo" label="批次" width="80" />
           <el-table-column label="场次" min-width="140">
             <template #default="{ row }">
@@ -165,19 +168,59 @@ onMounted(async () => {
             <template #default="{ row }">{{ row.randomSeedHash || '-' }}</template>
           </el-table-column>
         </el-table>
+        </div>
       </el-card>
     </template>
-    <el-empty v-else description="请选择抽签制活动" :image-size="90" />
+    <el-empty v-else class="empty-state" description="请选择抽签制活动" :image-size="90" />
   </div>
 </template>
 
 <style scoped>
+.lottery-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  box-sizing: border-box;
+  margin: -20px -20px -20px;
+  padding: 20px 20px 24px;
+  overflow: hidden;
+}
 .filter-card,
-.table-card {
+.activity-card {
+  flex: 0 0 auto;
   margin-bottom: 14px;
 }
-.activity-card {
+.table-card {
+  flex: 1 1 0;
+  min-height: 0;
   margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.table-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+.table-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.table-body {
+  flex: 1;
+  min-height: 0;
+}
+.table-body :deep(.el-table) {
+  height: 100%;
+}
+.table-card:last-of-type {
+  margin-bottom: 0;
+}
+.empty-state {
+  flex: 1;
+  justify-content: center;
 }
 .activity-head {
   display: flex;

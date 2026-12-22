@@ -809,8 +809,9 @@ onMounted(() => {
 
 <template>
   <div v-loading="loading" class="script-edit">
-    <el-card shadow="never" class="header-card">
-      <div class="header-row">
+    <div class="header-sticky">
+      <el-card shadow="never" class="header-card">
+        <div class="header-row">
         <div class="header-left">
           <el-button link @click="router.push('/scripts')">← 返回列表</el-button>
           <span class="page-title">{{ basic.title || '未命名剧本' }}</span>
@@ -838,12 +839,13 @@ onMounted(() => {
           <el-button v-if="meta.status === 'published'" type="warning" @click="handleOffline">
             下架
           </el-button>
-          <el-button v-if="meta.status === 'draft'" type="danger" plain @click="handleDelete">
-            删除草稿
-          </el-button>
+            <el-button v-if="meta.status === 'draft'" type="danger" plain @click="handleDelete">
+              删除草稿
+            </el-button>
+          </div>
         </div>
-      </div>
-    </el-card>
+      </el-card>
+    </div>
 
     <el-card shadow="never" class="content-card">
       <el-tabs v-model="activeTab">
@@ -1517,12 +1519,17 @@ onMounted(() => {
 
 <style scoped>
 .script-edit {
-  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  box-sizing: border-box;
+  margin: -20px -20px -20px;
+  padding: 20px 20px 24px;
+  overflow: hidden;
 }
-.header-card {
-  position: sticky;
-  top: 0;
-  z-index: 20;
+.header-sticky {
+  flex: 0 0 auto;
+  background: #f5f7fa;
 }
 .header-row {
   display: flex;
@@ -1558,7 +1565,17 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 .content-card {
+  flex: 1;
+  min-height: 0;
   margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.content-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .edit-form {
   max-width: 1100px;

@@ -124,8 +124,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
-    <el-card>
+  <div class="activities-page">
+    <el-card class="top-card">
       <el-form :inline="true" class="filter">
         <el-form-item label="关键词">
           <el-input v-model="filters.keyword" placeholder="活动标题" clearable @keyup.enter="search" />
@@ -157,48 +157,50 @@ onMounted(async () => {
     </el-card>
 
     <el-card class="table-card">
+      <div class="table-body">
       <el-table
         v-loading="loading"
         :data="rows"
         border
+        height="100%"
         row-class-name="clickable-row"
         @row-click="openDetail"
       >
-        <el-table-column label="活动" min-width="220" show-overflow-tooltip>
+        <el-table-column label="活动" min-width="110" show-overflow-tooltip>
           <template #default="{ row }">
             <el-link type="primary" :underline="false" @click.stop="openDetail(row)">
               {{ row.title }}
             </el-link>
           </template>
         </el-table-column>
-        <el-table-column label="分类" width="100">
+        <el-table-column label="分类" width="82">
           <template #default="{ row }">{{ row.category?.name || '-' }}</template>
         </el-table-column>
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="96">
           <template #default="{ row }">
             <el-tag :type="statusType(row.adminStatus)">
               {{ adminActivityStatusText[row.adminStatus] || row.adminStatusText || row.adminStatus }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="展示状态" width="110">
+        <el-table-column label="展示状态" width="92">
           <template #default="{ row }">{{ displayStatusText[row.displayStatus] || row.displayStatus }}</template>
         </el-table-column>
-        <el-table-column label="规则" width="100">
+        <el-table-column label="规则" width="84">
           <template #default="{ row }">{{ modeText[row.registrationMode] || row.registrationMode }}</template>
         </el-table-column>
-        <el-table-column label="费用" width="90">
+        <el-table-column label="费用" width="72">
           <template #default="{ row }">{{ formatMoney(row.fee) }}</template>
         </el-table-column>
-        <el-table-column label="名额" width="120">
+        <el-table-column label="名额" width="80">
           <template #default="{ row }">
             {{ row.approvedCount }} / {{ row.quota ?? '不限' }}
           </template>
         </el-table-column>
-        <el-table-column label="报名截止" width="160">
+        <el-table-column label="报名截止" width="156">
           <template #default="{ row }">{{ formatDateTime(row.signupEndAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="230" fixed="right">
+        <el-table-column label="操作" width="200" class-name="nowrap-cell">
           <template #default="{ row }">
             <div @click.stop>
               <el-button link type="primary" @click="router.push(`/activities/${row.id}/edit`)">编辑</el-button>
@@ -231,6 +233,7 @@ onMounted(async () => {
           </template>
         </el-table-column>
       </el-table>
+      </div>
 
       <el-pagination
         v-model:current-page="filters.page"
@@ -248,17 +251,54 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.activities-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  box-sizing: border-box;
+  margin: -20px -20px -20px;
+  padding: 20px 20px 24px;
+  overflow: hidden;
+}
+.top-card {
+  flex: 0 0 auto;
+}
 .filter {
   margin-bottom: -18px;
 }
 .table-card {
+  flex: 1;
+  min-height: 0;
   margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.table-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.table-body {
+  flex: 1;
+  min-height: 0;
+}
+.table-body :deep(.el-table) {
+  height: 100%;
 }
 .pagination {
+  flex: 0 0 auto;
   margin-top: 16px;
   justify-content: flex-end;
 }
 :deep(.clickable-row) {
   cursor: pointer;
+}
+:deep(.nowrap-cell .cell) {
+  white-space: nowrap;
+}
+:deep(.nowrap-cell .el-button + .el-button) {
+  margin-left: 8px;
 }
 </style>

@@ -107,7 +107,8 @@ onMounted(async () => {
 
 <template>
   <div>
-    <el-card>
+    <div class="page-shell">
+    <el-card class="top-card">
       <el-form :inline="true" class="filter">
         <el-form-item label="活动">
           <el-select
@@ -159,35 +160,37 @@ onMounted(async () => {
     </el-row>
 
     <el-card class="table-card">
-      <el-table v-loading="loading" :data="rows" border>
+      <div class="table-body">
+      <el-table v-loading="loading" :data="rows" border height="100%">
         <el-table-column
           prop="registrationId"
           label="报名 ID"
-          width="210"
+          width="196"
           class-name="nowrap-cell"
         />
-        <el-table-column label="姓名" width="200" class-name="nowrap-cell">
+        <el-table-column label="姓名" width="192" class-name="nowrap-cell">
           <template #default="{ row }">{{ row.user?.nickname || '-' }}</template>
         </el-table-column>
-        <el-table-column label="手机号" width="130">
+        <el-table-column label="手机号" width="108">
           <template #default="{ row }">{{ row.user?.phoneMasked || '-' }}</template>
         </el-table-column>
-        <el-table-column label="活动" min-width="200" show-overflow-tooltip>
+        <el-table-column label="活动" min-width="50" show-overflow-tooltip>
           <template #default="{ row }">{{ row.activity?.title }}</template>
         </el-table-column>
-        <el-table-column label="场次" width="110">
+        <el-table-column label="场次" width="84">
           <template #default="{ row }">{{ row.session?.name || '-' }}</template>
         </el-table-column>
-        <el-table-column label="方式" width="90">
+        <el-table-column label="方式" width="66">
           <template #default="{ row }">{{ methodText[row.method] || row.method }}</template>
         </el-table-column>
-        <el-table-column label="签到时间" width="160">
+        <el-table-column label="签到时间" width="148">
           <template #default="{ row }">{{ formatDateTime(row.checkedInAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作人" width="200">
+        <el-table-column label="操作人" width="120" show-overflow-tooltip>
           <template #default="{ row }">{{ row.operator?.name || '-' }}</template>
         </el-table-column>
       </el-table>
+      </div>
 
       <el-pagination
         v-model:current-page="filters.page"
@@ -201,6 +204,7 @@ onMounted(async () => {
         @size-change="search"
       />
     </el-card>
+    </div>
 
     <el-dialog v-model="manualVisible" title="手动签到" width="460px">
       <el-form label-width="90px">
@@ -223,16 +227,52 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+:deep(.el-table .cell) {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.page-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  box-sizing: border-box;
+  margin: -20px -20px -20px;
+  padding: 20px 20px 24px;
+  overflow: hidden;
+}
+.top-card {
+  flex: 0 0 auto;
+}
 .filter {
   margin-bottom: -18px;
 }
 .stats-row {
+  flex: 0 0 auto;
   margin-top: 16px;
 }
 .table-card {
+  flex: 1;
+  min-height: 0;
   margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.table-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.table-body {
+  flex: 1;
+  min-height: 0;
+}
+.table-body :deep(.el-table) {
+  height: 100%;
 }
 .pagination {
+  flex: 0 0 auto;
   margin-top: 16px;
   justify-content: flex-end;
 }
