@@ -26,6 +26,7 @@ from app.models.script import (
     ScriptTask,
     ScriptVote,
 )
+from app.models.survey import Survey, SurveyAnswer, SurveyQuestion, SurveyResponse
 from app.models.system import OperationLog, SystemConfig
 from app.models.user import User
 
@@ -51,6 +52,10 @@ __all__ = [
     "OperationLog",
     "SystemConfig",
     "User",
+    "Survey",
+    "SurveyQuestion",
+    "SurveyResponse",
+    "SurveyAnswer",
     "Script",
     "ScriptCharacter",
     "ScriptAct",

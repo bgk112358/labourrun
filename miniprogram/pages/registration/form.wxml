@@ -1,6 +1,6 @@
 <nav-bar title="填写报名信息" />
 
-<view class="page page-form">
+<view class="page page-form" style="height: calc(100vh - {{navHeight}}px);">
   <view wx:if="{{loading}}" class="loading-page">加载中...</view>
 
   <block wx:elif="{{activity}}">
@@ -14,30 +14,48 @@
       <view class="summary-fee">{{activity.feeText}}</view>
     </view>
 
-    <view wx:if="{{sessions.length}}" class="card section">
+    <view wx:if="{{sessions.length}}" class="card section session-section">
       <view class="card-title">选择场次</view>
-      <view
-        class="session-item {{selectedSessionId === item.id ? 'active' : ''}}"
-        wx:for="{{sessions}}"
-        wx:key="id"
-        data-id="{{item.id}}"
-        bindtap="selectSession"
+      <scroll-view
+        scroll-y="{{sessions.length > 3}}"
+        class="session-scroll {{sessions.length > 3 ? 'session-scroll-limit' : ''}}"
+        enhanced
+        show-scrollbar="{{sessions.length > 3}}"
       >
-        <view class="session-left">
-          <text class="session-name">{{item.name}}</text>
-          <text class="session-time">{{item.startText}} - {{item.endText}}</text>
+        <view
+          class="session-item {{selectedSessionId === item.id ? 'active' : ''}}"
+          wx:for="{{sessions}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="selectSession"
+        >
+          <view class="session-left">
+            <text class="session-name">{{item.name}}</text>
+            <text class="session-time">{{item.startText}} - {{item.endText}}</text>
+          </view>
+          <view class="session-right">
+            <text wx:if="{{item.remaining <= 0}}" class="session-remaining session-full">名额已满</text>
+            <view class="session-radio {{selectedSessionId === item.id ? 'checked' : ''}}"></view>
+          </view>
         </view>
-        <view class="session-right">
-          <text class="session-remaining">余 {{item.remaining}}</text>
-          <view class="session-radio {{selectedSessionId === item.id ? 'checked' : ''}}"></view>
-        </view>
-      </view>
+      </scroll-view>
     </view>
 
-    <view class="card section">
-      <view class="card-title">报名信息</view>
-
-      <view class="field" wx:for="{{fields}}" wx:for-item="field" wx:for-index="index" wx:key="key" wx:if="{{field.visible !== false}}">
+    <view class="card section form-section">
+      <scroll-view scroll-y class="form-scroll" enhanced show-scrollbar>
+      <view class="entry-card" wx:for="{{entries}}" wx:for-item="entry" wx:for-index="entryIndex" wx:key="id">
+        <view class="entry-header" data-entry="{{entryIndex}}" bindtap="toggleEntry" hover-class="entry-header-hover">
+          <view class="entry-header-main">
+            <text class="entry-title">报名信息</text>
+            <text class="entry-subtitle">{{entry.nameHint || '未填写姓名'}}</text>
+          </view>
+          <view class="entry-header-right">
+            <text wx:if="{{entryIndex > 0}}" class="entry-delete" data-entry="{{entryIndex}}" catchtap="removeEntry">删除</text>
+            <text class="entry-arrow {{entry.collapsed ? 'collapsed' : ''}}">⌄</text>
+          </view>
+        </view>
+        <view wx:if="{{!entry.collapsed}}" class="entry-body">
+      <view class="field" wx:for="{{entry.fields}}" wx:for-item="field" wx:for-index="index" wx:key="key" wx:if="{{field.visible !== false}}">
         <view wx:if="{{field.type === 'description'}}" class="field-description">{{field.label}}</view>
 
         <block wx:else>
@@ -52,7 +70,7 @@
               type="{{field.inputType}}"
               value="{{field.value}}"
               placeholder="{{field.placeholder}}"
-              data-index="{{index}}"
+              data-entry="{{entryIndex}}" data-index="{{index}}"
               bindinput="onInput"
               maxlength="{{field.validation && field.validation.maxLength ? field.validation.maxLength : 140}}"
             />
@@ -63,7 +81,7 @@
               class="field-textarea"
               value="{{field.value}}"
               placeholder="{{field.placeholder}}"
-              data-index="{{index}}"
+              data-entry="{{entryIndex}}" data-index="{{index}}"
               bindinput="onInput"
               maxlength="{{field.validation && field.validation.maxLength ? field.validation.maxLength : 300}}"
               auto-height
@@ -71,7 +89,7 @@
           </block>
 
           <block wx:elif="{{field.type === 'date'}}">
-            <picker mode="date" value="{{field.value}}" data-index="{{index}}" bindchange="onDateChange">
+            <picker mode="date" value="{{field.value}}" data-entry="{{entryIndex}}" data-index="{{index}}" bindchange="onDateChange">
               <view class="field-picker {{field.value ? '' : 'placeholder'}}">
                 {{field.value || '请选择日期'}}
               </view>
@@ -80,12 +98,12 @@
 
           <block wx:elif="{{field.type === 'datetime'}}">
             <view class="datetime-row">
-              <picker mode="date" value="{{field.dateValue}}" data-index="{{index}}" bindchange="onDateTimeDateChange">
+              <picker mode="date" value="{{field.dateValue}}" data-entry="{{entryIndex}}" data-index="{{index}}" bindchange="onDateTimeDateChange">
                 <view class="field-picker {{field.dateValue ? '' : 'placeholder'}}">
                   {{field.dateValue || '选择日期'}}
                 </view>
               </picker>
-              <picker mode="time" value="{{field.timeValue}}" data-index="{{index}}" disabled="{{!field.dateValue}}" bindchange="onDateTimeTimeChange">
+              <picker mode="time" value="{{field.timeValue}}" data-entry="{{entryIndex}}" data-index="{{index}}" disabled="{{!field.dateValue}}" bindchange="onDateTimeTimeChange">
                 <view class="field-picker {{field.dateValue ? '' : 'placeholder'}}">
                   {{field.dateValue ? field.timeValue : '选择时间'}}
                 </view>
@@ -94,7 +112,7 @@
           </block>
 
           <block wx:elif="{{field.type === 'region'}}">
-            <picker mode="region" value="{{field.regionValue}}" data-index="{{index}}" bindchange="onRegionChange">
+            <picker mode="region" value="{{field.regionValue}}" data-entry="{{entryIndex}}" data-index="{{index}}" bindchange="onRegionChange">
               <view class="field-picker {{field.value ? '' : 'placeholder'}}">
                 {{field.value || '请选择省 / 市 / 区'}}
               </view>
@@ -109,7 +127,7 @@
                 wx:for-item="option"
                 wx:for-index="optionIndex"
                 wx:key="value"
-                data-index="{{index}}"
+                data-entry="{{entryIndex}}" data-index="{{index}}"
                 data-value="{{option.value}}"
                 bindtap="selectRadio"
               >{{option.label}}</view>
@@ -124,7 +142,7 @@
                 wx:for-item="option"
                 wx:for-index="optionIndex"
                 wx:key="value"
-                data-index="{{index}}"
+                data-entry="{{entryIndex}}" data-index="{{index}}"
                 data-option-index="{{optionIndex}}"
                 bindtap="toggleCheckbox"
               >{{option.label}}</view>
@@ -136,7 +154,7 @@
               range="{{field.options}}"
               range-key="label"
               value="{{field.selectedIndex}}"
-              data-index="{{index}}"
+              data-entry="{{entryIndex}}" data-index="{{index}}"
               bindchange="onSelectChange"
             >
               <view class="field-picker {{field.value ? '' : 'placeholder'}}">
@@ -149,12 +167,12 @@
             <view class="upload-row">
               <view class="upload-item" wx:for="{{field.value}}" wx:for-item="file" wx:for-index="fileIndex" wx:key="*this">
                 <image class="upload-image" src="{{file}}" mode="aspectFill" />
-                <view class="upload-remove" data-index="{{index}}" data-file-index="{{fileIndex}}" catchtap="removeUpload">×</view>
+                <view class="upload-remove" data-entry="{{entryIndex}}" data-index="{{index}}" data-file-index="{{fileIndex}}" catchtap="removeUpload">×</view>
               </view>
               <view
                 wx:if="{{field.value.length < 3}}"
                 class="upload-add"
-                data-index="{{index}}"
+                data-entry="{{entryIndex}}" data-index="{{index}}"
                 bindtap="chooseImage"
               >+</view>
             </view>
@@ -164,16 +182,16 @@
             <view class="file-list">
               <view class="file-item" wx:for="{{field.value}}" wx:for-item="file" wx:for-index="fileIndex" wx:key="*this">
                 <text class="file-name">附件 {{fileIndex + 1}}</text>
-                <text class="file-remove" data-index="{{index}}" data-file-index="{{fileIndex}}" catchtap="removeUpload">删除</text>
+                <text class="file-remove" data-entry="{{entryIndex}}" data-index="{{index}}" data-file-index="{{fileIndex}}" catchtap="removeUpload">删除</text>
               </view>
             </view>
-            <view class="upload-add file-add" wx:if="{{field.value.length < 3}}" data-index="{{index}}" bindtap="chooseFile">
+            <view class="upload-add file-add" wx:if="{{field.value.length < 3}}" data-entry="{{entryIndex}}" data-index="{{index}}" bindtap="chooseFile">
               上传附件
             </view>
           </block>
 
           <block wx:elif="{{field.type === 'agreement'}}">
-            <view class="agreement-field" data-index="{{index}}" bindtap="toggleAgreementField">
+            <view class="agreement-field" data-entry="{{entryIndex}}" data-index="{{index}}" bindtap="toggleAgreementField">
               <view class="checkbox {{field.value ? 'checked' : ''}}"></view>
               <text class="agreement-text">{{field.label}}</text>
             </view>
@@ -184,7 +202,7 @@
               class="field-input"
               value="{{field.value}}"
               placeholder="{{field.placeholder}}"
-              data-index="{{index}}"
+              data-entry="{{entryIndex}}" data-index="{{index}}"
               bindinput="onInput"
             />
           </block>
@@ -192,19 +210,43 @@
           <view wx:if="{{field.helpText}}" class="field-help">{{field.helpText}}</view>
         </block>
       </view>
+        </view>
+      </view>
+      <view class="add-entry-bar {{entries.length >= maxPersons ? 'disabled' : ''}}" bindtap="addEntry">
+        <text wx:if="{{entries.length < maxPersons}}">＋ 新增报名</text>
+        <text wx:else>已达上限，同一微信号最多报名 {{maxPersons}} 人</text>
+      </view>
+      </scroll-view>
     </view>
-
-    <view class="agreement-bar" bindtap="toggleAgreement">
-      <view class="checkbox {{agreementAccepted ? 'checked' : ''}}"></view>
-      <text class="agreement-text">我已阅读并同意《活动报名须知》</text>
-    </view>
-
-    <view class="bottom-space"></view>
 
     <view class="submit-bar">
-      <view class="submit-tip">请确认信息真实有效</view>
+      <view class="submit-left">
+        <view class="submit-tip">请确认信息真实有效</view>
+        <view class="agreement-bar" bindtap="toggleAgreement">
+          <view class="checkbox {{agreementAccepted ? 'checked' : ''}}"></view>
+          <text class="agreement-text">我已阅读并同意</text>
+          <text class="agreement-link" catchtap="openAgreementNotice">《活动报名须知》</text>
+        </view>
+      </view>
       <view class="submit-btn {{submitting ? 'disabled' : ''}}" bindtap="submit">
         {{submitting ? '提交中...' : '提交报名'}}
+      </view>
+    </view>
+
+    <view
+      wx:if="{{agreementNoticeVisible}}"
+      class="agreement-mask"
+      bindtap="closeAgreementNotice"
+    >
+      <view class="agreement-modal" catchtap="noop">
+        <view class="agreement-modal-head">
+          <text class="agreement-modal-title">活动报名须知</text>
+          <text class="agreement-modal-close" bindtap="closeAgreementNotice">×</text>
+        </view>
+        <scroll-view scroll-y class="agreement-modal-body">
+          <text class="agreement-modal-text">{{activity.registrationNotice}}</text>
+        </scroll-view>
+        <view class="agreement-modal-btn" bindtap="closeAgreementNotice">我知道了</view>
       </view>
     </view>
   </block>

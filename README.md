@@ -24,12 +24,12 @@ activities/                     # 仓库根目录
 │   ├── .env.example            # DB-only 环境变量模板
 │   ├── init/
 │   │   ├── 00-create-database.sql
-│   │   ├── V1__schema.sql
-│   │   ├── V2__seed.sql
-│   │   ├── V3__user_blacklist.sql
-│   │   ├── V4__activity_frozen_status.sql
-│   │   ├── V5__project_admin_role.sql
-│   │   └── V6__admin_must_change_password.sql
+│   │   ├── V01__schema.sql
+│   │   ├── V02__seed.sql
+│   │   ├── V03__user_blacklist.sql
+│   │   ├── V04__activity_frozen_status.sql
+│   │   ├── V05__project_admin_role.sql
+│   │   └── V06__admin_must_change_password.sql
 │   └── README.md
 ├── deploy/                     # 宿主机 Nginx 与部署脚本
 ├── docs/                       # 需求、接口、数据库、部署文档

@@ -5,8 +5,10 @@ from fastapi import APIRouter, Depends, File, UploadFile
 from app.api.admin.deps import require_any_permission, require_permission
 from app.models import AdminUser
 from app.services.uploads import (
+    save_activity_image,
     save_banner,
     save_cover,
+    save_display_image,
     save_script_clue_image,
     save_script_cover,
 )
@@ -29,6 +31,22 @@ async def upload_cover(
     file: Annotated[UploadFile, File()],
 ) -> dict:
     return ok(await save_cover(file))
+
+
+@router.post("/activity-image")
+async def upload_activity_image(
+    admin: UploadPermission,
+    file: Annotated[UploadFile, File()],
+) -> dict:
+    return ok(await save_activity_image(file))
+
+
+@router.post("/display-image")
+async def upload_display_image(
+    admin: UploadPermission,
+    file: Annotated[UploadFile, File()],
+) -> dict:
+    return ok(await save_display_image(file))
 
 
 @router.post("/banner")

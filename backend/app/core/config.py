@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     wechat_appid: str = ""
     wechat_secret: str = ""
     wechat_api_timeout: int = 10
+    # 是否允许微信开发者工具 dev: 模拟登录（生产默认关闭，仅本地/内网调试时开启）
+    dev_login_enabled: bool = False
 
     admin_init_username: str = "admin"
     admin_init_password: str | None = None

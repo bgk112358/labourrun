@@ -130,7 +130,7 @@ Page({
           content: message,
           showCancel: false,
           success: () => {
-            wx.switchTab({ url: '/pages/script/index' })
+            wx.reLaunch({ url: '/pages/script/index' })
           }
         })
       })
@@ -162,7 +162,7 @@ Page({
           content: '房间已解散',
           showCancel: false,
           success: () => {
-            wx.switchTab({ url: '/pages/script/index' })
+            wx.reLaunch({ url: '/pages/script/index' })
           }
         })
       }
@@ -371,7 +371,7 @@ Page({
         api.leaveScriptRoom(this.data.id)
           .then(() => {
             this.stopPolling()
-            wx.switchTab({ url: '/pages/script/index' })
+            wx.reLaunch({ url: '/pages/script/index' })
           })
           .catch((err) => wx.showToast({ title: err.message || '退出失败', icon: 'none' }))
       }
@@ -420,7 +420,7 @@ Page({
         api.dissolveScriptRoom(this.data.id)
           .then(() => {
             this.stopPolling()
-            wx.switchTab({ url: '/pages/script/index' })
+            wx.reLaunch({ url: '/pages/script/index' })
           })
           .catch((err) => wx.showToast({ title: err.message || '解散失败', icon: 'none' }))
       }
@@ -434,7 +434,7 @@ Page({
   },
 
   goIndex() {
-    wx.switchTab({ url: '/pages/script/index' })
+    wx.reLaunch({ url: '/pages/script/index' })
   },
 
   onShareAppMessage() {

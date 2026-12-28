@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -25,7 +26,7 @@ const detail = ref<RegistrationDetail | null>(null)
 
 const filters = reactive({
   activityId: '',
-  status: (route.query.status as string) || '',
+  status: (route.query.status as string) || 'active',
   userId: (route.query.userId as string) || '',
   keyword: '',
   page: 1,
@@ -61,6 +62,19 @@ function statusType(status: string) {
   if (status === 'rejected' || status === 'cancelled' || status === 'lost') return 'danger'
   if (status === 'pending_payment') return 'warning'
   return 'info'
+}
+
+function batchStyle(row: RegistrationListItem) {
+  const text = String(row.batchId || '')
+  let hash = 0
+  for (let index = 0; index < text.length; index += 1) {
+    hash = (hash * 31 + text.charCodeAt(index)) >>> 0
+  }
+  const hue = hash % 360
+  return {
+    color: `hsl(${hue}, 62%, 40%)`,
+    background: `hsl(${hue}, 72%, 94%)`,
+  }
 }
 
 async function loadActivities() {
@@ -110,7 +124,7 @@ function clearUserFilter() {
 
 function reset() {
   filters.activityId = ''
-  filters.status = ''
+  filters.status = 'active'
   filters.userId = ''
   filters.keyword = ''
   filters.page = 1
@@ -193,7 +207,9 @@ onMounted(async () => {
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="filters.status" placeholder="全部" clearable style="width: 130px">
+          <el-select v-model="filters.status" placeholder="有效报名" clearable style="width: 130px">
+            <el-option label="所有" value="all" />
+            <el-option label="有效报名" value="active" />
             <el-option label="待审核" value="pending" />
             <el-option label="待支付" value="pending_payment" />
             <el-option label="报名成功" value="approved" />
@@ -223,26 +239,46 @@ onMounted(async () => {
         <el-table-column
           prop="registrationNo"
           label="报名编号"
-          width="208"
+          width="200"
           class-name="nowrap-cell"
         />
-        <el-table-column prop="displayName" label="姓名" width="192" class-name="nowrap-cell" />
-        <el-table-column prop="displayPhone" label="手机号" width="108" />
-        <el-table-column label="活动" min-width="86" show-overflow-tooltip>
+        <el-table-column label="姓名" width="160" class-name="nowrap-cell">
+          <template #default="{ row, $index }">
+            <span
+              v-if="row.batchSize > 1"
+              class="batch-ring"
+              :style="batchStyle(row)"
+              :title="`同一次提交报名（共 ${row.batchSize} 人）`"
+            >
+              <el-icon><Link /></el-icon>
+            </span>
+            <span class="batch-name">{{ row.displayName || '-' }}</span>
+            <span
+              v-if="row.batchSize > 1 && $index === 0 && !row.batchFirst"
+              class="batch-page-mark up"
+            >↑ 接上页</span>
+            <span
+              v-if="row.batchSize > 1 && $index === rows.length - 1 && !row.batchLast"
+              class="batch-page-mark down"
+            >↓ 接下页</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="displayPhone" label="手机号" width="132" class-name="nowrap-cell" />
+        <el-table-column label="活动" min-width="80" show-overflow-tooltip>
           <template #default="{ row }">{{ row.activity?.title }}</template>
         </el-table-column>
-        <el-table-column label="场次" width="84">
+        <el-table-column label="场次" width="80">
           <template #default="{ row }">{{ row.session?.name || '-' }}</template>
         </el-table-column>
-        <el-table-column label="状态" width="86">
+        <el-table-column label="状态" width="112">
           <template #default="{ row }">
             <el-tag :type="statusType(row.status)">{{ registrationStatusText[row.status] || row.statusText }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="提交时间" width="148">
+        <el-table-column label="提交时间" width="145">
           <template #default="{ row }">{{ formatDateTime(row.submittedAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="64">
+        <el-table-column label="操作" width="60">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row)">详情</el-button>
           </template>
@@ -382,5 +418,36 @@ onMounted(async () => {
 }
 :deep(.nowrap-cell .cell) {
   white-space: nowrap;
+}
+.batch-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: -4px;
+}
+.batch-ring .el-icon {
+  font-size: 13px;
+}
+.batch-name {
+  vertical-align: middle;
+}
+.batch-page-mark {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.batch-page-mark.up {
+  color: #b77900;
+  background: #fff7e3;
+}
+.batch-page-mark.down {
+  color: #2f86c2;
+  background: #eef5fc;
 }
 </style>

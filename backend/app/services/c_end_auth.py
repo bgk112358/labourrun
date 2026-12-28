@@ -39,7 +39,7 @@ def create_user_token(user: User) -> str:
 
 
 def _dev_login_allowed() -> bool:
-    return settings.app_env in {"dev", "test"}
+    return settings.app_env in {"dev", "test"} or settings.dev_login_enabled
 
 
 async def login(session: AsyncSession, code: str) -> tuple[User, bool]:

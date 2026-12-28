@@ -420,7 +420,7 @@ onMounted(() => {
             <el-input
               v-model="userFilters.keyword"
               clearable
-              placeholder="姓名/手机号/昵称/会员号"
+              placeholder="姓名/手机号/昵称/会员号/OpenID"
               style="width: 220px"
               @keyup.enter="searchUsers"
             />
@@ -444,27 +444,32 @@ onMounted(() => {
 
         <div class="table-body">
         <el-table v-loading="loading" :data="users" stripe height="100%">
-          <el-table-column label="姓名" min-width="200" class-name="nowrap-cell">
+          <el-table-column label="姓名" min-width="130" class-name="nowrap-cell">
             <template #default="{ row }">{{ row.realName || row.nickname || '-' }}</template>
           </el-table-column>
-          <el-table-column label="手机号" min-width="150">
+          <el-table-column label="用户标识" width="110">
+            <template #default="{ row }">
+              <code class="openid-mask">{{ row.openidMask || '-' }}</code>
+            </template>
+          </el-table-column>
+          <el-table-column label="手机号" min-width="130">
             <template #default="{ row }">
               <span>{{ row.phones.join(' / ') || '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="memberNo" label="会员号" width="120" />
-          <el-table-column prop="registrationCount" label="报名次数" width="90" />
-          <el-table-column label="最近报名" min-width="165">
+          <el-table-column prop="memberNo" label="会员号" width="95" />
+          <el-table-column prop="registrationCount" label="报名次数" width="78" />
+          <el-table-column label="最近报名" min-width="145">
             <template #default="{ row }">{{ formatDateTime(row.latestRegistrationAt) || '-' }}</template>
           </el-table-column>
-          <el-table-column label="黑名单" width="90">
+          <el-table-column label="黑名单" width="78">
             <template #default="{ row }">
               <el-tag :type="row.blacklisted ? 'danger' : 'success'" size="small">
                 {{ row.blacklisted ? '已拉黑' : '正常' }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="280" fixed="right">
+          <el-table-column label="操作" width="240" fixed="right">
             <template #default="{ row }">
               <el-button link type="primary" @click="openDetail(row)">详情</el-button>
               <el-button link type="warning" :disabled="!firstPhone(row)" @click="addPhoneForUser(row)">拉黑手机号</el-button>
@@ -598,6 +603,9 @@ onMounted(() => {
       <template v-if="detail">
         <el-descriptions :column="2" border>
           <el-descriptions-item label="ID">{{ detail.id }}</el-descriptions-item>
+          <el-descriptions-item label="用户标识">
+            <code class="openid-mask">{{ detail.openidMask || '-' }}</code>
+          </el-descriptions-item>
           <el-descriptions-item label="昵称">{{ detail.nickname || '-' }}</el-descriptions-item>
           <el-descriptions-item label="真实姓名">{{ detail.realName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="会员号">{{ detail.memberNo || '-' }}</el-descriptions-item>
@@ -730,6 +738,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.openid-mask {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #606266;
+  white-space: nowrap;
+}
 .users-page {
   display: flex;
   flex-direction: column;

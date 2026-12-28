@@ -875,7 +875,7 @@ onMounted(() => {
                       {{ basic.coverUrl ? '重新上传封面' : '上传封面' }}
                     </el-button>
                   </el-upload>
-                  <div class="tip">16:9，JPG/PNG/WebP，不超过 5MB，服务端裁剪为 1280×720</div>
+                  <div class="tip">3:2，JPG/PNG/WebP，不超过 5MB，服务端裁剪为 1200×800</div>
                 </div>
               </div>
             </el-form-item>
@@ -1555,7 +1555,7 @@ onMounted(() => {
 }
 .header-cover :deep(.el-image) {
   width: 96px;
-  height: 54px;
+  height: 64px;
   border-radius: 4px;
   display: block;
 }
@@ -1591,7 +1591,7 @@ onMounted(() => {
 }
 .cover-preview-wrap {
   width: 240px;
-  height: 135px;
+  height: 160px;
   border-radius: 6px;
   overflow: hidden;
   background: #f5f7fa;
@@ -1600,12 +1600,12 @@ onMounted(() => {
 .cover-preview,
 .cover-preview-wrap :deep(.el-image) {
   width: 240px;
-  height: 135px;
+  height: 160px;
   display: block;
 }
 .cover-empty {
   width: 240px;
-  height: 135px;
+  height: 160px;
   display: flex;
   align-items: center;
   justify-content: center;

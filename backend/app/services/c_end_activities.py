@@ -142,7 +142,12 @@ async def list_activities(
     sort: str = "latest",
 ) -> dict[str, Any]:
     page, page_size = _page_args(page, page_size)
-    filters = [Activity.status == "published", Activity.deleted_at.is_(None)]
+    now = datetime.now()
+    filters = [
+        Activity.status == "published",
+        Activity.deleted_at.is_(None),
+        Activity.end_at > now,
+    ]
     if category_id and category_id not in {"all", "0"}:
         try:
             filters.append(Activity.category_id == int(category_id))
@@ -214,16 +219,107 @@ async def get_activity(
     activity.view_count += 1
     await session.commit()
 
-    return activity_detail_public(
+    data = activity_detail_public(
         activity, counts, session_counts, form, my_registration
     )
+    session_success_rows = await session.execute(
+        select(Registration.session_id, func.count())
+        .where(
+            Registration.activity_id == activity.id,
+            Registration.status.in_(("approved", "checked_in")),
+            Registration.session_id.is_not(None),
+        )
+        .group_by(Registration.session_id)
+    )
+    session_success = {
+        str(session_id): int(count)
+        for session_id, count in session_success_rows.all()
+    }
+    for item in data.get("sessions", []):
+        item["successCount"] = session_success.get(item["id"], 0)
+    visibility = activity.submit_list_visibility or "hidden"
+    if visibility == "hidden":
+        data["registrantInfo"] = {"visibility": "hidden"}
+    else:
+        rows = await session.execute(
+            select(
+                User.nickname,
+                User.avatar_url,
+                Registration.session_id,
+                Registration.submitted_at,
+            )
+            .join(Registration, Registration.user_id == User.id)
+            .where(
+                Registration.activity_id == activity.id,
+                Registration.status.in_(("approved", "checked_in")),
+            )
+            .order_by(Registration.submitted_at.asc(), Registration.id.asc())
+        )
+        records = rows.all()
+        users: list[dict[str, Any]] = []
+        if visibility == "avatar_nickname":
+            users = [
+                {
+                    "nickname": (nickname or "微信用户"),
+                    "avatarUrl": avatar_url,
+                }
+                for nickname, avatar_url, _, _ in records
+            ]
+        elif visibility == "avatar":
+            users = [
+                {"avatarUrl": avatar_url} for _, avatar_url, _, _ in records
+            ]
+        unassigned_count = sum(1 for _, _, session_id, _ in records if session_id is None)
+        data["registrantInfo"] = {
+            "visibility": visibility,
+            "count": len(records),
+            "unassignedCount": unassigned_count,
+            "users": users,
+        }
+    return data
+
+
+async def _resolve_public_form(
+    session: AsyncSession,
+    activity: Activity,
+    session_id: str | None = None,
+) -> Form:
+    form_id = activity.form_id
+    if session_id is not None and str(session_id).strip() != "":
+        try:
+            target_id = int(session_id)
+        except (TypeError, ValueError) as exc:
+            raise AppError(42007, "场次不存在") from exc
+        target = next(
+            (item for item in activity.sessions if item.status == 1 and item.id == target_id),
+            None,
+        )
+        if target is None:
+            raise AppError(42007, "场次不存在或已停用")
+        if target.form_id is not None:
+            form_id = target.form_id
+    if form_id is None:
+        raise AppError(42001, "报名表单未发布")
+    result = await session.execute(
+        select(Form)
+        .options(selectinload(Form.fields))
+        .where(
+            Form.id == form_id,
+            Form.status == "published",
+        )
+    )
+    form = result.scalar_one_or_none()
+    if form is None:
+        raise AppError(42001, "报名表单未发布")
+    return form
 
 
 async def get_form(
-    session: AsyncSession, activity_id: int, user: User | None
+    session: AsyncSession,
+    activity_id: int,
+    user: User | None,
+    session_id: str | None = None,
 ) -> dict[str, Any]:
     activity = await _load_published_activity(session, activity_id)
-    form = await _published_form(session, activity)
-    if form is None:
-        raise AppError(42001, "报名表单未发布")
+    form = await _resolve_public_form(session, activity, session_id)
     return form_schema(form, activity, user)

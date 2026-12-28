@@ -10,12 +10,14 @@ from app.api.admin.endpoints import (
     content,
     dashboard,
     files,
+    forms,
     logs,
     lottery,
     registrations,
     script_rooms,
     script_settings,
     scripts,
+    surveys,
     users,
 )
 
@@ -30,10 +32,12 @@ admin_router.include_router(checkins.router)
 admin_router.include_router(users.router)
 admin_router.include_router(blacklist.router)
 admin_router.include_router(files.router)
+admin_router.include_router(forms.router)
 admin_router.include_router(content.router)
 admin_router.include_router(lottery.router)
 admin_router.include_router(scripts.router)
 admin_router.include_router(script_rooms.router)
 admin_router.include_router(script_settings.router)
+admin_router.include_router(surveys.router)
 admin_router.include_router(logs.router)
 admin_router.include_router(admins.router)

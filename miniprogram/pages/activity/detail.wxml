@@ -3,21 +3,21 @@
 <view wx:elif="{{activity}}" class="page page-detail">
   <view class="hero theme-{{activity.theme}} {{activity.coverUrl ? 'has-cover' : ''}}">
     <image wx:if="{{activity.coverUrl}}" class="hero-image" src="{{activity.coverUrl}}" mode="aspectFill" />
-    <nav-bar title="活动详情" background="transparent" color="#FFFFFF" />
+    <nav-bar title="活动详情" background="{{activity.navBackground}}" color="#FFFFFF" />
     <view class="hero-body">
       <view wx:if="{{!activity.coverUrl}}" class="hero-emoji">{{activity.emoji}}</view>
       <view class="hero-title">{{activity.title}}</view>
       <view class="hero-sub">{{activity.subtitle}}</view>
       <view class="hero-tags">
         <text class="hero-tag">{{activity.displayStatusText}}</text>
-        <text class="hero-tag">{{activity.modeText}}</text>
-        <text class="hero-tag">{{activity.feeText}}</text>
+        <text wx:if="{{activity.fee > 0}}" class="hero-tag">{{activity.feeText}}</text>
       </view>
     </view>
     <view class="hero-hill h1"></view>
     <view class="hero-hill h2"></view>
   </view>
 
+  <scroll-view scroll-y class="detail-scroll" enhanced show-scrollbar>
   <view class="info-card">
     <view class="info-row">
       <text class="info-label">活动时间</text>
@@ -29,69 +29,42 @@
     </view>
     <view class="info-row">
       <text class="info-label">活动地点</text>
-      <text class="info-value">{{activity.locationText}}</text>
+      <view class="info-value location-lines">
+        <view
+          wx:for="{{activity.locationLines}}"
+          wx:key="index"
+          class="location-line"
+          data-index="{{index}}"
+          bindtap="openLocationLine"
+          hover-class="location-line-hover"
+        >
+          <text class="location-line-text">{{item.text}}</text>
+          <text class="location-line-action">地图 ›</text>
+        </view>
+      </view>
     </view>
-    <view class="info-row">
-      <text class="info-label">报名名额</text>
-      <text class="info-value">{{activity.approvedCount}} / {{activity.quota}}</text>
-    </view>
-    <view class="progress">
-      <view class="progress-bar" style="width: {{activity.progress}}%"></view>
-    </view>
+    <block wx:if="{{activity.showQuota}}">
+      <view class="info-row">
+        <text class="info-label">报名名额</text>
+        <view class="info-value quota-summary">
+          <view class="quota-lines">
+            <text
+              wx:for="{{activity.quotaLines}}"
+              wx:key="index"
+              class="quota-line"
+            >{{item}}</text>
+          </view>
+          <text
+            wx:if="{{activity.showRegistrantDetail}}"
+            class="registrant-link"
+            bindtap="openRegistrantSheet"
+          >详情 ›</text>
+        </view>
+      </view>
+    </block>
     <view class="info-row last">
       <text class="info-label">主办方</text>
       <text class="info-value">{{activity.organizer}}</text>
-    </view>
-  </view>
-
-  <view wx:if="{{myRegistration}}" class="status-card">
-    <view class="status-left">
-      <text class="status-label">我的报名</text>
-      <text class="status-text">{{myRegistration.statusText}}</text>
-    </view>
-    <view class="status-no">{{myRegistration.registrationNo}}</view>
-  </view>
-
-  <view wx:if="{{activity.sessions.length}}" class="card section">
-    <view class="card-title">选择场次</view>
-    <view
-      class="session-item {{selectedSessionId === item.id ? 'active' : ''}}"
-      wx:for="{{activity.sessions}}"
-      wx:key="id"
-      data-id="{{item.id}}"
-      bindtap="selectSession"
-    >
-      <view class="session-left">
-        <text class="session-name">{{item.name}}</text>
-        <text class="session-time">{{item.startText}} - {{item.endText}}</text>
-        <text wx:if="{{item.locationName}}" class="session-location">{{item.locationName}}</text>
-      </view>
-      <view class="session-right">
-        <text class="session-remaining">余 {{item.remaining}}</text>
-        <view class="session-radio {{selectedSessionId === item.id ? 'checked' : ''}}"></view>
-      </view>
-    </view>
-  </view>
-
-  <view wx:if="{{displayLocation && (displayLocation.name || displayLocation.address || displayLocation.hasCoords)}}" class="card section location-card">
-    <view class="card-title">活动地点</view>
-    <map
-      wx:if="{{displayLocation.hasCoords}}"
-      class="location-map"
-      latitude="{{displayLocation.latitude}}"
-      longitude="{{displayLocation.longitude}}"
-      markers="{{mapMarkers}}"
-      scale="16"
-    ></map>
-    <view class="location-detail">
-      <view class="location-name">{{displayLocation.name || '活动地点'}}</view>
-      <view wx:if="{{displayLocation.address}}" class="location-address">{{displayLocation.address}}</view>
-    </view>
-    <view wx:if="{{displayLocation.hasCoords}}" class="location-actions">
-      <view class="location-nav" bindtap="openLocation">打开地图导航</view>
-    </view>
-    <view wx:elif="{{displayLocation.address}}" class="location-actions">
-      <view class="location-nav location-nav-ghost" bindtap="copyAddress">复制地址</view>
     </view>
   </view>
 
@@ -113,7 +86,7 @@
         wx:key="*this"
         class="gallery-image"
         src="{{item}}"
-        mode="aspectFill"
+        mode="aspectFit"
         data-index="{{index}}"
         bindtap="previewImage"
       />
@@ -134,18 +107,62 @@
 
   <view class="card section notice-card">
     <view class="card-title">报名须知</view>
-    <view class="notice-line">1. 报名成功后请按时参加，无故缺席将影响后续活动报名。</view>
-    <view class="notice-line">2. 活动名额有限，先到先得；开启候补的活动可按顺序候补。</view>
-    <view class="notice-line">3. 请如实填写报名信息，信息仅用于活动组织。</view>
+    <view
+      class="notice-line"
+      wx:for="{{activity.registrationNoticeLines}}"
+      wx:key="index"
+    >{{item}}</view>
+  </view>
+  </scroll-view>
+
+  <view
+    wx:if="{{registrantSheetVisible && registrantInfo}}"
+    class="registrant-mask"
+    bindtap="closeRegistrantSheet"
+  >
+    <view class="registrant-sheet" catchtap="noop">
+      <view class="registrant-sheet-head">
+        <text class="registrant-sheet-title">已报名人员</text>
+        <text class="registrant-sheet-close" bindtap="closeRegistrantSheet">×</text>
+      </view>
+      <view class="registrant-summary">
+        <text class="registrant-count">{{registrantInfo.count}}</text>
+        <text class="registrant-unit">人报名成功</text>
+      </view>
+      <scroll-view
+        wx:if="{{registrantInfo.users.length && (registrantInfo.visibility === 'avatar' || registrantInfo.visibility === 'avatar_nickname')}}"
+        scroll-y
+        class="registrant-sheet-list"
+      >
+        <view
+          class="registrant-list {{registrantInfo.visibility === 'avatar_nickname' ? 'with-name' : ''}}"
+        >
+          <view class="registrant-item" wx:for="{{registrantInfo.users}}" wx:key="index">
+            <image
+              wx:if="{{item.avatarUrl}}"
+              class="registrant-avatar"
+              src="{{item.avatarUrl}}"
+              mode="aspectFill"
+            />
+            <view wx:else class="registrant-avatar registrant-avatar-default">{{item.avatarText}}</view>
+            <text
+              wx:if="{{registrantInfo.visibility === 'avatar_nickname'}}"
+              class="registrant-name"
+            >{{item.nickname}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view
+        wx:if="{{registrantInfo.visibility === 'count'}}"
+        class="registrant-only-count"
+      >
+        仅展示报名人数，不展示报名人员信息
+      </view>
+    </view>
   </view>
 
-  <view class="bottom-space"></view>
 
   <view class="action-bar">
-    <view class="action-left">
-      <text class="action-fee">{{activity.feeText}}</text>
-      <text class="action-mode">{{activity.modeText}}</text>
-    </view>
     <button class="action-share" open-type="share" hover-class="none">分享</button>
     <view class="action-btn {{ctaDisabled ? 'disabled' : ''}}" bindtap="goRegister">
       {{ctaText}}

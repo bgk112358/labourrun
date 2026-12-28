@@ -384,8 +384,8 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 .cover-box {
-  width: 280px;
-  height: 158px;
+  width: 270px;
+  height: 180px;
   border-radius: 6px;
   overflow: hidden;
   border: 1px solid #ebeef5;
@@ -393,8 +393,8 @@ onMounted(() => {
   flex-shrink: 0;
 }
 .overview-cover {
-  width: 280px;
-  height: 158px;
+  width: 270px;
+  height: 180px;
   display: block;
 }
 .cover-empty {

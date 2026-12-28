@@ -1,0 +1,56 @@
+<nav-bar title="问卷调查" />
+
+<view class="page page-survey">
+  <view class="survey-hero">
+    <view class="hero-bubble b1"></view>
+    <view class="hero-bubble b2"></view>
+    <view class="hero-title">问卷调查</view>
+    <view class="hero-sub">您的每一条意见，都很重要</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+
+  <view wx:elif="{{error && !surveys.length}}" class="empty">
+    <view class="empty-icon">!</view>
+    <text>{{error}}</text>
+    <view class="empty-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <view wx:elif="{{!surveys.length}}" class="empty">
+    <view class="empty-icon">📝</view>
+    <text>暂无可填写的问卷</text>
+  </view>
+
+  <view wx:else class="survey-list">
+    <view
+      class="survey-card"
+      wx:for="{{surveys}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+      hover-class="card-hover"
+    >
+      <view class="survey-card-head">
+        <view class="survey-title">{{item.title}}</view>
+        <view class="state-tag state-{{item.stateClass}}">{{item.stateText}}</view>
+      </view>
+      <view wx:if="{{item.description}}" class="survey-desc">{{item.description}}</view>
+      <view class="survey-tags">
+        <text class="survey-tag">{{item.questionCount}} 道题</text>
+        <text class="survey-tag">{{item.ruleText}}</text>
+      </view>
+      <view class="survey-foot">
+        <text class="survey-time">{{item.timeText}}</text>
+        <view class="survey-action">
+          <text wx:if="{{item.mySubmitted}}" class="done-tag">已填写</text>
+          <view class="action-btn {{item.canSubmit ? 'primary' : 'muted'}}">{{item.actionText}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loadingMore}}" class="loading-more">加载更多...</view>
+  <view wx:if="{{!hasMore && surveys.length}}" class="no-more">已经到底啦</view>
+
+  <view class="safe-bottom"></view>
+</view>

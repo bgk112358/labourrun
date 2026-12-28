@@ -6,6 +6,10 @@ App({
     user: null
   },
   onLaunch() {
+    // iOS 静音键下也允许播放白噪声/放松音频
+    try {
+      wx.setInnerAudioOption({ obeyMuteSwitch: false })
+    } catch (e) {}
     let info = {}
     try {
       info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()

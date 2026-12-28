@@ -26,9 +26,213 @@
 
   <view class="card section">
     <view class="card-title">报名信息</view>
-    <view class="entry" wx:for="{{formEntries}}" wx:key="label">
-      <text class="entry-label">{{item.label}}</text>
-      <text class="entry-value">{{item.value}}</text>
+    <view
+      class="person-card"
+      wx:for="{{groupEntries}}"
+      wx:for-item="person"
+      wx:for-index="entryIndex"
+      wx:key="id"
+    >
+      <view
+        class="person-header"
+        data-index="{{entryIndex}}"
+        bindtap="togglePersonEntry"
+        hover-class="person-header-hover"
+      >
+        <view class="person-header-main">
+          <view class="person-title-row">
+            <text class="person-name">{{person.displayName || '未填写姓名'}}</text>
+            <text wx:if="{{person.isNew}}" class="person-status status-warn">新增</text>
+            <text wx:else class="person-status status-{{person.statusClass}}">{{person.statusText}}</text>
+          </view>
+          <text wx:if="{{person.isNew}}" class="person-no">保存后生成报名编号</text>
+          <text wx:else class="person-no">报名编号：{{person.registrationNo}}</text>
+        </view>
+        <view class="person-header-right">
+          <text
+            wx:if="{{editing && person.canEdit}}"
+            class="person-delete"
+            data-index="{{entryIndex}}"
+            catchtap="removePerson"
+          >删除</text>
+          <text class="person-arrow {{person.collapsed ? 'collapsed' : ''}}">⌄</text>
+        </view>
+      </view>
+      <view wx:if="{{!person.collapsed}}" class="person-body">
+        <block wx:if="{{editing && person.canEdit}}">
+          <view
+            class="edit-field"
+            wx:for="{{person.editFields}}"
+            wx:for-item="field"
+            wx:for-index="fieldIndex"
+            wx:key="key"
+            wx:if="{{field.visible !== false}}"
+          >
+            <view wx:if="{{field.type === 'description'}}" class="edit-description">{{field.label}}</view>
+            <block wx:else>
+              <view class="edit-field-head">
+                <text class="edit-label">{{field.label}}</text>
+                <text wx:if="{{field.required}}" class="edit-required">*</text>
+              </view>
+
+              <block wx:if="{{field.type === 'text' || field.type === 'phone' || field.type === 'idcard' || field.type === 'number'}}">
+                <input
+                  class="edit-input"
+                  type="{{field.inputType}}"
+                  value="{{field.value}}"
+                  placeholder="{{field.placeholder}}"
+                  data-entry="{{entryIndex}}"
+                  data-field="{{fieldIndex}}"
+                  bindinput="onEditInput"
+                />
+              </block>
+
+              <block wx:elif="{{field.type === 'textarea'}}">
+                <textarea
+                  class="edit-textarea"
+                  value="{{field.value}}"
+                  placeholder="{{field.placeholder}}"
+                  data-entry="{{entryIndex}}"
+                  data-field="{{fieldIndex}}"
+                  bindinput="onEditInput"
+                  auto-height
+                ></textarea>
+              </block>
+
+              <block wx:elif="{{field.type === 'date'}}">
+                <picker mode="date" value="{{field.value}}" data-entry="{{entryIndex}}" data-field="{{fieldIndex}}" bindchange="onEditDateChange">
+                  <view class="edit-picker {{field.value ? '' : 'placeholder'}}">{{field.value || '请选择日期'}}</view>
+                </picker>
+              </block>
+
+              <block wx:elif="{{field.type === 'datetime'}}">
+                <view class="edit-datetime-row">
+                  <picker mode="date" value="{{field.dateValue}}" data-entry="{{entryIndex}}" data-field="{{fieldIndex}}" bindchange="onEditDateTimeDateChange">
+                    <view class="edit-picker {{field.dateValue ? '' : 'placeholder'}}">{{field.dateValue || '选择日期'}}</view>
+                  </picker>
+                  <picker mode="time" value="{{field.timeValue}}" data-entry="{{entryIndex}}" data-field="{{fieldIndex}}" disabled="{{!field.dateValue}}" bindchange="onEditDateTimeTimeChange">
+                    <view class="edit-picker {{field.dateValue ? '' : 'placeholder'}}">{{field.dateValue ? field.timeValue : '选择时间'}}</view>
+                  </picker>
+                </view>
+              </block>
+
+              <block wx:elif="{{field.type === 'region'}}">
+                <picker mode="region" value="{{field.regionValue}}" data-entry="{{entryIndex}}" data-field="{{fieldIndex}}" bindchange="onEditRegionChange">
+                  <view class="edit-picker {{field.value ? '' : 'placeholder'}}">{{field.value || '请选择省 / 市 / 区'}}</view>
+                </picker>
+              </block>
+
+              <block wx:elif="{{field.type === 'radio'}}">
+                <view class="edit-options">
+                  <view
+                    class="edit-option {{field.value === option.value ? 'active' : ''}}"
+                    wx:for="{{field.options}}"
+                    wx:for-item="option"
+                    wx:for-index="optionIndex"
+                    wx:key="value"
+                    data-entry="{{entryIndex}}"
+                    data-field="{{fieldIndex}}"
+                    data-value="{{option.value}}"
+                    bindtap="onEditSelectRadio"
+                  >{{option.label}}</view>
+                </view>
+              </block>
+
+              <block wx:elif="{{field.type === 'checkbox'}}">
+                <view class="edit-options">
+                  <view
+                    class="edit-option {{option.checked ? 'active' : ''}}"
+                    wx:for="{{field.options}}"
+                    wx:for-item="option"
+                    wx:for-index="optionIndex"
+                    wx:key="value"
+                    data-entry="{{entryIndex}}"
+                    data-field="{{fieldIndex}}"
+                    data-option-index="{{optionIndex}}"
+                    bindtap="onEditToggleCheckbox"
+                  >{{option.label}}</view>
+                </view>
+              </block>
+
+              <block wx:elif="{{field.type === 'select'}}">
+                <picker range="{{field.options}}" range-key="label" value="{{field.selectedIndex}}" data-entry="{{entryIndex}}" data-field="{{fieldIndex}}" bindchange="onEditSelectChange">
+                  <view class="edit-picker {{field.value ? '' : 'placeholder'}}">{{field.valueText || '请选择'}}</view>
+                </picker>
+              </block>
+
+              <block wx:elif="{{field.type === 'image'}}">
+                <view class="edit-upload-row">
+                  <view class="edit-upload-item" wx:for="{{field.value}}" wx:for-item="file" wx:for-index="fileIndex" wx:key="*this">
+                    <image class="edit-upload-image" src="{{file}}" mode="aspectFill" />
+                    <view class="edit-upload-remove" data-entry="{{entryIndex}}" data-field="{{fieldIndex}}" data-file-index="{{fileIndex}}" catchtap="onEditRemoveUpload">×</view>
+                  </view>
+                  <view wx:if="{{field.value.length < 3}}" class="edit-upload-add" data-entry="{{entryIndex}}" data-field="{{fieldIndex}}" bindtap="onEditChooseImage">+</view>
+                </view>
+              </block>
+
+              <block wx:elif="{{field.type === 'file'}}">
+                <view class="edit-file-list">
+                  <view class="edit-file-item" wx:for="{{field.value}}" wx:for-item="file" wx:for-index="fileIndex" wx:key="*this">
+                    <text class="edit-file-name">附件 {{fileIndex + 1}}</text>
+                    <text class="edit-file-remove" data-entry="{{entryIndex}}" data-field="{{fieldIndex}}" data-file-index="{{fileIndex}}" catchtap="onEditRemoveUpload">删除</text>
+                  </view>
+                </view>
+                <view wx:if="{{field.value.length < 3}}" class="edit-upload-add edit-file-add" data-entry="{{entryIndex}}" data-field="{{fieldIndex}}" bindtap="onEditChooseFile">上传附件</view>
+              </block>
+
+              <block wx:elif="{{field.type === 'agreement'}}">
+                <view class="edit-agreement" data-entry="{{entryIndex}}" data-field="{{fieldIndex}}" bindtap="onEditToggleAgreementField">
+                  <view class="edit-checkbox {{field.value ? 'checked' : ''}}"></view>
+                  <text class="edit-agreement-text">{{field.label}}</text>
+                </view>
+              </block>
+
+              <block wx:else>
+                <input
+                  class="edit-input"
+                  value="{{field.value}}"
+                  placeholder="{{field.placeholder}}"
+                  data-entry="{{entryIndex}}"
+                  data-field="{{fieldIndex}}"
+                  bindinput="onEditInput"
+                />
+              </block>
+
+              <view wx:if="{{field.helpText}}" class="edit-help">{{field.helpText}}</view>
+            </block>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="entry" wx:for="{{person.formEntries}}" wx:for-item="row" wx:key="label">
+            <text class="entry-label">{{row.label}}</text>
+            <text class="entry-value">{{row.value}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+    <view
+      wx:if="{{editing}}"
+      class="add-entry-bar {{groupEntries.length >= maxPersons ? 'disabled' : ''}}"
+      bindtap="addPerson"
+    >
+      <text wx:if="{{groupEntries.length < maxPersons}}">＋ 新增报名</text>
+      <text wx:else>已达上限，每人最多帮 {{maxPersons}} 人报名</text>
+    </view>
+  </view>
+
+  <view wx:if="{{afterSubmitDisplay}}" class="card section display-card">
+    <view class="card-title">活动提示</view>
+    <rich-text wx:if="{{afterSubmitDisplay.content}}" class="display-content" nodes="{{afterSubmitDisplay.content}}"></rich-text>
+    <view wx:if="{{afterSubmitDisplay.images.length}}" class="display-images">
+      <image
+        wx:for="{{afterSubmitDisplay.images}}"
+        wx:key="*this"
+        class="display-image"
+        src="{{item}}"
+        mode="aspectFill"
+        data-index="{{index}}"
+        bindtap="previewDisplayImage"
+      />
     </view>
   </view>
 
@@ -37,20 +241,11 @@
     <text class="remark">{{registration.auditRemark}}</text>
   </view>
 
-  <view wx:if="{{checkinInfo || checkinCode}}" class="card section checkin-card">
-    <view class="card-title">签到信息</view>
-    <view wx:if="{{checkinCode}}" class="checkin-code">{{checkinCode}}</view>
-    <view wx:if="{{checkinInfo}}" class="checkin-meta">
-      已签到：{{checkinInfo.checkedInAt}}
-    </view>
-    <view wx:if="{{checkinCode && !checkinInfo}}" class="checkin-tip">
-      到场后向工作人员出示此签到码
-    </view>
-  </view>
-
   <view class="reg-actions">
-    <view wx:if="{{registration.canCancel}}" class="btn-ghost" bindtap="cancel">取消报名</view>
-    <view class="btn-primary" bindtap="goActivity">查看活动</view>
+    <view wx:if="{{editing}}" class="btn-ghost" bindtap="cancelEdit">取消编辑</view>
+    <view wx:elif="{{registration.canCancel}}" class="btn-ghost" bindtap="cancel">取消报名</view>
+    <view wx:if="{{editing}}" class="btn-primary {{saving ? 'disabled' : ''}}" bindtap="saveEdit">{{saving ? '保存中...' : '保存'}}</view>
+    <view wx:elif="{{canEditAny}}" class="btn-primary" bindtap="startEdit">编辑报名</view>
   </view>
 
   <view class="safe-bottom"></view>

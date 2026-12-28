@@ -1,0 +1,185 @@
+<nav-bar title="静心听" background="#0B1019" color="#FFFFFF" />
+
+<view class="page">
+  <!-- 背景光晕，随当前声音变色 -->
+  <view class="bg-base"></view>
+  <view
+    class="bg-glow"
+    style="background: radial-gradient(70% 42% at 50% 4%, {{accent}} 0%, rgba(0,0,0,0) 72%); opacity: {{playing ? 0.5 : 0.14}}"
+  ></view>
+
+  <view class="page-tagline">放松 · 专注 · 助眠</view>
+
+  <!-- 主视觉 -->
+  <view class="hero">
+    <view class="disc-wrap" bindtap="onToggle">
+      <view class="ring r1 {{playing ? 'run' : ''}}"></view>
+      <view class="ring r2 {{playing ? 'run' : ''}}"></view>
+      <view class="ring r3 {{playing ? 'run' : ''}}"></view>
+      <view class="disc {{playing ? 'alive' : ''}}" style="background: {{heroBg}}">
+        <text class="disc-icon">{{heroIcon}}</text>
+      </view>
+    </view>
+    <view class="hero-name">{{heroName}}</view>
+    <view class="hero-sub">{{subText}}</view>
+    <view class="hero-desc">{{heroDesc}}</view>
+  </view>
+
+  <!-- 音量 -->
+  <view class="vol">
+    <text class="vol-ico">🔉</text>
+    <slider
+      class="vol-slider"
+      min="0"
+      max="100"
+      step="1"
+      value="{{volume}}"
+      block-size="16"
+      block-color="#ffffff"
+      activeColor="#8fb4ff"
+      backgroundColor="rgba(255,255,255,0.14)"
+      bindchange="onVolume"
+    />
+    <text class="vol-num">{{volume}}</text>
+  </view>
+
+  <!-- 声音库 -->
+  <view class="sec">
+    <text class="sec-title">声音库</text>
+    <text class="sec-tip">点击播放 · 右上角 + 加入列表</text>
+  </view>
+
+  <view class="grid">
+    <view
+      class="card {{item.id === currentId ? 'on' : ''}}"
+      wx:for="{{sounds}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onTapSound"
+    >
+      <view class="card-add {{item.added ? 'added' : ''}}" data-id="{{item.id}}" catchtap="onToggleAdd">
+        {{item.added ? '✓' : '+'}}
+      </view>
+      <view class="card-icon" style="background: {{item.bg}}">{{item.icon}}</view>
+      <view class="card-name">{{item.name}}</view>
+      <view class="card-desc">{{item.desc}}</view>
+      <view class="eq" wx:if="{{item.id === currentId && playing}}">
+        <view class="eq-bar"></view>
+        <view class="eq-bar"></view>
+        <view class="eq-bar"></view>
+        <view class="eq-bar"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="foot-tip">声音由小程序实时合成，不会产生缓存文件</view>
+</view>
+
+<!-- 底部播放器 -->
+<view class="player">
+  <view class="p-bar" wx:if="{{timerMinutes || mode !== 'single'}}">
+    <view class="p-bar-in" style="{{progressStyle}}"></view>
+  </view>
+  <view class="p-row">
+    <view class="p-icon" style="background: {{heroBg}}">{{heroIcon}}</view>
+    <view class="p-info">
+      <view class="p-name">{{heroName}}</view>
+      <view class="p-sub">{{subText}}</view>
+    </view>
+    <view class="p-ctrls">
+      <view class="p-btn" bindtap="onPrev">⏮</view>
+      <view class="p-btn p-play {{playing ? 'on' : ''}}" bindtap="onToggle">{{playing ? '❚❚' : '▶'}}</view>
+      <view class="p-btn" bindtap="onNext">⏭</view>
+    </view>
+  </view>
+  <view class="p-chips">
+    <view class="chip {{timerMinutes ? 'on' : ''}}" bindtap="openTimer">
+      ⏱ {{timerMinutes ? timerLeft + ' 后关闭' : '定时关闭'}}
+    </view>
+    <view class="chip {{mode !== 'single' ? 'on' : ''}}" bindtap="openList">
+      ☰ {{mode === 'single' ? '单曲播放' : (mode === 'order' ? '列表顺序' : '列表随机')}}
+      <text class="chip-badge" wx:if="{{playlist.length}}">{{playlist.length}}</text>
+    </view>
+  </view>
+</view>
+
+<!-- 遮罩 -->
+<view class="mask {{sheet ? 'show' : ''}}" bindtap="closeSheet" catchtouchmove="noop"></view>
+
+<!-- 底部面板 -->
+<view class="sheet {{sheet ? 'show' : ''}}" catchtouchmove="noop">
+  <!-- 定时关闭 -->
+  <block wx:if="{{sheet === 'timer'}}">
+    <view class="sh-head">
+      <text class="sh-title">定时关闭</text>
+      <text class="sh-x" bindtap="closeSheet">✕</text>
+    </view>
+    <view class="sh-tip">
+      {{timerMinutes ? '将在 ' + timerLeft + ' 后停止' : '到时间后声音会在 8 秒内缓缓淡出，不会突然中断'}}
+    </view>
+    <view class="opts">
+      <view
+        class="opt {{timerMinutes === item ? 'on' : ''}}"
+        wx:for="{{timerOptions}}"
+        wx:key="*this"
+        data-min="{{item}}"
+        bindtap="onPickTimer"
+      >{{item}} 分钟</view>
+      <view class="opt {{timerMinutes === 0 ? 'on' : ''}}" data-min="0" bindtap="onPickTimer">不定时</view>
+    </view>
+  </block>
+
+  <!-- 播放列表 -->
+  <block wx:if="{{sheet === 'list'}}">
+    <view class="sh-head">
+      <text class="sh-title">播放列表</text>
+      <text class="sh-x" bindtap="closeSheet">✕</text>
+    </view>
+
+    <view class="sh-label">播放模式</view>
+    <view class="opts">
+      <view class="opt {{mode === 'single' ? 'on' : ''}}" data-mode="single" bindtap="onPickMode">单曲循环</view>
+      <view class="opt {{mode === 'order' ? 'on' : ''}}" data-mode="order" bindtap="onPickMode">列表顺序</view>
+      <view class="opt {{mode === 'shuffle' ? 'on' : ''}}" data-mode="shuffle" bindtap="onPickMode">列表随机</view>
+    </view>
+
+    <block wx:if="{{mode !== 'single'}}">
+      <view class="sh-label">每首播放时长</view>
+      <view class="opts">
+        <view
+          class="opt {{trackMinutes === item ? 'on' : ''}}"
+          wx:for="{{trackOptions}}"
+          wx:key="*this"
+          data-min="{{item}}"
+          bindtap="onPickTrack"
+        >{{item}} 分钟</view>
+      </view>
+      <view class="sh-tip">列表中每首播放到设定时长后，自动交叉淡入下一首</view>
+    </block>
+
+    <view class="sh-label">列表内容（{{playlist.length}}）</view>
+    <scroll-view class="pl-list" scroll-y>
+      <view
+        class="pl-item {{item.id === currentId ? 'on' : ''}}"
+        wx:for="{{playlistSounds}}"
+        wx:for-index="idx"
+        wx:key="id"
+        data-index="{{idx}}"
+        bindtap="onPlayAt"
+      >
+        <view class="pl-no">{{idx + 1}}</view>
+        <view class="pl-ic" style="background: {{item.bg}}">{{item.icon}}</view>
+        <view class="pl-nm">{{item.name}}</view>
+        <view class="pl-now" wx:if="{{item.id === currentId && playing}}">播放中</view>
+        <view class="pl-del" data-index="{{idx}}" catchtap="onRemoveAt">✕</view>
+      </view>
+      <view class="pl-empty" wx:if="{{!playlist.length}}">
+        还没有添加声音～回到首页点击卡片右上角的 +
+      </view>
+    </scroll-view>
+
+    <view class="sh-actions" wx:if="{{playlist.length}}">
+      <text class="sh-clear" bindtap="onClearPlaylist">清空列表</text>
+    </view>
+  </block>
+</view>

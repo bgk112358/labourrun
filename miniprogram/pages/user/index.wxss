@@ -3,7 +3,7 @@
 }
 .user-header {
   position: relative;
-  height: 500rpx;
+  padding-bottom: 84rpx;
   overflow: hidden;
   background: linear-gradient(135deg, #F4533F 0%, #F86A52 55%, #F98C76 100%);
 }
@@ -11,22 +11,23 @@
   position: relative;
   z-index: 2;
   display: flex;
-  align-items: center;
-  padding: 24rpx 40rpx 0;
+  align-items: flex-start;
+  padding: 28rpx 36rpx 0;
 }
 .avatar {
   flex: none;
-  width: 130rpx;
-  height: 130rpx;
-  margin-right: 24rpx;
+  width: 136rpx;
+  height: 136rpx;
+  margin: 0 24rpx 0 0;
   border: 4rpx solid rgba(255, 255, 255, .85);
   border-radius: 50%;
   overflow: hidden;
   background: #FFE0C4;
+  box-shadow: 0 8rpx 18rpx rgba(150, 35, 25, .18);
 }
 .avatar-btn {
+  margin: 0 24rpx 0 0;
   padding: 0;
-  margin-right: 24rpx;
   line-height: 1;
   background: transparent;
   border: none;
@@ -36,16 +37,16 @@
   border: none;
 }
 .avatar-image {
-  width: 130rpx;
-  height: 130rpx;
+  width: 128rpx;
+  height: 128rpx;
 }
 .avatar-fallback {
-  width: 130rpx;
-  height: 130rpx;
+  width: 128rpx;
+  height: 128rpx;
   color: #E93B33;
   font-size: 56rpx;
   font-weight: 700;
-  line-height: 130rpx;
+  line-height: 128rpx;
   text-align: center;
 }
 .user-info {
@@ -53,34 +54,80 @@
   min-width: 0;
 }
 .nickname {
-  font-size: 40rpx;
+  width: 100%;
+  font-size: 36rpx;
   font-weight: 700;
+  line-height: 1.35;
   color: #FFFFFF;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.phone {
-  margin-top: 8rpx;
-  font-size: 24rpx;
-  color: rgba(255, 255, 255, .82);
+.phone-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 10rpx;
 }
-.edit-btn {
+.phone-icon {
   flex: none;
-  padding: 10rpx 24rpx;
-  border: 2rpx solid rgba(255, 255, 255, .6);
-  border-radius: 999rpx;
-  color: #FFFFFF;
   font-size: 22rpx;
+  color: rgba(255, 255, 255, .85);
+  line-height: 1.4;
+}
+.phone {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, .86);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.login-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  margin-top: 12rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, .2);
+  color: #FFFFFF;
+  font-size: 19rpx;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.login-dot {
+  width: 10rpx;
+  height: 10rpx;
+  flex: none;
+  border-radius: 50%;
+  background: #7CF2A5;
+}
+.profile-hint {
+  display: inline-block;
+  margin-top: 10rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, .16);
+  color: rgba(255, 255, 255, .92);
+  font-size: 20rpx;
+  line-height: 1.5;
+}
+.login-error {
+  margin-top: 8rpx;
+  color: #FFF3D6;
+  font-size: 21rpx;
+  line-height: 1.4;
 }
 .stats {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100rpx;
+  position: relative;
   z-index: 2;
   display: flex;
   justify-content: center;
+  margin-top: 28rpx;
+  padding: 0 20rpx;
 }
 .stat-item {
   width: 210rpx;
@@ -108,12 +155,56 @@
 .white-arc {
   position: absolute;
   left: -10%;
-  bottom: -80rpx;
+  bottom: -70rpx;
   width: 120%;
-  height: 170rpx;
+  height: 120rpx;
   border-radius: 50% 50% 0 0;
   background: #F7F7F7;
   z-index: 1;
+}
+
+/* 登录提示卡片 */
+.login-card {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  margin: -28rpx 30rpx 0;
+  padding: 24rpx 28rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, .05);
+}
+.login-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.login-card-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+.login-card-desc {
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #909399;
+}
+.login-card-btn {
+  margin: 0 0 0 18rpx;
+  padding: 0 26rpx;
+  height: 64rpx;
+  border-radius: 999rpx;
+  background: #07C160;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 64rpx;
+}
+.login-card-btn::after {
+  border: none;
 }
 
 /* 手机号 */
@@ -255,6 +346,11 @@
   border-radius: 14rpx;
   background: #F7F8FA;
   font-size: 26rpx;
+  color: #1A1A1A;
+}
+.modal-input.readonly {
+  color: #666666;
+  background: #F1F3F5;
 }
 .modal-actions {
   display: flex;

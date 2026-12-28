@@ -3,6 +3,11 @@ const auth = require('../../utils/auth')
 const config = require('../../config')
 const format = require('../../utils/format')
 
+const DEFAULT_AGREEMENT_NOTICE =
+  '1. 报名成功后请按时参加活动，无故缺席将影响后续活动报名。\n' +
+  '2. 活动名额有限，先到先得；开启候补的活动可按顺序候补。\n' +
+  '3. 请如实填写报名信息，信息仅用于活动组织。'
+
 function isEmpty(value) {
   if (value === null || value === undefined || value === '') return true
   if (Array.isArray(value)) return value.length === 0
@@ -88,27 +93,50 @@ function buildField(field, user) {
   return item
 }
 
+function getEntryName(fields, user) {
+  const list = fields || []
+  for (let i = 0; i < list.length; i += 1) {
+    const field = list[i]
+    if (field.status === 0) continue
+    if (field.type !== 'text' && field.type !== 'textarea') continue
+    const key = String(field.key || '').toLowerCase()
+    const label = String(field.label || '')
+    if (key.indexOf('name') > -1 || label.indexOf('姓名') > -1 || label.indexOf('名字') > -1) {
+      const value = field.value
+      if (typeof value === 'string' && value.trim()) return value.trim()
+    }
+  }
+  return (user.realName || user.nickname || '未填写姓名').trim()
+}
+
 Page({
   data: {
     activityId: '',
     sessionId: '',
     activity: null,
     form: null,
-    fields: [],
-    formData: {},
     user: null,
     sessions: [],
     selectedSessionId: '',
+    entries: [],
+    maxPersons: 1,
     loading: true,
     submitting: false,
     agreementAccepted: false,
+    agreementNoticeVisible: false,
+    navHeight: 64,
     useMock: config.useMock
   },
 
   onLoad(options) {
+    const app = getApp()
+    const globalData = (app && app.globalData) || {}
+    const navHeight =
+      (globalData.statusBarHeight || 20) + (globalData.navContentHeight || 44)
     this.setData({
       activityId: options.activityId || '',
-      sessionId: options.sessionId || ''
+      sessionId: options.sessionId || '',
+      navHeight: navHeight
     })
     auth.ensureLogin()
       .then((user) => this.load(user))
@@ -120,16 +148,8 @@ Page({
 
   load(user) {
     const activityId = this.data.activityId
-    return Promise.all([api.getActivity(activityId), api.getForm(activityId)])
-      .then(([activity, form]) => {
-        const fields = (form.fields || []).map((field) => buildField(field, user))
-        const formData = {}
-        fields.forEach((field) => {
-          if (field.type !== 'description') formData[field.key] = field.value
-        })
-        fields.forEach((field) => {
-          field.visible = fieldVisible(field, formData)
-        })
+    return api.getActivity(activityId)
+      .then((activity) => {
         const sessions = (activity.sessions || []).map((session) => {
           const item = Object.assign({}, session)
           item.startText = format.formatDateTime(session.startAt)
@@ -142,22 +162,30 @@ Page({
           const target = sessions.find((item) => item.remaining > 0) || sessions[0]
           selectedSessionId = target.id
         }
-        const activityData = Object.assign({}, activity)
-        activityData.startText = format.formatDateTime(activity.startAt)
-        activityData.feeText = format.formatMoney(activity.fee)
-        const visual = format.themeForCategory(activity.categoryId, activity.categoryName)
-        activityData.theme = activity.theme || visual.theme
-        activityData.emoji = activity.emoji || visual.emoji
-
-        this.setData({
-          user: user,
-          activity: activityData,
-          form: form,
-          fields: fields,
-          formData: formData,
-          sessions: sessions,
-          selectedSessionId: selectedSessionId,
-          loading: false
+        return api.getForm(activityId, selectedSessionId).then((form) => {
+          const activityData = Object.assign({}, activity)
+          activityData.startText = format.formatDateTime(activity.startAt)
+          activityData.feeText = format.formatMoney(activity.fee)
+          activityData.registrationNotice =
+            activity.registrationNotice || DEFAULT_AGREEMENT_NOTICE
+          const visual = format.themeForCategory(activity.categoryId, activity.categoryName)
+          activityData.theme = activity.theme || visual.theme
+          activityData.emoji = activity.emoji || visual.emoji
+          const maxPersons = Math.min(
+            10,
+            Math.max(1, Number(activity.maxRegistrationsPerUser) || 1)
+          )
+          const firstEntry = this.buildEntry(form, user, 0)
+          this.setData({
+            user: user,
+            activity: activityData,
+            form: form,
+            sessions: sessions,
+            selectedSessionId: selectedSessionId,
+            maxPersons: maxPersons,
+            entries: [firstEntry],
+            loading: false
+          })
         })
       })
       .catch((err) => {
@@ -166,100 +194,198 @@ Page({
       })
   },
 
-  refreshVisibility() {
-    const formData = this.data.formData || {}
-    const fields = this.data.fields.map((field) =>
-      Object.assign({}, field, { visible: fieldVisible(field, formData) })
-    )
-    this.setData({ fields: fields })
+  buildFields(form, user) {
+    const fields = ((form && form.fields) || []).map((field) => buildField(field, user))
+    const formData = {}
+    fields.forEach((field) => {
+      if (field.type !== 'description') formData[field.key] = field.value
+    })
+    fields.forEach((field) => {
+      field.visible = fieldVisible(field, formData)
+    })
+    return { fields: fields, formData: formData }
   },
 
-  updateField(index, value, extra) {
-    const field = this.data.fields[index]
+  buildEntry(form, user, index) {
+    const built = this.buildFields(form, user)
+    return {
+      id: 'entry_' + Date.now() + '_' + index,
+      collapsed: true,
+      fields: built.fields,
+      formData: built.formData,
+      nameHint: getEntryName(built.fields, user)
+    }
+  },
+
+  toggleEntry(e) {
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    this.setData({
+      ['entries[' + entryIndex + '].collapsed']: !entry.collapsed
+    })
+  },
+
+  addEntry() {
+    const entries = this.data.entries || []
+    const max = this.data.maxPersons || 1
+    if (entries.length >= max) {
+      wx.showToast({ title: '同一微信号最多可报名 ' + max + ' 人', icon: 'none' })
+      return
+    }
+    const entry = this.buildEntry(this.data.form, this.data.user || {}, entries.length)
+    this.setData({ entries: entries.concat([entry]) })
+    wx.showToast({ title: '已新增报名信息，点击展开填写', icon: 'none' })
+  },
+
+  removeEntry(e) {
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const entries = this.data.entries || []
+    if (entryIndex <= 0 || entryIndex >= entries.length) return
+    wx.showModal({
+      title: '删除报名信息',
+      content: '确认删除这条报名信息？',
+      confirmColor: '#E93B33',
+      success: (res) => {
+        if (!res.confirm) return
+        const next = entries.slice()
+        next.splice(entryIndex, 1)
+        this.setData({ entries: next })
+        wx.showToast({ title: '已删除', icon: 'success' })
+      }
+    })
+  },
+
+  refreshEntryVisibility(entryIndex) {
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const formData = entry.formData || {}
+    const fields = (entry.fields || []).map((field) => Object.assign({}, field))
+    const updates = {}
+    fields.forEach((field, index) => {
+      const visible = fieldVisible(field, formData)
+      if (field.visible !== visible) {
+        updates['entries[' + entryIndex + '].fields[' + index + '].visible'] = visible
+        field.visible = visible
+      }
+    })
+    const nameHint = getEntryName(fields, this.data.user || {})
+    if (nameHint !== entry.nameHint) {
+      updates['entries[' + entryIndex + '].nameHint'] = nameHint
+    }
+    if (Object.keys(updates).length) this.setData(updates)
+  },
+
+  updateField(entryIndex, index, value, extra) {
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const field = entry.fields[index]
+    if (!field) return
     const data = {
-      ['fields[' + index + '].value']: value,
-      ['formData.' + field.key]: value
+      ['entries[' + entryIndex + '].fields[' + index + '].value']: value,
+      ['entries[' + entryIndex + '].formData.' + field.key]: value
     }
     if (extra) Object.assign(data, extra)
-    this.setData(data, () => this.refreshVisibility())
+    this.setData(data, () => this.refreshEntryVisibility(entryIndex))
   },
 
   onInput(e) {
-    const index = e.currentTarget.dataset.index
-    this.updateField(index, e.detail.value)
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
+    this.updateField(entryIndex, index, e.detail.value)
   },
 
   onDateChange(e) {
-    const index = e.currentTarget.dataset.index
-    this.updateField(index, e.detail.value)
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
+    this.updateField(entryIndex, index, e.detail.value)
   },
 
   onDateTimeDateChange(e) {
-    const index = e.currentTarget.dataset.index
-    const field = this.data.fields[index]
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const field = entry.fields[index]
     const value = `${e.detail.value} ${field.timeValue || '09:00'}`
     this.setData({
-      ['fields[' + index + '].dateValue']: e.detail.value
-    }, () => this.updateField(index, value))
+      ['entries[' + entryIndex + '].fields[' + index + '].dateValue']: e.detail.value
+    }, () => this.updateField(entryIndex, index, value))
   },
 
   onDateTimeTimeChange(e) {
-    const index = e.currentTarget.dataset.index
-    const field = this.data.fields[index]
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const field = entry.fields[index]
     const value = `${field.dateValue || ''} ${e.detail.value}`.trim()
     this.setData({
-      ['fields[' + index + '].timeValue']: e.detail.value
-    }, () => this.updateField(index, value))
+      ['entries[' + entryIndex + '].fields[' + index + '].timeValue']: e.detail.value
+    }, () => this.updateField(entryIndex, index, value))
   },
 
   onRegionChange(e) {
-    const index = e.currentTarget.dataset.index
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
     const value = (e.detail.value || []).join(' ')
     this.setData({
-      ['fields[' + index + '].regionValue']: e.detail.value
-    }, () => this.updateField(index, value))
+      ['entries[' + entryIndex + '].fields[' + index + '].regionValue']: e.detail.value
+    }, () => this.updateField(entryIndex, index, value))
   },
 
   selectRadio(e) {
-    const index = e.currentTarget.dataset.index
-    this.updateField(index, e.currentTarget.dataset.value)
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
+    this.updateField(entryIndex, index, e.currentTarget.dataset.value)
   },
 
   toggleCheckbox(e) {
-    const index = e.currentTarget.dataset.index
-    const optionIndex = e.currentTarget.dataset.optionIndex
-    const field = this.data.fields[index]
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
+    const optionIndex = Number(e.currentTarget.dataset.optionIndex)
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const field = entry.fields[index]
     const options = field.options.slice()
     options[optionIndex].checked = !options[optionIndex].checked
     const value = options.filter((item) => item.checked).map((item) => item.value)
     this.setData({
-      ['fields[' + index + '].options']: options,
-      ['fields[' + index + '].value']: value,
-      ['formData.' + field.key]: value
-    }, () => this.refreshVisibility())
+      ['entries[' + entryIndex + '].fields[' + index + '].options']: options,
+      ['entries[' + entryIndex + '].fields[' + index + '].value']: value,
+      ['entries[' + entryIndex + '].formData.' + field.key]: value
+    }, () => this.refreshEntryVisibility(entryIndex))
   },
 
   onSelectChange(e) {
-    const index = e.currentTarget.dataset.index
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
     const selectedIndex = Number(e.detail.value)
-    const field = this.data.fields[index]
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const field = entry.fields[index]
     const option = field.options[selectedIndex]
     this.setData({
-      ['fields[' + index + '].selectedIndex']: selectedIndex,
-      ['fields[' + index + '].value']: option.value,
-      ['fields[' + index + '].valueText']: option.label,
-      ['formData.' + field.key]: option.value
-    }, () => this.refreshVisibility())
+      ['entries[' + entryIndex + '].fields[' + index + '].selectedIndex']: selectedIndex,
+      ['entries[' + entryIndex + '].fields[' + index + '].value']: option.value,
+      ['entries[' + entryIndex + '].fields[' + index + '].valueText']: option.label,
+      ['entries[' + entryIndex + '].formData.' + field.key]: option.value
+    }, () => this.refreshEntryVisibility(entryIndex))
   },
 
   toggleAgreementField(e) {
-    const index = e.currentTarget.dataset.index
-    const field = this.data.fields[index]
-    this.updateField(index, !field.value)
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const field = entry.fields[index]
+    this.updateField(entryIndex, index, !field.value)
   },
 
-  uploadFiles(index, tempFiles) {
-    const field = this.data.fields[index]
+  uploadFiles(entryIndex, index, tempFiles) {
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const field = entry.fields[index]
     const current = Array.isArray(field.value) ? field.value : []
     const available = Math.max(0, 3 - current.length)
     const selected = tempFiles.slice(0, available)
@@ -269,7 +395,7 @@ Page({
       .then((results) => {
         wx.hideLoading()
         const urls = results.map((item) => format.resolveImageUrl(item.url))
-        this.updateField(index, current.concat(urls))
+        this.updateField(entryIndex, index, current.concat(urls))
         wx.showToast({ title: '上传成功', icon: 'success' })
       })
       .catch((err) => {
@@ -279,8 +405,11 @@ Page({
   },
 
   chooseImage(e) {
-    const index = e.currentTarget.dataset.index
-    const field = this.data.fields[index]
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const field = entry.fields[index]
     const remaining = Math.max(0, 3 - ((field.value || []).length))
     if (!remaining) {
       wx.showToast({ title: '最多上传 3 张图片', icon: 'none' })
@@ -292,14 +421,17 @@ Page({
       sourceType: ['album', 'camera'],
       success: (res) => {
         const files = res.tempFiles.map((item) => item.tempFilePath)
-        this.uploadFiles(index, files)
+        this.uploadFiles(entryIndex, index, files)
       }
     })
   },
 
   chooseFile(e) {
-    const index = e.currentTarget.dataset.index
-    const field = this.data.fields[index]
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const field = entry.fields[index]
     const remaining = Math.max(0, 3 - ((field.value || []).length))
     if (!remaining) {
       wx.showToast({ title: '最多上传 3 个附件', icon: 'none' })
@@ -310,41 +442,72 @@ Page({
       type: 'file',
       success: (res) => {
         const files = (res.tempFiles || []).map((item) => item.tempFilePath || item.path)
-        this.uploadFiles(index, files)
+        this.uploadFiles(entryIndex, index, files)
       }
     })
   },
 
   removeUpload(e) {
-    const index = e.currentTarget.dataset.index
-    const fileIndex = e.currentTarget.dataset.fileIndex
-    const field = this.data.fields[index]
+    const entryIndex = Number(e.currentTarget.dataset.entry)
+    const index = Number(e.currentTarget.dataset.index)
+    const fileIndex = Number(e.currentTarget.dataset.fileIndex)
+    const entry = this.data.entries[entryIndex]
+    if (!entry) return
+    const field = entry.fields[index]
     const value = (field.value || []).slice()
     value.splice(fileIndex, 1)
-    this.updateField(index, value)
+    this.updateField(entryIndex, index, value)
   },
-
 
   selectSession(e) {
     const id = e.currentTarget.dataset.id
+    if (!id || id === this.data.selectedSessionId) return
+    const previousSessionId = this.data.selectedSessionId
+    const targetSession = (this.data.sessions || []).find((item) => item.id === id)
+    const currentFormId = (this.data.form && this.data.form.formId) || ''
+    const defaultFormId = (this.data.activity && this.data.activity.formId) || ''
+    const targetFormId = (targetSession && targetSession.formId) || defaultFormId
     this.setData({ selectedSessionId: id })
+    if (targetFormId && currentFormId && targetFormId === currentFormId) {
+      return
+    }
+    wx.showLoading({ title: '加载表单' })
+    api.getForm(this.data.activityId, id)
+      .then((form) => {
+        const entry = this.buildEntry(form, this.data.user || {}, 0)
+        this.setData({
+          form: form,
+          entries: [entry]
+        })
+      })
+      .catch((err) => {
+        this.setData({ selectedSessionId: previousSessionId })
+        wx.showToast({ title: err.message || '表单加载失败', icon: 'none' })
+      })
+      .finally(() => wx.hideLoading())
   },
 
   toggleAgreement() {
     this.setData({ agreementAccepted: !this.data.agreementAccepted })
   },
 
+  openAgreementNotice() {
+    this.setData({ agreementNoticeVisible: true })
+  },
+
+  closeAgreementNotice() {
+    this.setData({ agreementNoticeVisible: false })
+  },
+
+  noop() {},
+
+  expandEntry(entryIndex) {
+    const entry = this.data.entries[entryIndex]
+    if (!entry || !entry.collapsed) return
+    this.setData({ ['entries[' + entryIndex + '].collapsed']: false })
+  },
+
   validate() {
-    const activity = this.data.activity
-    const user = this.data.user || {}
-    if (activity.requireMemberNo && !user.memberNo) {
-      wx.showModal({
-        title: '请填写工会会员号',
-        content: '该活动要求填写工会会员号，请到「我的」补充后再报名',
-        showCancel: false
-      })
-      return false
-    }
     if (this.data.sessions.length && !this.data.selectedSessionId) {
       wx.showToast({ title: '请选择场次', icon: 'none' })
       return false
@@ -353,28 +516,56 @@ Page({
       wx.showToast({ title: '请先阅读并同意报名须知', icon: 'none' })
       return false
     }
-
-    for (let i = 0; i < this.data.fields.length; i += 1) {
-      const field = this.data.fields[i]
-      if (field.type === 'description' || field.status === 0) continue
-      if (field.visible === false) continue
-      const value = field.value
-      if (field.required && isEmpty(value)) {
-        wx.showToast({ title: '请填写' + field.label, icon: 'none' })
+    const entries = this.data.entries || []
+    if (!entries.length) {
+      wx.showToast({ title: '请填写报名信息', icon: 'none' })
+      return false
+    }
+    const multiple = entries.length > 1
+    const seenNames = {}
+    for (let e = 0; e < entries.length; e += 1) {
+      const entry = entries[e]
+      const fields = entry.fields || []
+      const prefix = multiple ? '报名信息' + (e + 1) + '：' : ''
+      for (let i = 0; i < fields.length; i += 1) {
+        const field = fields[i]
+        if (field.type === 'description' || field.status === 0) continue
+        if (field.visible === false) continue
+        const value = field.value
+        if (field.required && isEmpty(value)) {
+          this.expandEntry(e)
+          wx.showToast({ title: prefix + '请填写' + field.label, icon: 'none' })
+          return false
+        }
+        if (field.type === 'phone' && value && !/^1[3-9]\d{9}$/.test(value)) {
+          this.expandEntry(e)
+          wx.showToast({ title: prefix + '手机号格式不正确', icon: 'none' })
+          return false
+        }
+        if (field.type === 'idcard' && value && !/^\d{17}[\dXx]$/.test(value)) {
+          this.expandEntry(e)
+          wx.showToast({ title: prefix + '身份证号格式不正确', icon: 'none' })
+          return false
+        }
+        if (field.type === 'agreement' && field.required && value !== true) {
+          this.expandEntry(e)
+          wx.showToast({ title: prefix + '请勾选' + field.label, icon: 'none' })
+          return false
+        }
+      }
+      const name = String(getEntryName(fields, this.data.user || '')).trim().toLowerCase()
+      if (name && seenNames[name] !== undefined) {
+        this.expandEntry(e)
+        wx.showModal({
+          title: '报名信息提示',
+          content: multiple
+            ? `报名信息 ${e + 1} 与报名信息 ${seenNames[name] + 1} 姓名重复，同一微信号同一活动姓名必须不同`
+            : '姓名重复',
+          showCancel: false
+        })
         return false
       }
-      if (field.type === 'phone' && value && !/^1[3-9]\d{9}$/.test(value)) {
-        wx.showToast({ title: '手机号格式不正确', icon: 'none' })
-        return false
-      }
-      if (field.type === 'idcard' && value && !/^\d{17}[\dXx]$/.test(value)) {
-        wx.showToast({ title: '身份证号格式不正确', icon: 'none' })
-        return false
-      }
-      if (field.type === 'agreement' && field.required && value !== true) {
-        wx.showToast({ title: '请勾选' + field.label, icon: 'none' })
-        return false
-      }
+      if (name) seenNames[name] = e
     }
     return true
   },
@@ -382,10 +573,13 @@ Page({
   submit() {
     if (this.data.submitting || !this.validate()) return
     this.setData({ submitting: true })
+    const registrations = (this.data.entries || []).map((entry) => ({
+      formData: entry.formData || {}
+    }))
     const payload = {
       sessionId: this.data.selectedSessionId || undefined,
       formVersion: this.data.form.version,
-      formData: this.data.formData,
+      registrations: registrations,
       agreementAccepted: true
     }
     api.submitRegistration(this.data.activityId, payload)
@@ -405,6 +599,12 @@ Page({
             }
           })
         } else if (message.indexOf('联系工作人员') > -1) {
+          wx.showModal({
+            title: '报名提示',
+            content: message,
+            showCancel: false
+          })
+        } else if (message.length > 18 || /姓名|上限|最多|重复|名额/.test(message)) {
           wx.showModal({
             title: '报名提示',
             content: message,

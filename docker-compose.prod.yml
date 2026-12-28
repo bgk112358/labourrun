@@ -37,6 +37,7 @@ services:
     environment:
       APP_ENV: prod
       TZ: Asia/Shanghai
+      DEV_LOGIN_ENABLED: ${DEV_LOGIN_ENABLED:-false}
       DATABASE_URL: mysql+aiomysql://${MARIADB_USER}:${MARIADB_PASSWORD}@db:3306/${MARIADB_DATABASE}?charset=utf8mb4
     depends_on:
       db:
@@ -59,7 +60,8 @@ services:
         VITE_TENCENT_MAP_KEY: ${VITE_TENCENT_MAP_KEY:-}
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3308:3308"
+      # 局域网可直接访问 http://<服务器IP>:3308；如只经 host Nginx 反代则设为 127.0.0.1
+      - "${WEB_BIND_IP:-0.0.0.0}:3308:3308"
     depends_on:
       api:
         condition: service_healthy

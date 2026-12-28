@@ -1,0 +1,35 @@
+<nav-bar title="我的问卷" />
+
+<view class="page page-mine">
+  <view class="mine-hero">
+    <view class="hero-bubble b1"></view>
+    <view class="hero-bubble b2"></view>
+    <view class="hero-title">我的问卷</view>
+    <view class="hero-sub">共 {{total}} 份填写记录</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+
+  <view wx:elif="{{!list.length}}" class="empty">
+    <view class="empty-icon">📝</view>
+    <text>暂无填写过的问卷</text>
+  </view>
+
+  <view wx:else class="mine-list">
+    <view class="mine-card" wx:for="{{list}}" wx:key="id">
+      <view class="mine-main">
+        <view class="mine-title">{{item.title}}</view>
+        <view class="mine-code">问卷编号：{{item.code}}</view>
+      </view>
+      <view
+        class="delete-btn {{deletingId === item.id ? 'disabled' : ''}}"
+        data-id="{{item.id}}"
+        catchtap="removeRecord"
+      >删除</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loadingMore}}" class="loading-more">加载更多...</view>
+  <view wx:if="{{!hasMore && list.length}}" class="no-more">已经到底啦</view>
+  <view class="safe-bottom"></view>
+</view>

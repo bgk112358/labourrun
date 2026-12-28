@@ -34,6 +34,22 @@
     </view>
   </view>
 
+  <view wx:if="{{afterSubmitDisplay}}" class="display-card">
+    <view class="display-title">活动提示</view>
+    <rich-text wx:if="{{afterSubmitDisplay.content}}" class="display-content" nodes="{{afterSubmitDisplay.content}}"></rich-text>
+    <view wx:if="{{afterSubmitDisplay.images.length}}" class="display-images">
+      <image
+        wx:for="{{afterSubmitDisplay.images}}"
+        wx:key="*this"
+        class="display-image"
+        src="{{item}}"
+        mode="aspectFill"
+        data-index="{{index}}"
+        bindtap="previewDisplayImage"
+      />
+    </view>
+  </view>
+
   <view wx:else class="empty">
     <view class="empty-icon">⌕</view>
     <text>报名记录不存在</text>

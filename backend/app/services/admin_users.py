@@ -2,7 +2,7 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -33,6 +33,12 @@ VALID_ENTRY_TYPES = {"phone", "name"}
 
 def _dt(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
+
+
+def _mask_openid(openid: str | None) -> str:
+    if not openid:
+        return "-"
+    return "***" + openid[-4:]
 
 
 def _blacklist_sets(entries: list[BlacklistEntry]) -> tuple[set[str], set[str]]:
@@ -117,6 +123,7 @@ def _build_item(user: User, registrations: list[Registration], entries) -> dict[
     latest = registrations[0] if registrations else None
     return {
         "id": str(user.id),
+        "openidMask": _mask_openid(user.openid),
         "nickname": user.nickname,
         "realName": user.real_name or (latest.display_name if latest else None),
         "phone": user.phone or (latest.display_phone if latest else None),
@@ -150,13 +157,18 @@ async def list_users(
         raise AppError(40003, "分页参数不合法")
 
     include_frozen = admin_sees_frozen(admin)
-    base_query = select(User).join(Registration, Registration.user_id == User.id)
+    # 左连接报名记录：没有报名记录的用户也必须出现在用户列表中
+    base_query = select(User).outerjoin(Registration, Registration.user_id == User.id)
     if not include_frozen:
-        base_query = base_query.join(
+        base_query = base_query.outerjoin(
             Activity, Activity.id == Registration.activity_id
-        ).where(Activity.status != "frozen")
+        ).where(
+            or_(Registration.id.is_(None), Activity.status != "frozen")
+        )
     rows = await session.execute(
-        base_query.group_by(User.id).order_by(func.max(Registration.submitted_at).desc())
+        base_query.group_by(User.id).order_by(
+            func.max(Registration.submitted_at).desc(), User.created_at.desc()
+        )
     )
     users = list(rows.scalars().all())
     registrations = await _user_registrations(
@@ -167,6 +179,7 @@ async def list_users(
         _build_item(user, registrations.get(user.id, []), entries) for user in users
     ]
 
+    openid_by_id = {str(user.id): (user.openid or "").lower() for user in users}
     phone_counts = Counter(
         value for item in items for value in item["phones"] if value
     )
@@ -174,6 +187,7 @@ async def list_users(
 
     if keyword:
         token = keyword.strip().lower()
+        token_core = token.replace("*", "").strip()
         items = [
             item
             for item in items
@@ -182,6 +196,10 @@ async def list_users(
             or token in (item["nickname"] or "").lower()
             or token in (item["memberNo"] or "").lower()
             or any(token in value.lower() for value in item["phones"] + item["names"])
+            or (
+                bool(token_core)
+                and token_core in openid_by_id.get(item["id"], "")
+            )
         ]
     if phone:
         token = normalize_phone(phone) or phone.strip()

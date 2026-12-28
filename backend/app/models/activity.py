@@ -59,6 +59,18 @@ class Activity(Base):
     require_member_no: Mapped[int] = mapped_column(
         SmallInteger, nullable=False, default=0, server_default="0"
     )
+    submit_list_visibility: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="hidden", server_default="hidden"
+    )
+    submit_display_timing: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="after_submit", server_default="after_submit"
+    )
+    submit_display_content: Mapped[str | None] = mapped_column(Text, nullable=True)
+    submit_display_images: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    registration_notice: Mapped[str | None] = mapped_column(Text, nullable=True)
+    max_registrations_per_user: Mapped[int] = mapped_column(
+        SmallInteger, nullable=False, default=1, server_default="1"
+    )
     fee: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     payment_timeout_minutes: Mapped[int] = mapped_column(
         Integer, nullable=False, default=15, server_default="15"
@@ -138,6 +150,7 @@ class ActivitySession(Base):
     status: Mapped[int] = mapped_column(
         SmallInteger, nullable=False, default=1, server_default="1"
     )
+    form_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.current_timestamp()
     )

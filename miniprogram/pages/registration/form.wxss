@@ -1,4 +1,10 @@
 .page-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 0;
+  box-sizing: border-box;
+  overflow: hidden;
   background: #F7F7F7;
 }
 .loading-page {
@@ -12,6 +18,7 @@
 
 /* 活动摘要 */
 .activity-summary {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   margin: 10rpx 30rpx 0;
@@ -105,6 +112,28 @@
   margin: 22rpx 30rpx 0;
   padding: 28rpx;
 }
+.session-section {
+  flex: 0 0 auto;
+}
+.session-scroll-limit {
+  height: 414rpx;
+}
+.form-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+  overflow: hidden;
+}
+.form-section .card-title {
+  flex: 0 0 auto;
+}
+.form-scroll {
+  flex: 1;
+  min-height: 0;
+  height: 0;
+}
 .card-title {
   margin-bottom: 20rpx;
   font-size: 32rpx;
@@ -133,11 +162,13 @@
 .session-name {
   font-size: 28rpx;
   font-weight: 600;
+  line-height: 40rpx;
   color: #1A1A1A;
 }
 .session-time {
   margin-top: 6rpx;
   font-size: 23rpx;
+  line-height: 32rpx;
   color: #888888;
 }
 .session-right {
@@ -314,22 +345,22 @@
 .agreement-bar {
   display: flex;
   align-items: center;
-  margin: 24rpx 30rpx 0;
-  padding: 0 6rpx;
+  margin: 8rpx 0 0;
+  padding: 0;
 }
-
-.bottom-space {
-  height: 180rpx;
-  height: calc(160rpx + env(safe-area-inset-bottom));
+.agreement-link {
+  font-size: 22rpx;
+  color: #3E82CC;
+}
+.submit-left {
+  flex: 1;
+  min-width: 0;
+  margin-right: 16rpx;
 }
 
 /* 提交栏 */
 .submit-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 100;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   padding: 18rpx 30rpx;
@@ -338,19 +369,20 @@
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, .06);
 }
 .submit-tip {
-  flex: 1;
-  font-size: 22rpx;
+  font-size: 20rpx;
+  line-height: 1.4;
   color: #999999;
 }
 .submit-btn {
-  width: 360rpx;
-  height: 88rpx;
+  flex: none;
+  width: 240rpx;
+  height: 80rpx;
   border-radius: 999rpx;
   background: #E93B33;
   color: #FFFFFF;
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-weight: 700;
-  line-height: 88rpx;
+  line-height: 80rpx;
   text-align: center;
   box-shadow: 0 10rpx 20rpx rgba(233, 59, 51, .2);
 }
@@ -412,4 +444,165 @@
   padding: 16rpx 24rpx;
   font-size: 25rpx;
   line-height: 1.4;
+}
+
+.session-full {
+  color: #E93B33;
+}
+
+/* 活动报名须知弹窗 */
+.agreement-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 60rpx;
+  background: rgba(0, 0, 0, .45);
+}
+.agreement-modal {
+  width: 100%;
+  max-height: 76vh;
+  display: flex;
+  flex-direction: column;
+  padding: 32rpx 30rpx 28rpx;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+.agreement-modal-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+.agreement-modal-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+.agreement-modal-close {
+  padding: 0 8rpx;
+  color: #999999;
+  font-size: 44rpx;
+  line-height: 1;
+}
+.agreement-modal-body {
+  flex: none;
+  height: 44vh;
+  max-height: 44vh;
+}
+.agreement-modal-text {
+  display: block;
+  font-size: 26rpx;
+  line-height: 1.8;
+  color: #444444;
+  white-space: pre-wrap;
+}
+.agreement-modal-btn {
+  flex: none;
+  height: 76rpx;
+  margin-top: 24rpx;
+  border-radius: 999rpx;
+  background: #E93B33;
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 76rpx;
+  text-align: center;
+}
+
+/* 多条报名信息折叠卡片 */
+.entry-card {
+  margin-bottom: 18rpx;
+  border: 2rpx solid #EEF0F4;
+  border-radius: 20rpx;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+.entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 92rpx;
+  padding: 18rpx 22rpx;
+  background: #FAFBFD;
+}
+.entry-header-hover {
+  background: #F3F7FC;
+}
+.entry-header-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+.entry-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  line-height: 1.35;
+}
+.entry-subtitle {
+  font-size: 22rpx;
+  color: #A8ADB5;
+  line-height: 1.4;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.entry-header-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+  margin-left: 20rpx;
+}
+.entry-delete {
+  padding: 6rpx 18rpx;
+  border: 2rpx solid #F0C4BF;
+  border-radius: 999rpx;
+  color: #E93B33;
+  font-size: 22rpx;
+  line-height: 1.4;
+  background: #FFF7F6;
+}
+.entry-arrow {
+  color: #B5BAC2;
+  font-size: 32rpx;
+  line-height: 1;
+  transform: rotate(180deg);
+  transition: transform .2s;
+}
+.entry-arrow.collapsed {
+  transform: rotate(0deg);
+}
+.entry-body {
+  padding: 0 22rpx;
+  border-top: 2rpx solid #F2F4F7;
+}
+.add-entry-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 84rpx;
+  margin: 4rpx 0 12rpx;
+  border: 2rpx dashed #E93B33;
+  border-radius: 18rpx;
+  background: #FFF8F7;
+  color: #E93B33;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+.add-entry-bar.disabled {
+  border-color: #DDDFE3;
+  background: #F5F6F8;
+  color: #999999;
+  font-weight: 400;
 }

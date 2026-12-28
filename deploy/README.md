@@ -20,7 +20,7 @@ sudo systemctl reload nginx
 
 ## 依赖
 
-- `docker-compose.prod.yml` 中 web 映射：`127.0.0.1:3308:3308`
+- `docker-compose.prod.yml` 中 web 映射默认：`${WEB_BIND_IP:-0.0.0.0}:3308:3308`；只允许本机 host Nginx 反代时在 `.env` 设置 `WEB_BIND_IP=127.0.0.1`
 - web 容器内的 Nginx 负责静态文件和 `/admin/v1`、`/api/v1` 反代
 - host Nginx 只负责 TLS 和把 `/` 转给 3308
 
@@ -38,7 +38,7 @@ docker compose -f docker-compose.prod.yml ps
 docker compose -f docker-compose.prod.yml logs -f api
 ```
 
-web 容器只映射 `127.0.0.1:3308:3308`，host Nginx 负责 443 和证书。
+web 容器默认映射 `0.0.0.0:3308:3308`，局域网可直接访问 `http://<服务器IP>:3308`；host Nginx 仍可通过 `http://127.0.0.1:3308` 反代并负责 443 和证书。如不需要局域网直连，可在 `.env` 设置 `WEB_BIND_IP=127.0.0.1`。
 
 ## 检查
 

@@ -1,0 +1,137 @@
+<nav-bar title="问卷详情" />
+
+<view class="page page-survey-detail">
+  <view wx:if="{{loading}}" class="loading-state">加载中...</view>
+
+  <view wx:elif="{{error}}" class="empty">
+    <view class="empty-icon">!</view>
+    <text>{{error}}</text>
+    <view class="empty-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <block wx:elif="{{survey}}">
+    <view class="survey-head-card">
+      <view class="survey-head-title">{{survey.title}}</view>
+      <view wx:if="{{survey.description}}" class="survey-head-desc">{{survey.description}}</view>
+      <view class="survey-head-tags">
+        <text class="head-tag state-{{survey.stateClass}}">{{survey.stateText}}</text>
+        <text class="head-tag">{{survey.questionCount}} 道题</text>
+        <text class="head-tag">{{survey.ruleText}}</text>
+      </view>
+      <view class="survey-head-time">{{survey.timeText}}</view>
+    </view>
+
+    <view wx:if="{{submitted}}" class="result-card">
+      <view class="result-icon">✓</view>
+      <view class="result-title">提交成功</view>
+      <view class="result-desc">感谢您的参与，您的回答已记录。</view>
+      <view wx:if="{{submittedAtText}}" class="result-time">提交时间：{{submittedAtText}}</view>
+      <view class="result-btn" bindtap="goList">返回问卷列表</view>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{!survey.canSubmit}}" class="notice-card">
+        <view class="notice-icon">ℹ</view>
+        <view class="notice-body">
+          <view class="notice-title">{{readonlyTitle}}</view>
+          <view class="notice-desc">{{readonlyDesc}}</view>
+        </view>
+      </view>
+
+      <block wx:if="{{survey.canSubmit}}">
+        <view class="question-list">
+          <view
+            class="question-card"
+            wx:for="{{questions}}"
+            wx:key="id"
+            wx:for-item="q"
+            wx:for-index="qi"
+            id="question-{{qi}}"
+          >
+            <view class="question-head">
+              <view class="question-index">{{q.index}}</view>
+              <view class="question-title-wrap">
+                <text class="question-title">{{q.title}}</text>
+                <text wx:if="{{q.required}}" class="required-star">*</text>
+              </view>
+              <text class="question-type">{{q.typeText}}</text>
+            </view>
+            <view wx:if="{{q.description}}" class="question-desc">{{q.description}}</view>
+
+            <view wx:if="{{q.questionType === 'single'}}" class="option-list">
+              <view
+                class="option-item {{q.selectedKey === opt.key ? 'selected' : ''}}"
+                wx:for="{{q.options}}"
+                wx:key="key"
+                wx:for-item="opt"
+                data-qi="{{qi}}"
+                data-key="{{opt.key}}"
+                bindtap="onSingleSelect"
+              >
+                <view class="option-radio">
+                  <view wx:if="{{q.selectedKey === opt.key}}" class="option-radio-dot"></view>
+                </view>
+                <text class="option-label">{{opt.label}}</text>
+              </view>
+            </view>
+
+            <view wx:elif="{{q.questionType === 'multiple'}}" class="option-list">
+              <view
+                class="option-item {{opt.checked ? 'selected' : ''}}"
+                wx:for="{{q.options}}"
+                wx:key="key"
+                wx:for-item="opt"
+                wx:for-index="oi"
+                data-qi="{{qi}}"
+                data-oi="{{oi}}"
+                bindtap="onMultipleToggle"
+              >
+                <view class="option-checkbox">
+                  <text wx:if="{{opt.checked}}">✓</text>
+                </view>
+                <text class="option-label">{{opt.label}}</text>
+              </view>
+            </view>
+
+            <view wx:elif="{{q.questionType === 'text'}}" class="answer-input-wrap">
+              <input
+                class="answer-input"
+                value="{{q.textValue}}"
+                maxlength="500"
+                placeholder="请输入您的回答"
+                data-qi="{{qi}}"
+                bindinput="onTextInput"
+              />
+            </view>
+
+            <view wx:else class="answer-textarea-wrap">
+              <textarea
+                class="answer-textarea"
+                value="{{q.textValue}}"
+                maxlength="5000"
+                placeholder="请输入您的回答"
+                auto-height
+                data-qi="{{qi}}"
+                bindinput="onTextInput"
+              />
+            </view>
+          </view>
+        </view>
+
+        <view class="submit-bar">
+          <view wx:if="{{survey.requireLogin}}" class="submit-hint">提交前需要微信登录</view>
+          <button
+            class="submit-btn"
+            loading="{{submitting}}"
+            disabled="{{submitting}}"
+            bindtap="submitSurvey"
+          >{{submitting ? '提交中...' : '提交问卷'}}</button>
+        </view>
+      </block>
+
+      <view wx:else class="back-btn" bindtap="goList">返回问卷列表</view>
+    </block>
+  </block>
+
+  <view class="safe-bottom"></view>
+</view>

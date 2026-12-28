@@ -225,7 +225,7 @@ Page({
       content: message || '无法访问房间',
       showCancel: false,
       success: () => {
-        wx.switchTab({ url: '/pages/script/index' })
+        wx.reLaunch({ url: '/pages/script/index' })
       }
     })
   },
@@ -970,7 +970,7 @@ Page({
   },
 
   goIndex() {
-    wx.switchTab({ url: '/pages/script/index' })
+    wx.reLaunch({ url: '/pages/script/index' })
   },
 
   onShareAppMessage() {

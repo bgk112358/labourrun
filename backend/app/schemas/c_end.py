@@ -47,17 +47,53 @@ class UserUpdateRequest(BaseModel):
         return self
 
 
+class RegistrationEntryIn(BaseModel):
+    formData: dict[str, Any] = Field(default_factory=dict)
+
+
 class RegistrationCreateRequest(BaseModel):
     sessionId: str | int | None = None
     formVersion: int = Field(ge=1)
     formData: dict[str, Any] = Field(default_factory=dict)
+    registrations: list[RegistrationEntryIn] | None = None
     agreementAccepted: bool = False
 
     @model_validator(mode="after")
     def check_size(self):
-        encoded = json.dumps(self.formData, ensure_ascii=False, separators=(",", ":"))
-        if len(encoded.encode("utf-8")) > 50 * 1024:
-            raise ValueError("formData 不能超过 50KB")
+        data_list = (
+            [item.formData for item in self.registrations]
+            if self.registrations is not None
+            else [self.formData]
+        )
+        for data in data_list:
+            encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+            if len(encoded.encode("utf-8")) > 50 * 1024:
+                raise ValueError("formData 不能超过 50KB")
+        return self
+
+
+class RegistrationUpdateItem(BaseModel):
+    registrationId: str | int
+    formData: dict[str, Any] = Field(default_factory=dict)
+
+
+class RegistrationBatchUpdateRequest(BaseModel):
+    items: list[RegistrationUpdateItem] = Field(default_factory=list, max_length=10)
+    added: list[RegistrationEntryIn] = Field(default_factory=list, max_length=10)
+    deletedIds: list[str | int] = Field(default_factory=list, max_length=10)
+    activityId: str | int | None = None
+
+    @model_validator(mode="after")
+    def check_size(self):
+        if not self.items and not self.added and not self.deletedIds:
+            raise ValueError("至少需要修改一条报名")
+        data_list = [item.formData for item in self.items] + [
+            item.formData for item in self.added
+        ]
+        for data in data_list:
+            encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+            if len(encoded.encode("utf-8")) > 50 * 1024:
+                raise ValueError("formData 不能超过 50KB")
         return self
 
 

@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const format = require('../../utils/format')
 const registrationUtil = require('../../utils/registration')
 
 const STATUS_META = {
@@ -62,6 +63,7 @@ Page({
   data: {
     id: '',
     registration: null,
+    afterSubmitDisplay: null,
     meta: STATUS_META.pending
   },
 
@@ -74,14 +76,33 @@ Page({
     api.getRegistration(this.data.id)
       .then((registration) => {
         const data = registrationUtil.normalize(registration)
+        const display = data.afterSubmitDisplay
+        const afterSubmitDisplay =
+          display &&
+          ((display.content && display.content.trim()) ||
+            (display.images && display.images.length))
+            ? {
+                timing: display.timing || 'after_submit',
+                content: display.content || '',
+                images: (display.images || []).map((image) => format.resolveImageUrl(image))
+              }
+            : null
         this.setData({
           registration: data,
+          afterSubmitDisplay: afterSubmitDisplay,
           meta: STATUS_META[data.status] || STATUS_META.pending
         })
       })
       .catch((err) => {
         wx.showToast({ title: err.message || '加载失败', icon: 'none' })
       })
+  },
+
+  previewDisplayImage(e) {
+    const index = Number(e.currentTarget.dataset.index || 0)
+    const images = (this.data.afterSubmitDisplay && this.data.afterSubmitDisplay.images) || []
+    if (!images.length) return
+    wx.previewImage({ current: images[index] || images[0], urls: images })
   },
 
   goDetail() {

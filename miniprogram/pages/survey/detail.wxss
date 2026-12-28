@@ -1,0 +1,345 @@
+.page-survey-detail {
+  padding: 24rpx 30rpx 40rpx;
+  padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
+}
+
+.survey-head-card {
+  padding: 30rpx 28rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #1F5C8B 0%, #2F86C2 100%);
+  box-shadow: 0 12rpx 28rpx rgba(31, 92, 139, .2);
+}
+.survey-head-title {
+  font-size: 38rpx;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #FFFFFF;
+  word-break: break-all;
+}
+.survey-head-desc {
+  margin-top: 14rpx;
+  font-size: 25rpx;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, .86);
+  word-break: break-word;
+}
+.survey-head-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+.head-tag {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, .18);
+  color: #FFFFFF;
+  font-size: 21rpx;
+  line-height: 1.4;
+}
+.survey-head-time {
+  margin-top: 18rpx;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, .78);
+}
+
+.question-list {
+  margin-top: 24rpx;
+}
+.question-card {
+  margin-bottom: 22rpx;
+  padding: 26rpx 26rpx 28rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, .04);
+}
+.question-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+}
+.question-index {
+  flex: none;
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 50%;
+  background: #EAF4FB;
+  color: #2F86C2;
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 42rpx;
+  text-align: center;
+}
+.question-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.question-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #1A1A1A;
+  word-break: break-word;
+}
+.required-star {
+  margin-left: 6rpx;
+  color: #E93B33;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+.question-type {
+  flex: none;
+  margin-top: 6rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  background: #F4F7FA;
+  color: #6A7D90;
+  font-size: 20rpx;
+  line-height: 1.4;
+}
+.question-desc {
+  margin-top: 10rpx;
+  padding-left: 54rpx;
+  font-size: 23rpx;
+  line-height: 1.65;
+  color: #8A8F97;
+  word-break: break-word;
+}
+
+.option-list {
+  margin-top: 22rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+.option-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 20rpx 20rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid #E9EDF2;
+  background: #FAFBFC;
+}
+.option-item.selected {
+  border-color: #2F86C2;
+  background: #F0F8FF;
+}
+.option-radio,
+.option-checkbox {
+  flex: none;
+  width: 36rpx;
+  height: 36rpx;
+  margin-top: 2rpx;
+  border-radius: 50%;
+  border: 2rpx solid #C3CCD6;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.option-checkbox {
+  border-radius: 8rpx;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+.option-item.selected .option-radio,
+.option-item.selected .option-checkbox {
+  border-color: #2F86C2;
+  background: #2F86C2;
+}
+.option-radio-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+.option-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 27rpx;
+  line-height: 1.55;
+  color: #333A42;
+  word-break: break-word;
+}
+
+.answer-input-wrap,
+.answer-textarea-wrap {
+  margin-top: 22rpx;
+}
+.answer-input,
+.answer-textarea {
+  width: 100%;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid #E9EDF2;
+  background: #FAFBFC;
+  font-size: 27rpx;
+  line-height: 1.6;
+  color: #1A1A1A;
+}
+.answer-input {
+  height: 86rpx;
+}
+.answer-textarea {
+  min-height: 160rpx;
+  box-sizing: border-box;
+}
+
+.submit-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 18rpx 30rpx;
+  padding-bottom: calc(18rpx + env(safe-area-inset-bottom));
+  background: #FFFFFF;
+  box-shadow: 0 -6rpx 20rpx rgba(0, 0, 0, .06);
+}
+.submit-hint {
+  margin-bottom: 10rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: #999999;
+}
+.submit-btn {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 999rpx;
+  background: #2F86C2;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 600;
+  border: none;
+}
+.submit-btn::after {
+  border: none;
+}
+.submit-btn[disabled] {
+  background: #A9CBE0;
+  color: #FFFFFF;
+}
+
+.notice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin-top: 24rpx;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  background: #FFF7E3;
+}
+.notice-icon {
+  flex: none;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #F5A623;
+  color: #FFFFFF;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 44rpx;
+  text-align: center;
+}
+.notice-body {
+  flex: 1;
+  min-width: 0;
+}
+.notice-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #9A6500;
+}
+.notice-desc {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.65;
+  color: #9A6500;
+  opacity: .85;
+}
+.back-btn {
+  margin: 36rpx auto 0;
+  width: 360rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #2F86C2;
+  color: #2F86C2;
+  font-size: 27rpx;
+  font-weight: 600;
+  text-align: center;
+  background: #FFFFFF;
+}
+
+.result-card {
+  margin-top: 24rpx;
+  padding: 60rpx 36rpx 50rpx;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, .04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.result-icon {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background: #EAF8F0;
+  color: #1B8A4B;
+  font-size: 60rpx;
+  font-weight: 700;
+  line-height: 112rpx;
+  text-align: center;
+}
+.result-title {
+  margin-top: 24rpx;
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+.result-desc {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #666666;
+  text-align: center;
+  line-height: 1.6;
+}
+.result-time {
+  margin-top: 12rpx;
+  font-size: 23rpx;
+  color: #999999;
+}
+.result-btn {
+  margin-top: 40rpx;
+  width: 360rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 999rpx;
+  background: #2F86C2;
+  color: #FFFFFF;
+  font-size: 27rpx;
+  font-weight: 600;
+  text-align: center;
+}
+
+.loading-state {
+  padding: 140rpx 0;
+  text-align: center;
+  color: #999999;
+  font-size: 26rpx;
+}
+.empty-btn {
+  margin-top: 24rpx;
+  padding: 0 36rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  border-radius: 999rpx;
+  background: #2F86C2;
+  color: #FFFFFF;
+  font-size: 26rpx;
+  font-weight: 600;
+}

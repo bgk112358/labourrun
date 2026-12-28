@@ -2,12 +2,19 @@ import re
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.exceptions import AppError
-from app.models import Activity, AdminUser, Form, FormField
+from app.models import (
+    Activity,
+    ActivitySession,
+    AdminUser,
+    Form,
+    FormField,
+    Registration,
+)
 from app.schemas.form import FormFieldIn, FormSaveRequest
 from app.services.activities import _load_activity, ensure_activity_scope
 from app.services.serializers import form_dict
@@ -182,4 +189,147 @@ async def publish_form(
         select(Form).options(selectinload(Form.fields)).where(Form.id == form_id)
     )
     return form_dict(result.scalar_one())
+
+
+def _validate_form_config(fields: list[FormFieldIn]) -> None:
+    _validate_fields(fields)
+    if not any(item.status == 1 for item in fields):
+        raise AppError(42303, "表单至少需要一个启用字段")
+
+
+def _add_fields(session: AsyncSession, form_id: int, fields: list[FormFieldIn]) -> None:
+    for index, item in enumerate(fields):
+        session.add(
+            FormField(
+                id=next_id(),
+                form_id=form_id,
+                field_key=item.key,
+                type=item.type,
+                label=item.label,
+                placeholder=item.placeholder,
+                required=int(item.required),
+                options=item.options,
+                default_value=item.defaultValue,
+                validation=item.validation,
+                help_text=item.helpText,
+                sort=index,
+                conditional=item.conditional,
+                status=item.status,
+            )
+        )
+
+
+async def _load_form_fields(session: AsyncSession, form_id: int) -> Form:
+    result = await session.execute(
+        select(Form)
+        .options(selectinload(Form.fields))
+        .where(Form.id == form_id)
+        .execution_options(populate_existing=True)
+    )
+    return result.scalar_one()
+
+
+async def list_forms(
+    session: AsyncSession, admin: AdminUser
+) -> list[dict[str, Any]]:
+    result = await session.execute(
+        select(Form)
+        .options(selectinload(Form.fields))
+        .order_by(Form.created_at.asc(), Form.id.asc())
+    )
+    return [form_dict(form) for form in result.scalars().all()]
+
+
+async def create_form(
+    session: AsyncSession,
+    admin: AdminUser,
+    payload: FormSaveRequest,
+) -> dict[str, Any]:
+    _validate_form_config(payload.fields)
+    max_version = await session.scalar(select(func.max(Form.version)))
+    form = Form(
+        id=next_id(),
+        activity_id=None,
+        title=payload.title,
+        description=payload.description,
+        version=int(max_version or 0) + 1,
+        status="published",
+        created_by=admin.id,
+        published_at=datetime.now(),
+    )
+    session.add(form)
+    await session.flush()
+    _add_fields(session, form.id, payload.fields)
+    await session.commit()
+    return form_dict(await _load_form_fields(session, form.id))
+
+
+async def update_form(
+    session: AsyncSession,
+    admin: AdminUser,
+    form_id: int,
+    payload: FormSaveRequest,
+) -> dict[str, Any]:
+    result = await session.execute(
+        select(Form)
+        .options(selectinload(Form.fields))
+        .where(Form.id == form_id)
+    )
+    form = result.scalar_one_or_none()
+    if form is None:
+        raise AppError(40401, "表单不存在")
+    _validate_form_config(payload.fields)
+
+    max_version = await session.scalar(select(func.max(Form.version)))
+    form.title = payload.title
+    form.description = payload.description
+    form.version = int(max_version or 0) + 1
+    form.status = "published"
+    if form.published_at is None:
+        form.published_at = datetime.now()
+    for item in list(form.fields):
+        await session.delete(item)
+    await session.flush()
+    _add_fields(session, form.id, payload.fields)
+    await session.commit()
+    return form_dict(await _load_form_fields(session, form.id))
+
+
+async def delete_form(
+    session: AsyncSession,
+    admin: AdminUser,
+    form_id: int,
+) -> None:
+    result = await session.execute(
+        select(Form)
+        .options(selectinload(Form.fields))
+        .where(Form.id == form_id)
+    )
+    form = result.scalar_one_or_none()
+    if form is None:
+        raise AppError(40401, "表单不存在")
+    reg_count = await session.scalar(
+        select(func.count()).select_from(Registration).where(Registration.form_id == form.id)
+    )
+    if reg_count:
+        raise AppError(42302, "该表单已有报名记录，不能删除")
+    session_count = await session.scalar(
+        select(func.count())
+        .select_from(ActivitySession)
+        .where(ActivitySession.form_id == form.id)
+    )
+    if session_count:
+        raise AppError(42302, "该表单已被场次使用，请先调整场次选择的表单")
+    other_id = await session.scalar(
+        select(Form.id)
+        .where(Form.id != form.id, Form.status == "published")
+        .order_by(Form.created_at.asc(), Form.id.asc())
+        .limit(1)
+    )
+    # 全局表单被活动用作默认表单时，统一切换到其他可用表单
+    await session.execute(
+        update(Activity).where(Activity.form_id == form.id).values(form_id=other_id)
+    )
+    await session.delete(form)
+    await session.commit()
 

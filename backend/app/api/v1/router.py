@@ -9,6 +9,7 @@ from app.api.v1.endpoints import (
     registrations,
     script_rooms,
     scripts,
+    surveys,
     users,
 )
 
@@ -22,3 +23,4 @@ api_router.include_router(activities.router)
 api_router.include_router(registrations.router)
 api_router.include_router(scripts.router)
 api_router.include_router(script_rooms.router)
+api_router.include_router(surveys.router)

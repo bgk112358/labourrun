@@ -6,6 +6,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.constants import DEFAULT_REGISTRATION_NOTICE
 from app.core.exceptions import AppError
 from app.models import (
     Activity,
@@ -57,8 +58,45 @@ def _validate_times(
 async def _validate_category(session: AsyncSession, category_id: int) -> Category:
     category = await session.get(Category, category_id)
     if category is None or category.status != 1:
-        raise AppError(40401, "分类不存在或已停用")
+        raise AppError(40401, "类型不存在或已停用")
     return category
+
+
+async def _resolve_category_id(
+    session: AsyncSession,
+    category_id: str | int | None,
+    category_name: str | None,
+) -> int:
+    """解析活动类型；传入自定义名称时自动查找或创建类型。"""
+    name = (category_name or "").strip()
+    if name:
+        if len(name) > 50:
+            raise AppError(40003, "类型名称不能超过 50 个字")
+        result = await session.execute(select(Category).where(Category.name == name))
+        existing = result.scalar_one_or_none()
+        if existing is not None:
+            if existing.status != 1:
+                raise AppError(40401, "该类型已停用，请更换类型名称")
+            return existing.id
+        max_sort = await session.scalar(select(func.max(Category.sort)))
+        category = Category(
+            id=next_id(),
+            name=name,
+            sort=int(max_sort or 0) + 1,
+            status=1,
+        )
+        session.add(category)
+        await session.flush()
+        return category.id
+    if category_id is None:
+        raise AppError(40003, "请选择活动类型")
+    if str(category_id) == "other":
+        raise AppError(40003, "请输入类型名称")
+    parsed = _as_int(category_id)
+    if parsed is None:
+        raise AppError(40003, "请选择活动类型")
+    await _validate_category(session, parsed)
+    return parsed
 
 
 def _validate_sessions(activity: Activity, sessions: list[SessionIn]) -> None:
@@ -70,7 +108,21 @@ def _validate_sessions(activity: Activity, sessions: list[SessionIn]) -> None:
             raise AppError(42303, "场次时间必须在活动时间内")
         total += item.quota
     if activity.quota is not None and total > activity.quota:
-        raise AppError(42303, "场次名额之和不能超过活动总名额")
+        raise AppError(
+            42303,
+            f"场次名额之和（{total}）不能超过活动总名额（{activity.quota}）",
+        )
+
+
+def _validate_session_quota(activity: Activity) -> None:
+    if activity.quota is None:
+        return
+    total = sum(item.quota for item in activity.sessions if item.status == 1)
+    if total > activity.quota:
+        raise AppError(
+            42303,
+            f"场次名额之和（{total}）不能超过活动总名额（{activity.quota}）",
+        )
 
 
 def _apply_payload(activity: Activity, payload: ActivityCreateRequest) -> None:
@@ -78,7 +130,6 @@ def _apply_payload(activity: Activity, payload: ActivityCreateRequest) -> None:
     activity.subtitle = payload.subtitle
     activity.cover_url = payload.coverUrl
     activity.image_urls = payload.images or None
-    activity.category_id = _as_int(payload.categoryId)
     activity.summary = payload.summary
     activity.content = payload.content
     activity.organizer = payload.organizer
@@ -97,6 +148,14 @@ def _apply_payload(activity: Activity, payload: ActivityCreateRequest) -> None:
     activity.waitlist_enabled = int(payload.waitlistEnabled)
     activity.pending_occupies_quota = int(payload.pendingOccupiesQuota)
     activity.require_member_no = int(payload.requireMemberNo)
+    activity.submit_list_visibility = payload.submitListVisibility
+    activity.submit_display_timing = payload.submitDisplayTiming
+    activity.submit_display_content = payload.submitDisplayContent
+    activity.submit_display_images = payload.submitDisplayImages or None
+    activity.registration_notice = (
+        payload.registrationNotice or DEFAULT_REGISTRATION_NOTICE
+    )
+    activity.max_registrations_per_user = payload.maxRegistrationsPerUser
     activity.fee = payload.fee
     activity.payment_timeout_minutes = payload.paymentTimeoutMinutes
     activity.refund_policy = payload.refundPolicy
@@ -125,6 +184,52 @@ def _new_session(activity_id: int, payload: SessionIn, sort: int | None = None) 
         quota=payload.quota,
         sort=payload.sort if sort is None else sort,
         status=payload.status,
+    )
+
+
+async def _resolve_session_form_id(
+    session: AsyncSession,
+    activity_id: int,
+    raw_form_id: str | int | None,
+) -> int | None:
+    if raw_form_id is None or str(raw_form_id).strip() == "":
+        return None
+    try:
+        form_id = int(raw_form_id)
+    except (TypeError, ValueError) as exc:
+        raise AppError(40003, "报名表单参数不合法") from exc
+    form = await session.get(Form, form_id)
+    if form is None:
+        raise AppError(40003, "报名表单不存在")
+    if form.status != "published":
+        raise AppError(40003, "报名表单未发布")
+    return form.id
+
+
+async def _first_published_form_id(session: AsyncSession) -> int | None:
+    return await session.scalar(
+        select(Form.id)
+        .where(Form.status == "published")
+        .order_by(Form.created_at.asc(), Form.id.asc())
+        .limit(1)
+    )
+
+
+def _default_session(activity: Activity) -> ActivitySession:
+    """活动未配置场次时自动生成一场默认场次。"""
+    return ActivitySession(
+        id=next_id(),
+        activity_id=activity.id,
+        name="第1场",
+        start_at=activity.start_at,
+        end_at=activity.end_at,
+        location_name=None,
+        address=None,
+        latitude=None,
+        longitude=None,
+        quota=activity.quota if activity.quota and activity.quota > 0 else 50,
+        sort=0,
+        status=1,
     )
 
 
@@ -283,6 +388,9 @@ def _admin_status_filters(status: str, now: datetime) -> list:
         ]
     if status == "finished":
         return [Activity.status == "published", now >= Activity.end_at]
+    if status == "displaying":
+        # 与小程序活动列表口径一致：已发布、未删除且尚未结束
+        return [Activity.status == "published", Activity.end_at > now]
     if status in {"draft", "offline", "frozen", "cancelled"}:
         return [Activity.status == status]
     raise AppError(40003, "活动状态参数不合法")
@@ -366,13 +474,14 @@ async def get_activity(
 async def create_activity(
     session: AsyncSession, admin: AdminUser, payload: ActivityCreateRequest
 ) -> dict[str, Any]:
-    category_id = _as_int(payload.categoryId)
-    await _validate_category(session, category_id)
     _validate_times(
         payload.signupStartAt, payload.signupEndAt, payload.startAt, payload.endAt
     )
     if payload.registrationMode == "lottery" and payload.waitlistEnabled:
         raise AppError(42303, "抽签制不能开启候补")
+    category_id = await _resolve_category_id(
+        session, payload.categoryId, payload.categoryName
+    )
 
     activity = Activity(
         id=next_id(),
@@ -387,19 +496,20 @@ async def create_activity(
     if payload.sessions:
         _validate_sessions(activity, payload.sessions)
 
-    form = Form(
-        id=next_id(),
-        activity_id=activity.id,
-        title="报名信息",
-        version=1,
-        status="draft",
-        created_by=admin.id,
-    )
     session.add(activity)
-    session.add(form)
+    first_session_form_id: int | None = None
     if payload.sessions:
         for index, item in enumerate(payload.sessions):
-            session.add(_new_session(activity.id, item, sort=index))
+            new_session = _new_session(activity.id, item, sort=index)
+            new_session.form_id = await _resolve_session_form_id(
+                session, activity.id, item.formId
+            )
+            if first_session_form_id is None and new_session.form_id is not None:
+                first_session_form_id = new_session.form_id
+            session.add(new_session)
+    else:
+        session.add(_default_session(activity))
+    activity.form_id = first_session_form_id or await _first_published_form_id(session)
     await session.commit()
     return await get_activity(session, admin, activity.id)
 
@@ -416,10 +526,14 @@ async def update_activity(
         raise AppError(40901, "数据已被修改，请刷新后重试")
 
     data = payload.model_dump(exclude_unset=True)
+    category_name = data.pop("categoryName", None)
     if "categoryId" in data:
-        category_id = _as_int(data.pop("categoryId"))
-        await _validate_category(session, category_id)
+        category_id = await _resolve_category_id(
+            session, data.pop("categoryId"), category_name
+        )
         activity.category_id = category_id
+    elif category_name:
+        activity.category_id = await _resolve_category_id(session, None, category_name)
 
     location = data.pop("location", None)
     if location is not None:
@@ -461,6 +575,12 @@ async def update_activity(
         "waitlistEnabled": "waitlist_enabled",
         "pendingOccupiesQuota": "pending_occupies_quota",
         "requireMemberNo": "require_member_no",
+        "submitListVisibility": "submit_list_visibility",
+        "submitDisplayTiming": "submit_display_timing",
+        "submitDisplayContent": "submit_display_content",
+        "submitDisplayImages": "submit_display_images",
+        "registrationNotice": "registration_notice",
+        "maxRegistrationsPerUser": "max_registrations_per_user",
         "fee": "fee",
         "paymentTimeoutMinutes": "payment_timeout_minutes",
         "refundPolicy": "refund_policy",
@@ -489,6 +609,16 @@ async def update_activity(
     if activity.quota is not None and activity.quota < counts["approvedCount"]:
         raise AppError(42404, "名额不能低于已占用人数")
 
+    if not activity.sessions:
+        activity.sessions.append(_default_session(activity))
+    _validate_session_quota(activity)
+    if activity.form_id is None:
+        activity.form_id = await _first_published_form_id(session)
+    else:
+        existing_form = await session.get(Form, activity.form_id)
+        if existing_form is None or existing_form.status != "published":
+            activity.form_id = await _first_published_form_id(session)
+
     activity.version += 1
     await session.commit()
     return await get_activity(session, admin, activity.id)
@@ -512,17 +642,22 @@ async def publish_activity(
     await _validate_category(session, activity.category_id)
 
     if activity.form_id is None:
-        raise AppError(42303, "请先发布报名表单")
+        activity.form_id = await _first_published_form_id(session)
+    else:
+        existing_form = await session.get(Form, activity.form_id)
+        if existing_form is None or existing_form.status != "published":
+            activity.form_id = await _first_published_form_id(session)
+    if activity.form_id is None:
+        raise AppError(42303, "请先保存报名表单")
     form = await session.get(Form, activity.form_id)
     if form is None or form.status != "published":
-        raise AppError(42303, "请先发布报名表单")
+        raise AppError(42303, "请先保存报名表单")
 
+    if not activity.sessions:
+        activity.sessions.append(_default_session(activity))
     enabled_sessions = [item for item in activity.sessions if item.status == 1]
     if enabled_sessions:
-        if activity.quota is not None:
-            total = sum(item.quota for item in enabled_sessions)
-            if total > activity.quota:
-                raise AppError(42303, "场次名额之和不能超过活动总名额")
+        _validate_session_quota(activity)
     elif activity.quota is None:
         raise AppError(42303, "请设置活动名额")
 
@@ -626,8 +761,13 @@ async def create_session(
     if activity.quota is not None:
         total = sum(item.quota for item in activity.sessions if item.status == 1)
         if total + payload.quota > activity.quota:
-            raise AppError(42303, "场次名额之和不能超过活动总名额")
+            raise AppError(
+                42303,
+                f"场次名额之和（{total + payload.quota}）不能超过活动总名额（{activity.quota}）",
+            )
+    form_id = await _resolve_session_form_id(session, activity.id, payload.formId)
     item = _new_session(activity.id, payload)
+    item.form_id = form_id
     session.add(item)
     await session.commit()
     return session_dict(item, None, bool(activity.waitlist_enabled))
@@ -646,18 +786,15 @@ async def update_session(
     await ensure_activity_scope(session, admin, activity)
 
     data = payload.model_dump(exclude_unset=True)
+    if "formId" in data:
+        item.form_id = await _resolve_session_form_id(
+            session, activity.id, data.pop("formId")
+        )
     if "startAt" in data or "endAt" in data:
         start_at = data.get("startAt", item.start_at)
         end_at = data.get("endAt", item.end_at)
         if not (activity.start_at <= start_at < end_at <= activity.end_at):
             raise AppError(42303, "场次时间必须在活动时间内")
-        total = await session.scalar(
-            select(func.count()).select_from(Registration).where(
-                Registration.session_id == item.id
-            )
-        )
-        if total:
-            raise AppError(42301, "场次已有报名，不能修改时间")
         item.start_at = start_at
         item.end_at = end_at
 
@@ -683,6 +820,20 @@ async def update_session(
     }.items():
         if source in data:
             setattr(item, target, data[source])
+
+    if activity.quota is not None:
+        other_total = sum(
+            other.quota
+            for other in activity.sessions
+            if other.status == 1 and other.id != item.id
+        )
+        new_total = other_total + (item.quota if item.status == 1 else 0)
+        if new_total > activity.quota:
+            await session.rollback()
+            raise AppError(
+                42303,
+                f"场次名额之和（{new_total}）不能超过活动总名额（{activity.quota}）",
+            )
 
     await session.commit()
     counts = await _session_counts(session, activity)

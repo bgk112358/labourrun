@@ -1,7 +1,7 @@
 module.exports = {
   appName: '职工活动报名',
-  // 开发环境临时使用服务器局域网 IP；真机/生产必须换成已备案的 HTTPS 域名
-  baseUrl: 'http://192.168.100.87:8000/api/v1',
+  // 已切换为正式 HTTPS 域名；需在微信公众平台配置 request/uploadFile/downloadFile 合法域名
+  baseUrl: 'https://www.labourrun.cn/api/v1',
   // 使用真实后端 /api/v1
   useMock: false,
   // 仅微信开发者工具模拟器生效：使用后端 dev: 登录，不调用微信 jscode2session。

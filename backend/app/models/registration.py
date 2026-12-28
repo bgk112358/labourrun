@@ -31,6 +31,7 @@ class Registration(Base):
     registration_no: Mapped[str] = mapped_column(
         String(32), unique=True, nullable=False
     )
+    batch_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     activity_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("activity.id"), nullable=False
     )

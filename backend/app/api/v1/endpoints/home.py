@@ -53,6 +53,9 @@ async def home(db: DbSession) -> dict:
                     "publishedAt": item.published_at.isoformat()
                     if item.published_at
                     else None,
+                    "updatedAt": item.updated_at.isoformat()
+                    if item.updated_at
+                    else None,
                 }
                 for item in notices.scalars().all()
             ],

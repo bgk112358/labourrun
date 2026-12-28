@@ -442,14 +442,14 @@ onMounted(() => {
   height: 100%;
 }
 .cover-thumb {
-  width: 100px;
-  height: 56px;
+  width: 102px;
+  height: 68px;
   border-radius: 4px;
   display: block;
 }
 .cover-empty {
-  width: 100px;
-  height: 56px;
+  width: 102px;
+  height: 68px;
   border-radius: 4px;
   background: #f2f3f5;
   color: #a8abb2;

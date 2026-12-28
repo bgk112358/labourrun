@@ -23,12 +23,8 @@ function buildLocation(activity, session) {
     ? toCoordinate(session.longitude)
     : toCoordinate(base.longitude)
   const hasCoords = latitude !== null && longitude !== null
-  const name = sessionHasCoordinates
-    ? session.locationName || base.name || activity.locationName
-    : base.name || activity.locationName || ''
-  const address = sessionHasCoordinates
-    ? session.address || base.address || ''
-    : base.address || activity.address || ''
+  const name = (session && session.locationName) || base.name || activity.locationName || ''
+  const address = (session && session.address) || base.address || activity.address || ''
   return {
     name: name || '',
     address: address || '',
@@ -36,6 +32,14 @@ function buildLocation(activity, session) {
     longitude,
     hasCoords
   }
+}
+
+function formatLocationText(name, address) {
+  const safeName = String(name || '').trim()
+  const safeAddress = String(address || '').trim()
+  if (!safeName) return safeAddress
+  if (!safeAddress || safeAddress === safeName) return safeName
+  return safeName + ' · ' + safeAddress
 }
 
 function buildMapState(activity, session) {
@@ -65,14 +69,27 @@ function decorateActivity(activity) {
   const data = Object.assign({}, activity)
   const visual = format.themeForCategory(activity.categoryId, activity.categoryName)
   data.theme = activity.theme || visual.theme
+  data.navBackground = {
+    sport: '#2F6DB5',
+    flower: '#D85F83',
+    volunteer: '#D98A12',
+    lecture: '#5B4BB5'
+  }[data.theme] || '#2F6DB5'
   data.emoji = activity.emoji || visual.emoji
   data.coverUrl = format.resolveImageUrl(activity.coverUrl)
+  const share = activity.share || {}
+  data.share = {
+    title: share.title || activity.title || '',
+    imageUrl: format.resolveImageUrl(share.imageUrl || activity.coverUrl || '')
+  }
   data.images = (activity.images || []).map((image) => format.resolveImageUrl(image))
+  const contact = activity.contact || {}
+  data.contactName = activity.contactName || contact.name || ''
+  data.contactPhone = activity.contactPhone || contact.phone || ''
   data.startTimeText = format.formatDateTime(activity.startAt)
   data.endTimeText = format.formatDateTime(activity.endAt)
   data.signupEndText = format.formatDateTime(activity.signupEndAt)
   data.feeText = format.formatMoney(activity.fee)
-  data.modeText = format.modeText(activity.registrationMode)
   data.displayStatusText = format.displayStatusText(activity.displayStatus)
   data.progress = format.progressPercent(activity.approvedCount, activity.quota)
   const location = activity.location || {}
@@ -83,8 +100,7 @@ function decorateActivity(activity) {
     longitude: toCoordinate(location.longitude !== undefined ? location.longitude : activity.longitude),
     coordinateSystem: location.coordinateSystem || 'gcj02'
   }
-  data.locationText = data.location.name +
-    (data.location.address ? ' · ' + data.location.address : '')
+  data.locationText = formatLocationText(data.location.name, data.location.address)
   data.sessions = (activity.sessions || []).map((session) => {
     const item = Object.assign({}, session)
     item.startText = format.formatDateTime(session.startAt)
@@ -92,6 +108,97 @@ function decorateActivity(activity) {
     item.remaining = Math.max(0, session.quota - session.approvedCount)
     return item
   })
+  const baseLocationText = data.locationText || '地点待定'
+  const buildLine = (session, prefix) => {
+    const loc = buildLocation(activity, session)
+    const locText = formatLocationText(loc.name, loc.address)
+    return {
+      text: (prefix || '') + (locText || '地点待定'),
+      name: loc.name,
+      address: loc.address,
+      latitude: loc.latitude,
+      longitude: loc.longitude,
+      hasCoords: loc.hasCoords
+    }
+  }
+  if (data.sessions.length > 1) {
+    data.locationLines = data.sessions.map((session) =>
+      buildLine(session, session.name + '：')
+    )
+  } else if (data.sessions.length === 1) {
+    data.locationLines = [buildLine(data.sessions[0], '')]
+  } else {
+    data.locationLines = [{
+      text: baseLocationText,
+      name: data.location.name,
+      address: data.location.address,
+      latitude: data.location.latitude,
+      longitude: data.location.longitude,
+      hasCoords: data.location.latitude !== null && data.location.longitude !== null
+    }]
+  }
+  const info = activity.registrantInfo
+  if (info && info.visibility && info.visibility !== 'hidden') {
+    const users = (info.users || []).map((user) => {
+      const nickname = user.nickname || '微信用户'
+      return {
+        nickname: nickname,
+        avatarUrl: format.resolveImageUrl(user.avatarUrl),
+        avatarText: nickname.slice(0, 1) || '微'
+      }
+    })
+    data.registrantInfo = {
+      visibility: info.visibility,
+      count: info.count || 0,
+      users: users
+    }
+    data.showQuota = true
+    data.showRegistrantDetail =
+      info.visibility === 'avatar' || info.visibility === 'avatar_nickname'
+    const totalQuota = Number(activity.quota) || 0
+    data.quotaProgress =
+      totalQuota > 0
+        ? Math.min(100, Math.round(((info.count || 0) / totalQuota) * 100))
+        : 0
+    if (data.sessions.length > 1) {
+      data.quotaLines = data.sessions.map((session) => {
+        const success = Number(session.successCount) || 0
+        return session.name + '：' + success + ' / ' + session.quota
+      })
+    } else if (data.sessions.length === 1) {
+      const session = data.sessions[0]
+      data.quotaLines = [
+        (Number(session.successCount) || 0) + ' / ' + session.quota
+      ]
+    } else {
+      data.quotaLines = [
+        (info.count || 0) +
+          ' / ' +
+          (activity.quota !== null && activity.quota !== undefined
+            ? activity.quota
+            : '不限')
+      ]
+    }
+    const unassignedCount = Number(info.unassignedCount) || 0
+    if (data.sessions.length && unassignedCount > 0) {
+      data.quotaLines.push('未分场次：' + unassignedCount + ' 人')
+    }
+  } else {
+    data.registrantInfo = null
+    data.showQuota = false
+    data.showRegistrantDetail = false
+    data.quotaProgress = 0
+    data.quotaLines = []
+  }
+  const noticeText =
+    activity.registrationNotice ||
+    '1. 报名成功后请按时参加活动，无故缺席将影响后续活动报名。\n' +
+      '2. 活动名额有限，先到先得；开启候补的活动可按顺序候补。\n' +
+      '3. 请如实填写报名信息，信息仅用于活动组织。'
+  data.registrationNoticeLines = String(noticeText)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
   return data
 }
 
@@ -100,13 +207,15 @@ Page({
     id: '',
     activity: null,
     myRegistration: null,
+    registrantInfo: null,
+    registrantSheetVisible: false,
     selectedSessionId: '',
     selectedSession: null,
     displayLocation: null,
     mapMarkers: [],
     user: null,
     loading: true,
-    ctaText: '立即报名',
+    ctaText: '查看/增加我的报名',
     ctaDisabled: false,
     isRegistered: false
   },
@@ -149,35 +258,36 @@ Page({
         (item) => ACTIVE_STATUSES.indexOf(item.status) > -1
       ) || null
 
-      let selectedSessionId = ''
-      let selectedSession = null
-      if (decorated.sessions.length) {
-        const target = myRegistration && myRegistration.sessionId
-          ? decorated.sessions.find((item) => item.id === myRegistration.sessionId)
-          : decorated.sessions.find((item) => item.remaining > 0) || decorated.sessions[0]
-        selectedSession = target || null
-        selectedSessionId = target ? target.id : ''
-      }
-
-      this.setData(Object.assign({
+      this.setData({
         activity: decorated,
+        share: decorated.share || null,
         form: form,
         myRegistration: myRegistration,
-        selectedSessionId: selectedSessionId,
-        selectedSession: selectedSession,
+        registrantInfo: decorated.registrantInfo || null,
         loading: false
-      }, buildMapState(decorated, selectedSession)))
+      })
       this.computeCta()
     })
   },
 
   refreshRegistration() {
-    api.getRegistrations({ activityId: this.data.id, pageSize: 50 })
-      .then((registrations) => {
+    const id = this.data.id
+    Promise.all([
+      api.getRegistrations({ activityId: id, pageSize: 50 }),
+      api.getActivity(id).catch(() => null)
+    ])
+      .then(([registrations, activity]) => {
         const myRegistration = (registrations.list || []).find(
           (item) => ACTIVE_STATUSES.indexOf(item.status) > -1
         ) || null
-        this.setData({ myRegistration: myRegistration })
+        const patch = { myRegistration: myRegistration }
+        if (activity) {
+          const decorated = decorateActivity(activity)
+          patch.activity = decorated
+          patch.share = decorated.share || null
+          patch.registrantInfo = decorated.registrantInfo || null
+        }
+        this.setData(patch)
         this.computeCta()
       })
       .catch(() => {})
@@ -187,7 +297,7 @@ Page({
     const activity = this.data.activity
     if (!activity) return
     if (this.data.myRegistration) {
-      this.setData({ ctaText: '查看我的报名', ctaDisabled: false, isRegistered: true })
+      this.setData({ ctaText: '查看/增加我的报名', ctaDisabled: false, isRegistered: true })
       return
     }
     let text = '立即报名'
@@ -216,20 +326,6 @@ Page({
     this.setData({ ctaText: text, ctaDisabled: disabled, isRegistered: false })
   },
 
-  selectSession(e) {
-    const id = e.currentTarget.dataset.id
-    const session = (this.data.activity.sessions || []).find((item) => item.id === id)
-    if (!session) return
-    if (session.remaining <= 0 && this.data.activity.displayStatus !== 'waitlist_available') {
-      wx.showToast({ title: '该场次已满', icon: 'none' })
-      return
-    }
-    this.setData(Object.assign({
-      selectedSessionId: id,
-      selectedSession: session
-    }, buildMapState(this.data.activity, session)))
-  },
-
   openLocation() {
     const location = this.data.displayLocation
     if (!location || !location.hasCoords) {
@@ -245,6 +341,31 @@ Page({
     })
   },
 
+  openLocationLine(e) {
+    const index = Number(e.currentTarget.dataset.index || 0)
+    const lines = (this.data.activity && this.data.activity.locationLines) || []
+    const location = lines[index]
+    if (!location) return
+    if (location.hasCoords) {
+      wx.openLocation({
+        latitude: location.latitude,
+        longitude: location.longitude,
+        name: location.name || '活动地点',
+        address: location.address || '',
+        scale: 18
+      })
+      return
+    }
+    if (location.address) {
+      wx.setClipboardData({
+        data: (location.name ? location.name + ' ' : '') + location.address,
+        success: () => wx.showToast({ title: '地址已复制', icon: 'none' })
+      })
+      return
+    }
+    wx.showToast({ title: '暂无地图坐标', icon: 'none' })
+  },
+
   copyAddress() {
     const location = this.data.displayLocation
     if (!location || !location.address) return
@@ -258,59 +379,74 @@ Page({
     wx.previewImage({ current: images[index] || images[0], urls: images })
   },
 
+  openRegistrantSheet() {
+    const info =
+      this.data.registrantInfo ||
+      (this.data.activity && this.data.activity.registrantInfo)
+    if (!info) return
+    this.setData({
+      registrantInfo: info,
+      registrantSheetVisible: true
+    })
+  },
+
+  closeRegistrantSheet() {
+    this.setData({ registrantSheetVisible: false })
+  },
+
+  noop() {},
+
   goRegister() {
     if (this.data.isRegistered && this.data.myRegistration) {
       wx.navigateTo({ url: '/pages/registration/detail?id=' + this.data.myRegistration.id })
       return
     }
     if (this.data.ctaDisabled || !this.data.activity) return
-
-    const user = this.data.user || auth.getUser() || {}
-    if (this.data.activity.requireMemberNo && !user.memberNo) {
-      wx.showModal({
-        title: '请填写工会会员号',
-        content: '该活动要求填写工会会员号，前往「我的」填写后再报名',
-        confirmText: '去填写',
-        success: (res) => {
-          if (res.confirm) wx.switchTab({ url: '/pages/user/index' })
-        }
-      })
-      return
-    }
-    if (this.data.activity.sessions.length && !this.data.selectedSessionId) {
-      wx.showToast({ title: '请选择场次', icon: 'none' })
-      return
-    }
-
+    const activity = this.data.activity
     wx.navigateTo({
-      url: '/pages/registration/form?activityId=' + this.data.activity.id +
-        (this.data.selectedSessionId ? '&sessionId=' + this.data.selectedSessionId : '')
+      url: '/pages/registration/form?activityId=' + activity.id
     })
   },
 
   callContact() {
-    const phone = this.data.activity && this.data.activity.contactPhone
-    if (!phone) return
-    wx.makePhoneCall({ phoneNumber: phone })
+    const activity = this.data.activity || {}
+    const raw = activity.contactPhone || (activity.contact && activity.contact.phone) || ''
+    const phone = String(raw).replace(/[^\d+]/g, '')
+    if (!phone) {
+      wx.showToast({ title: '暂未填写联系电话', icon: 'none' })
+      return
+    }
+    wx.makePhoneCall({
+      phoneNumber: phone,
+      fail(err) {
+        const message = (err && err.errMsg) || ''
+        if (message.indexOf('cancel') > -1) return
+        wx.showToast({ title: '拨号失败', icon: 'none' })
+      }
+    })
   },
 
   onShareAppMessage() {
     const activity = this.data.activity
+    const share = this.data.share || (activity && activity.share) || {}
+    const imageUrl = share.imageUrl || (activity && activity.coverUrl) || ''
     const payload = {
-      title: activity ? activity.title : '职工活动报名',
+      title: share.title || (activity ? activity.title : '职工活动报名'),
       path: '/pages/activity/detail?id=' + this.data.id
     }
-    if (activity && activity.coverUrl) payload.imageUrl = activity.coverUrl
+    if (imageUrl) payload.imageUrl = imageUrl
     return payload
   },
 
   onShareTimeline() {
     const activity = this.data.activity
+    const share = this.data.share || (activity && activity.share) || {}
+    const imageUrl = share.imageUrl || (activity && activity.coverUrl) || ''
     const payload = {
-      title: activity ? activity.title : '职工活动报名',
+      title: share.title || (activity ? activity.title : '职工活动报名'),
       query: 'id=' + this.data.id
     }
-    if (activity && activity.coverUrl) payload.imageUrl = activity.coverUrl
+    if (imageUrl) payload.imageUrl = imageUrl
     return payload
   }
 })

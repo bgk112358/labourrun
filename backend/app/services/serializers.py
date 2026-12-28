@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Any
 
+from app.core.constants import DEFAULT_REGISTRATION_NOTICE
 from app.models import Activity, ActivitySession, AuditRecord, CheckIn, Form, FormField, Registration
 
 STATUS_TEXT = {
@@ -48,7 +49,9 @@ def mask_id_card(value: str | None) -> str | None:
     return value
 
 
-def mask_form_data(data: dict[str, Any] | None) -> dict[str, Any] | None:
+def mask_form_data(
+    data: dict[str, Any] | None, *, mask_phone_fields: bool = True
+) -> dict[str, Any] | None:
     if not data:
         return data
     masked: dict[str, Any] = {}
@@ -58,7 +61,7 @@ def mask_form_data(data: dict[str, Any] | None) -> dict[str, Any] | None:
         elif any(token in key.lower() for token in ("idcard", "id_card")):
             masked[key] = mask_id_card(value)
         elif any(token in key.lower() for token in ("phone", "mobile")):
-            masked[key] = mask_phone(value)
+            masked[key] = mask_phone(value) if mask_phone_fields else value
         else:
             masked[key] = value
     return masked
@@ -165,6 +168,7 @@ def session_dict(
         "remaining": remaining,
         "sort": session.sort,
         "status": session.status,
+        "formId": _sid(session.form_id),
         "registrationStatus": registration_status,
     }
 
@@ -201,7 +205,9 @@ def activity_list_item(
         "locationName": activity.location_name,
         "hasSessions": bool(activity.sessions),
         "sessionCount": len(activity.sessions),
-        "requireMemberNo": bool(activity.require_member_no),
+        "requireMemberNo": False,
+        "submitListVisibility": activity.submit_list_visibility or "hidden",
+        "maxRegistrationsPerUser": int(activity.max_registrations_per_user or 1),
         "publishedAt": _dt(activity.published_at),
         "createdBy": {
             "id": _sid(activity.creator.id),
@@ -248,7 +254,13 @@ def activity_detail(
             },
             "waitlistEnabled": bool(activity.waitlist_enabled),
             "pendingOccupiesQuota": bool(activity.pending_occupies_quota),
-            "requireMemberNo": bool(activity.require_member_no),
+            "requireMemberNo": False,
+            "submitListVisibility": activity.submit_list_visibility or "hidden",
+            "submitDisplayTiming": activity.submit_display_timing or "after_submit",
+            "submitDisplayContent": activity.submit_display_content,
+            "submitDisplayImages": activity.submit_display_images or [],
+            "registrationNotice": activity.registration_notice
+            or DEFAULT_REGISTRATION_NOTICE,
             "paymentTimeoutMinutes": activity.payment_timeout_minutes,
             "refundPolicy": activity.refund_policy,
             "checkin": {
@@ -371,7 +383,7 @@ def registration_list_item(registration: Registration) -> dict[str, Any]:
         "id": _sid(registration.id),
         "registrationNo": registration.registration_no,
         "displayName": registration.display_name,
-        "displayPhone": mask_phone(registration.display_phone),
+        "displayPhone": registration.display_phone,
         "user": {
             "id": _sid(registration.user.id),
             "nickname": registration.user.nickname,
@@ -412,7 +424,7 @@ def registration_detail(registration: Registration) -> dict[str, Any]:
                 "id": _sid(registration.user.id),
                 "nickname": registration.user.nickname,
                 "avatarUrl": registration.user.avatar_url,
-                "phone": mask_phone(registration.user.phone),
+                "phone": registration.user.phone,
                 "realName": registration.user.real_name,
                 "memberNo": mask_member_no(registration.user.member_no),
                 "status": "normal" if registration.user.status == 1 else "disabled",
@@ -438,7 +450,9 @@ def registration_detail(registration: Registration) -> dict[str, Any]:
                 else None
             ),
             "formSnapshot": registration.form_snapshot,
-            "formData": mask_form_data(registration.form_data),
+            "formData": mask_form_data(
+                registration.form_data, mask_phone_fields=False
+            ),
             "memberNoSnapshot": mask_member_no(registration.member_no_snapshot),
             "auditRemark": registration.audit_remark,
             "auditRecords": [audit_dict(record) for record in registration.audits],

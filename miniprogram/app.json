@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/activity/index",
     "pages/script/index",
     "pages/script/detail",
     "pages/script/join",
@@ -10,6 +11,10 @@
     "pages/script/game",
     "pages/script/solo-detail",
     "pages/script/solo-play",
+    "pages/survey/index",
+    "pages/survey/detail",
+    "pages/survey/mine",
+    "pages/music/index",
     "pages/activity/detail",
     "pages/registration/form",
     "pages/registration/result",
@@ -35,12 +40,8 @@
         "text": "首页"
       },
       {
-        "pagePath": "pages/script/index",
-        "text": "剧本"
-      },
-      {
-        "pagePath": "pages/registration/list",
-        "text": "报名"
+        "pagePath": "pages/activity/index",
+        "text": "活动"
       },
       {
         "pagePath": "pages/user/index",

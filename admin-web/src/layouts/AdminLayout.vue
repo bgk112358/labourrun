@@ -4,6 +4,7 @@ import {
   Calendar,
   CircleCheck,
   DataBoard,
+  DocumentChecked,
   Memo,
   Notebook,
   Picture,
@@ -26,6 +27,7 @@ const activeMenu = computed(() => {
   if (route.path.startsWith('/registrations')) return '/registrations'
   if (route.path.startsWith('/scripts')) return '/scripts'
   if (route.path.startsWith('/script-rooms')) return '/script-rooms'
+  if (route.path.startsWith('/surveys')) return '/surveys'
   return route.path
 })
 
@@ -37,6 +39,15 @@ const canManageUsers = computed(() => {
 const canManageLottery = computed(() => {
   const permissions = auth.admin?.permissions || []
   return permissions.includes('*') || permissions.includes('lottery:manage')
+})
+
+const canViewSurveys = computed(() => {
+  const permissions = auth.admin?.permissions || []
+  return (
+    permissions.includes('*') ||
+    permissions.includes('survey:list') ||
+    permissions.includes('survey:manage')
+  )
 })
 
 const canManageContent = computed(() => {
@@ -105,6 +116,10 @@ function handleCommand(command: string) {
         <el-menu-item v-if="canViewScriptRooms" index="/script-rooms">
           <el-icon><Notebook /></el-icon>
           <span>游戏记录</span>
+        </el-menu-item>
+        <el-menu-item v-if="canViewSurveys" index="/surveys">
+          <el-icon><DocumentChecked /></el-icon>
+          <span>问卷管理</span>
         </el-menu-item>
         <el-menu-item v-if="canManageContent" index="/content">
           <el-icon><Picture /></el-icon>

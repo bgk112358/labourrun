@@ -6,9 +6,7 @@ const FILTERS = [
   { key: 'all', label: '全部' },
   { key: 'pending', label: '待审核' },
   { key: 'approved', label: '已通过' },
-  { key: 'waitlisted', label: '候补中' },
-  { key: 'checked_in', label: '已签到' },
-  { key: 'cancelled', label: '已取消' }
+  { key: 'waitlisted', label: '候补中' }
 ]
 
 Page({
@@ -25,9 +23,6 @@ Page({
   },
 
   onShow() {
-    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 2 })
-    }
     auth.ensureLogin()
       .then(() => this.load(true))
       .catch((err) => {

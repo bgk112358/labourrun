@@ -91,3 +91,35 @@
   text-align: center;
   font-size: 28rpx;
 }
+
+.display-card {
+  margin: 0 30rpx 30rpx;
+  padding: 30rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 10rpx 24rpx rgba(0, 0, 0, .04);
+}
+.display-title {
+  margin-bottom: 18rpx;
+  color: #1A1A1A;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+.display-content {
+  display: block;
+  margin-bottom: 16rpx;
+  color: #333333;
+  font-size: 26rpx;
+  line-height: 1.8;
+}
+.display-images {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+.display-image {
+  width: 100%;
+  height: 420rpx;
+  border-radius: 16rpx;
+  background: #F1F4F8;
+}

@@ -175,3 +175,349 @@
   text-align: center;
   font-size: 28rpx;
 }
+
+.display-content {
+  display: block;
+  margin-bottom: 16rpx;
+  color: #333333;
+  font-size: 26rpx;
+  line-height: 1.8;
+}
+.display-images {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+.display-image {
+  width: 100%;
+  height: 423rpx;
+  border-radius: 16rpx;
+  background: #F1F4F8;
+}
+
+/* 报名详情按人折叠 */
+.person-card {
+  margin-bottom: 16rpx;
+  border: 2rpx solid #EEF0F4;
+  border-radius: 18rpx;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+.person-card:last-child {
+  margin-bottom: 0;
+}
+.person-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 20rpx 22rpx;
+  background: #FAFBFD;
+}
+.person-header-hover {
+  background: #F2F7FD;
+}
+.person-header-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.person-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.person-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  line-height: 1.35;
+  word-break: break-all;
+}
+.person-status {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  background: #F1F3F5;
+  color: #7A7F87;
+}
+.person-status.status-success {
+  background: #EAF8F0;
+  color: #1B8A4B;
+}
+.person-status.status-warn {
+  background: #FFF7E3;
+  color: #B77900;
+}
+.person-status.status-danger {
+  background: #FFF0EE;
+  color: #D9483B;
+}
+.person-status.status-info {
+  background: #EEF5FC;
+  color: #3E82CC;
+}
+.person-no {
+  font-size: 22rpx;
+  color: #909399;
+  line-height: 1.4;
+  word-break: break-all;
+}
+.person-header-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+  margin-left: 20rpx;
+}
+.person-delete {
+  padding: 6rpx 18rpx;
+  border: 2rpx solid #F0C4BF;
+  border-radius: 999rpx;
+  color: #E93B33;
+  font-size: 22rpx;
+  line-height: 1.4;
+  background: #FFF7F6;
+}
+.person-arrow {
+  flex: none;
+  margin-left: 8rpx;
+  color: #B5BAC2;
+  font-size: 32rpx;
+  line-height: 1;
+  transform: rotate(180deg);
+  transition: transform .2s;
+}
+.person-arrow.collapsed {
+  transform: rotate(0deg);
+}
+.person-body {
+  padding: 4rpx 22rpx 8rpx;
+  border-top: 2rpx solid #F2F4F7;
+}
+.person-status.status-blue {
+  background: #EEF5FC;
+  color: #3E82CC;
+}
+
+/* 报名详情编辑字段 */
+.edit-field {
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #F5F5F5;
+}
+.edit-field:last-child {
+  border-bottom: none;
+}
+.edit-description {
+  padding: 10rpx 0;
+  color: #888888;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+.edit-field-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+.edit-label {
+  color: #333333;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+.edit-required {
+  margin-left: 6rpx;
+  color: #E93B33;
+  font-size: 24rpx;
+}
+.edit-input {
+  width: 100%;
+  height: 72rpx;
+  padding: 0 18rpx;
+  border-radius: 14rpx;
+  background: #F7F8FA;
+  font-size: 26rpx;
+  color: #1A1A1A;
+}
+.edit-textarea {
+  width: 100%;
+  min-height: 120rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 14rpx;
+  background: #F7F8FA;
+  font-size: 26rpx;
+  color: #1A1A1A;
+  box-sizing: border-box;
+}
+.edit-picker {
+  height: 72rpx;
+  padding: 0 18rpx;
+  border-radius: 14rpx;
+  background: #F7F8FA;
+  color: #1A1A1A;
+  font-size: 26rpx;
+  line-height: 72rpx;
+}
+.edit-picker.placeholder {
+  color: #AAAAAA;
+}
+.edit-datetime-row {
+  display: flex;
+  gap: 12rpx;
+}
+.edit-datetime-row picker {
+  flex: 1;
+}
+.edit-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.edit-option {
+  padding: 10rpx 24rpx;
+  border: 2rpx solid #E5E7EB;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  color: #555555;
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+.edit-option.active {
+  border-color: #E93B33;
+  background: #FFF6F5;
+  color: #E93B33;
+  font-weight: 600;
+}
+.edit-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.edit-upload-item {
+  position: relative;
+  width: 130rpx;
+  height: 130rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  background: #F2F3F5;
+}
+.edit-upload-image {
+  width: 130rpx;
+  height: 130rpx;
+}
+.edit-upload-remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 0 0 0 12rpx;
+  background: rgba(0, 0, 0, .55);
+  color: #FFFFFF;
+  font-size: 26rpx;
+  line-height: 36rpx;
+  text-align: center;
+}
+.edit-upload-add {
+  width: 130rpx;
+  height: 130rpx;
+  border: 2rpx dashed #CCCCCC;
+  border-radius: 12rpx;
+  background: #FAFAFA;
+  color: #BBBBBB;
+  font-size: 50rpx;
+  line-height: 130rpx;
+  text-align: center;
+}
+.edit-file-list {
+  margin-bottom: 10rpx;
+}
+.edit-file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10rpx 14rpx;
+  margin-bottom: 8rpx;
+  border-radius: 10rpx;
+  background: #F7F8FA;
+}
+.edit-file-name {
+  color: #555555;
+  font-size: 24rpx;
+}
+.edit-file-remove {
+  color: #E93B33;
+  font-size: 23rpx;
+}
+.edit-file-add {
+  width: 180rpx;
+  height: 64rpx;
+  font-size: 24rpx;
+  line-height: 64rpx;
+}
+.edit-agreement {
+  display: flex;
+  align-items: center;
+}
+.edit-checkbox {
+  flex: none;
+  width: 32rpx;
+  height: 32rpx;
+  border: 3rpx solid #CCCCCC;
+  border-radius: 8rpx;
+  background: #FFFFFF;
+}
+.edit-checkbox.checked {
+  border-color: #E93B33;
+  background: #E93B33;
+  position: relative;
+}
+.edit-checkbox.checked::after {
+  content: '';
+  position: absolute;
+  left: 8rpx;
+  top: 2rpx;
+  width: 8rpx;
+  height: 15rpx;
+  border-right: 4rpx solid #FFFFFF;
+  border-bottom: 4rpx solid #FFFFFF;
+  transform: rotate(45deg);
+}
+.edit-agreement-text {
+  margin-left: 12rpx;
+  color: #555555;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+.edit-help {
+  margin-top: 8rpx;
+  color: #999999;
+  font-size: 21rpx;
+  line-height: 1.5;
+}
+.add-entry-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 84rpx;
+  margin-top: 18rpx;
+  border: 2rpx dashed #E93B33;
+  border-radius: 18rpx;
+  background: #FFF8F7;
+  color: #E93B33;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+.add-entry-bar.disabled {
+  border-color: #DDDFE3;
+  background: #F5F6F8;
+  color: #999999;
+  font-weight: 400;
+}
+.btn-primary.disabled {
+  opacity: .6;
+}

@@ -35,6 +35,14 @@ VALID_STATUSES = {
     "checked_in",
 }
 ACCEPTED_STATUSES = {"pending_payment", "approved", "checked_in"}
+ACTIVE_STATUSES = {
+    "pending",
+    "entered",
+    "waitlisted",
+    "pending_payment",
+    "approved",
+    "checked_in",
+}
 
 
 async def _load_registration(session: AsyncSession, registration_id: int) -> Registration:
@@ -110,9 +118,17 @@ async def list_registrations(
         filters.append(Registration.user_id == parsed_user_id)
     if status:
         statuses = {item.strip() for item in status.split(",") if item.strip()}
-        if not statuses or not statuses.issubset(VALID_STATUSES):
-            raise AppError(40003, "报名状态参数不合法")
-        filters.append(Registration.status.in_(statuses))
+        if statuses == {"active"}:
+            filters.append(Registration.status.in_(ACTIVE_STATUSES))
+        elif statuses == {"all"}:
+            pass
+        else:
+            if not statuses or not statuses.issubset(VALID_STATUSES):
+                raise AppError(40003, "报名状态参数不合法")
+            filters.append(Registration.status.in_(statuses))
+    else:
+        # 默认只展示有效报名
+        filters.append(Registration.status.in_(ACTIVE_STATUSES))
     if keyword:
         token = f"%{keyword}%"
         user_ids = select(User.id).where(
@@ -147,13 +163,55 @@ async def list_registrations(
     result = await session.execute(
         select(Registration)
         .where(*filters)
-        .order_by(Registration.submitted_at.desc())
+        .order_by(
+            func.coalesce(Registration.batch_id, Registration.id).desc(),
+            Registration.id.asc(),
+        )
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
     registrations = list(result.scalars().all())
+    batch_ids = {
+        item.batch_id for item in registrations if item.batch_id is not None
+    }
+    batch_stats: dict[int, tuple[int, int, int]] = {}
+    if batch_ids:
+        stats_rows = await session.execute(
+            select(
+                Registration.batch_id,
+                func.min(Registration.id),
+                func.max(Registration.id),
+                func.count(),
+            )
+            .where(*filters, Registration.batch_id.in_(batch_ids))
+            .group_by(Registration.batch_id)
+        )
+        batch_stats = {
+            int(batch_id): (int(min_id), int(max_id), int(count))
+            for batch_id, min_id, max_id, count in stats_rows.all()
+        }
+    items = []
+    for registration in registrations:
+        item = registration_list_item(registration)
+        stat = (
+            batch_stats.get(registration.batch_id)
+            if registration.batch_id is not None
+            else None
+        )
+        if stat is not None and stat[2] > 1:
+            min_id, max_id, count = stat
+            item["batchId"] = str(registration.batch_id)
+            item["batchSize"] = count
+            item["batchFirst"] = registration.id == min_id
+            item["batchLast"] = registration.id == max_id
+        else:
+            item["batchId"] = None
+            item["batchSize"] = 1
+            item["batchFirst"] = True
+            item["batchLast"] = True
+        items.append(item)
     return {
-        "list": [registration_list_item(item) for item in registrations],
+        "list": items,
         "page": page,
         "pageSize": page_size,
         "total": int(total or 0),

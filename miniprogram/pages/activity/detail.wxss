@@ -8,16 +8,30 @@
 }
 
 .page-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
   padding-bottom: 0;
+  overflow: hidden;
   background: #F7F7F7;
+}
+.detail-scroll {
+  flex: 1;
+  min-height: 0;
+  height: 0;
 }
 
 /* Hero */
 .hero {
+  flex: 0 0 auto;
   position: relative;
   min-height: 430rpx;
   overflow: hidden;
   padding-bottom: 60rpx;
+}
+.hero.has-cover {
+  min-height: 500rpx;
 }
 .hero-image {
   position: absolute;
@@ -91,7 +105,7 @@
 .info-card {
   position: relative;
   z-index: 3;
-  margin: -36rpx 30rpx 0;
+  margin: 20rpx 30rpx 0;
   padding: 30rpx;
   background: #FFFFFF;
   border-radius: 26rpx;
@@ -273,51 +287,36 @@
   font-size: 24rpx;
   line-height: 1.7;
   color: #777777;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: visible;
 }
 .notice-line:last-child { margin-bottom: 0; }
 
 .bottom-space {
-  height: 160rpx;
-  height: calc(140rpx + env(safe-area-inset-bottom));
+  height: 200rpx;
+  height: calc(180rpx + env(safe-area-inset-bottom));
 }
 
 /* 底部操作栏 */
 .action-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 100;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
+  gap: 20rpx;
   padding: 18rpx 30rpx;
   padding-bottom: calc(18rpx + env(safe-area-inset-bottom));
   background: #FFFFFF;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, .06);
 }
-.action-left {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.action-fee {
-  font-size: 34rpx;
-  font-weight: 700;
-  color: #E93B33;
-}
-.action-mode {
-  margin-top: 4rpx;
-  font-size: 22rpx;
-  color: #999999;
-}
 .action-share {
-  flex-shrink: 0;
+  flex: 0 0 160rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 140rpx;
+  width: 160rpx;
   height: 88rpx;
-  margin: 0 16rpx 0 0;
+  margin: 0;
   padding: 0;
   box-sizing: border-box;
   border: 2rpx solid #E93B33;
@@ -332,7 +331,8 @@
   border: none;
 }
 .action-btn {
-  width: 360rpx;
+  flex: 1;
+  min-width: 0;
   height: 88rpx;
   border-radius: 999rpx;
   background: #E93B33;
@@ -416,7 +416,196 @@
 }
 .gallery-image {
   width: calc((100% - 24rpx) / 3);
-  height: 180rpx;
+  height: 136rpx;
   border-radius: 14rpx;
-  background: #EEF5FC;
+  background: transparent;
+}
+
+/* 已报名人员 */
+.registrant-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  margin-bottom: 18rpx;
+}
+.registrant-count {
+  color: #E93B33;
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+.registrant-unit {
+  color: #666666;
+  font-size: 24rpx;
+}
+.registrant-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+.registrant-list.with-name {
+  gap: 18rpx 22rpx;
+}
+.registrant-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 96rpx;
+}
+.registrant-list.with-name .registrant-item {
+  width: 112rpx;
+}
+.registrant-avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: #F1F4F8;
+}
+.registrant-avatar-default {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7A8A9A;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+.registrant-name {
+  width: 100%;
+  margin-top: 8rpx;
+  color: #555555;
+  font-size: 22rpx;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 提交后展示 */
+.display-content {
+  display: block;
+  margin-bottom: 16rpx;
+  color: #333333;
+  font-size: 26rpx;
+  line-height: 1.8;
+}
+.display-images {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+.display-image {
+  width: 100%;
+  height: 423rpx;
+  border-radius: 16rpx;
+  background: #F1F4F8;
+}
+
+.registrant-entry {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12rpx;
+}
+.registrant-link {
+  color: #3E82CC;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+.registrant-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, .45);
+}
+.registrant-sheet {
+  width: 100%;
+  max-height: 72vh;
+  padding: 32rpx 30rpx 50rpx;
+  border-radius: 32rpx 32rpx 0 0;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+.registrant-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+.registrant-sheet-title {
+  color: #1A1A1A;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+.registrant-sheet-close {
+  padding: 0 8rpx;
+  color: #999999;
+  font-size: 44rpx;
+  line-height: 1;
+}
+.registrant-sheet-list {
+  max-height: 46vh;
+}
+.registrant-only-count {
+  padding: 20rpx 0 10rpx;
+  color: #888888;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.location-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.location-line {
+  display: block;
+}
+
+.location-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 4rpx 0;
+}
+.location-line-hover {
+  opacity: 0.7;
+}
+.location-line-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+.location-line-action {
+  flex: none;
+  color: #3E82CC;
+  font-size: 22rpx;
+  line-height: 1.7;
+}
+
+.quota-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+.quota-lines {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.quota-line {
+  display: block;
+  line-height: 1.5;
+}
+
+.session-full {
+  color: #E93B33;
 }

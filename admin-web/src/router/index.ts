@@ -43,8 +43,8 @@ const router = createRouter({
         {
           path: 'activities/:id',
           name: 'activity-detail',
-          component: () => import('@/pages/ActivityDetail.vue'),
-          meta: { title: '活动详情' },
+          component: () => import('@/pages/ActivityEdit.vue'),
+          meta: { title: '活动详情', readonly: true },
         },
         {
           path: 'activities/:id/edit',
@@ -75,6 +75,24 @@ const router = createRouter({
           name: 'lotteries',
           component: () => import('@/pages/Lottery.vue'),
           meta: { title: '抽签管理' },
+        },
+        {
+          path: 'surveys',
+          name: 'surveys',
+          component: () => import('@/pages/Surveys.vue'),
+          meta: { title: '问卷管理' },
+        },
+        {
+          path: 'surveys/:id/edit',
+          name: 'survey-edit',
+          component: () => import('@/pages/SurveyEdit.vue'),
+          meta: { title: '编辑问卷' },
+        },
+        {
+          path: 'surveys/:id/stats',
+          name: 'survey-stats',
+          component: () => import('@/pages/SurveyStats.vue'),
+          meta: { title: '问卷结果' },
         },
         {
           path: 'scripts',

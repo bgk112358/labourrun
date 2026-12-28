@@ -2,11 +2,12 @@ from fastapi import APIRouter, Header, Query
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.exceptions import AppError
-from app.schemas.c_end import RegistrationCancelRequest
+from app.schemas.c_end import RegistrationBatchUpdateRequest, RegistrationCancelRequest
 from app.services.c_end_registrations import (
     cancel_registration,
     get_registration,
     list_registrations,
+    update_registrations_batch,
 )
 from app.utils.response import ok
 
@@ -39,6 +40,15 @@ async def registrations(
             activity_id=activity_id,
         )
     )
+
+
+@router.put("/batch")
+async def batch_update_registrations(
+    payload: RegistrationBatchUpdateRequest,
+    db: DbSession,
+    user: CurrentUser,
+) -> dict:
+    return ok(await update_registrations_batch(db, user, payload))
 
 
 @router.get("/{registration_id}")

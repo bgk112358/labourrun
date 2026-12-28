@@ -1,5 +1,5 @@
 <view class="game-fixed">
-  <nav-bar title="剧本杀" background="#2E1B3D" color="#FFFFFF" />
+  <nav-bar title="剧本杀" background="#2E1B3D" color="#FFFFFF" fixed="{{false}}" />
   <view wx:if="{{room}}" class="game-bar">
     <view class="game-bar-row">
       <view class="game-bar-title">{{script.title}}</view>

@@ -468,7 +468,7 @@ Page({
   stopPropagation() {},
 
   goIndex() {
-    wx.switchTab({ url: '/pages/script/index' })
+    wx.reLaunch({ url: '/pages/script/index' })
   },
 
   onShareAppMessage() {

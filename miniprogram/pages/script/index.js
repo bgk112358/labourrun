@@ -40,12 +40,6 @@ Page({
       .then(() => this.loadScripts(true))
   },
 
-  onShow() {
-    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 1 })
-    }
-  },
-
   switchTab(e) {
     const tab = e.currentTarget.dataset.tab
     if (!tab || tab === this.data.activeTab) return

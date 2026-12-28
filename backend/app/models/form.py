@@ -19,8 +19,8 @@ class Form(Base):
     __tablename__ = "form"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    activity_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("activity.id"), nullable=False
+    activity_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("activity.id"), nullable=True
     )
     title: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)

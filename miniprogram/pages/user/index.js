@@ -17,14 +17,17 @@ Page({
     avatarText: '微',
     avatarDisplayUrl: '',
     phoneText: '未绑定手机号',
+    needProfileHint: false,
+    loginError: '',
     stats: { total: 0, approved: 0, checkedIn: 0 },
     menus: [
       { key: 'registrations', label: '我的报名', icon: '▤' },
+      { key: 'surveys', label: '我的问卷', icon: '✎' },
       { key: 'profile', label: '个人资料', icon: '☺' },
-      { key: 'member', label: '工会会员号', icon: '▣' },
       { key: 'about', label: '关于我们', icon: 'ⓘ' }
     ],
     profileVisible: false,
+    profileEditing: false,
     profileForm: {
       nickname: '',
       phone: '',
@@ -35,15 +38,18 @@ Page({
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 3 })
+      this.getTabBar().setData({ selected: 2 })
     }
     auth.ensureLogin()
       .then((user) => {
         this.applyUser(user)
         this.loadStats()
       })
-      .catch(() => {
-        this.setData({ isLoggedIn: false })
+      .catch((err) => {
+        this.setData({
+          isLoggedIn: false,
+          loginError: (err && err.message) || '微信登录失败'
+        })
       })
   },
 
@@ -52,6 +58,8 @@ Page({
     this.setData({
       user: user,
       isLoggedIn: true,
+      loginError: '',
+      needProfileHint: !user.avatarUrl || !user.nickname || nickname === '微信用户',
       avatarText: nickname.slice(0, 1) || '微',
       avatarDisplayUrl: format.resolveImageUrl(user.avatarUrl),
       phoneText: maskPhone(user.phone)
@@ -59,32 +67,66 @@ Page({
   },
 
   loadStats() {
-    api.getRegistrations({ page: 1, pageSize: 100 })
+    api.getRegistrations({ page: 1, pageSize: 50 })
       .then((data) => {
+        if (data.stats) {
+          this.setData({
+            stats: {
+              total: data.stats.total || 0,
+              approved: data.stats.approved || 0,
+              checkedIn: data.stats.checkedIn || 0
+            }
+          })
+          return
+        }
         const list = data.list || []
+        const validStatuses = ['pending', 'entered', 'waitlisted', 'pending_payment', 'approved', 'checked_in']
+        const validList = list.filter((item) => validStatuses.indexOf(item.status) > -1)
         const checkedIn = list.filter((item) => item.status === 'checked_in').length
         const approved = list.filter((item) => item.status === 'approved' || item.status === 'checked_in').length
         this.setData({
           stats: {
-            total: data.total || list.length,
+            total: validList.length,
             approved: approved,
             checkedIn: checkedIn
           }
         })
       })
-      .catch(() => {})
+      .catch((err) => {
+        wx.showToast({ title: (err && err.message) || '报名统计加载失败', icon: 'none' })
+      })
   },
 
   login() {
+    this.setData({ loginError: '' })
+    wx.showLoading({ title: '微信登录中', mask: true })
     auth.ensureLogin()
       .then((user) => {
         this.applyUser(user)
         this.loadStats()
+        wx.showToast({ title: '微信登录成功', icon: 'success' })
       })
-      .catch((err) => wx.showToast({ title: err.message || '登录失败', icon: 'none' }))
+      .catch((err) => {
+        const message = (err && err.message) || '微信登录失败'
+        this.setData({ isLoggedIn: false, loginError: message })
+        wx.showToast({ title: message, icon: 'none' })
+      })
+      .finally(() => wx.hideLoading())
+  },
+
+  onHeaderAction() {
+    if (this.data.isLoggedIn) {
+      this.openProfile()
+    } else {
+      this.login()
+    }
   },
 
   onChooseAvatar(e) {
+    if (!this.data.isLoggedIn) {
+      this.login()
+      return
+    }
     const avatarUrl = e.detail && e.detail.avatarUrl
     if (!avatarUrl) return
     wx.showLoading({ title: '上传头像' })
@@ -102,6 +144,7 @@ Page({
     const user = this.data.user || {}
     this.setData({
       profileVisible: true,
+      profileEditing: false,
       profileForm: {
         nickname: user.nickname || '',
         phone: user.phone || '',
@@ -112,23 +155,32 @@ Page({
   },
 
   closeProfile() {
-    this.setData({ profileVisible: false })
+    this.setData({ profileVisible: false, profileEditing: false })
   },
 
   noop() {},
 
   onProfileInput(e) {
+    if (!this.data.profileEditing) return
     const field = e.currentTarget.dataset.field
     this.setData({
       ['profileForm.' + field]: e.detail.value
     })
   },
 
+  onProfileAction() {
+    if (!this.data.profileEditing) {
+      this.setData({ profileEditing: true })
+      return
+    }
+    this.saveProfile()
+  },
+
   saveProfile() {
     auth.updateProfile(this.data.profileForm)
       .then((user) => {
         this.applyUser(user)
-        this.setData({ profileVisible: false })
+        this.setData({ profileVisible: false, profileEditing: false })
         wx.showToast({ title: '已保存', icon: 'success' })
       })
       .catch((err) => wx.showToast({ title: err.message || '保存失败', icon: 'none' }))
@@ -138,10 +190,14 @@ Page({
   onMenuTap(e) {
     const key = e.currentTarget.dataset.key
     if (key === 'registrations') {
-      wx.switchTab({ url: '/pages/registration/list' })
+      wx.navigateTo({ url: '/pages/registration/list' })
       return
     }
-    if (key === 'profile' || key === 'member') {
+    if (key === 'surveys') {
+      wx.navigateTo({ url: '/pages/survey/mine' })
+      return
+    }
+    if (key === 'profile') {
       this.openProfile()
       return
     }
@@ -161,7 +217,16 @@ Page({
       success: (res) => {
         if (!res.confirm) return
         auth.logout()
-        this.setData({ user: {}, isLoggedIn: false, phoneText: '未绑定手机号', avatarText: '微' })
+        this.setData({
+          user: {},
+          isLoggedIn: false,
+          avatarDisplayUrl: '',
+          phoneText: '未绑定手机号',
+          avatarText: '微',
+          needProfileHint: false,
+          loginError: '',
+          stats: { total: 0, approved: 0, checkedIn: 0 }
+        })
         wx.showToast({ title: '已退出', icon: 'success' })
       }
     })

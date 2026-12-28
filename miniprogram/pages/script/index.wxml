@@ -1,4 +1,4 @@
-<nav-bar title="剧本杀" show-back="{{false}}" />
+<nav-bar title="剧本杀" />
 
 <view class="page page-script">
   <view class="script-hero">

@@ -1,4 +1,4 @@
-<nav-bar title="我的报名" show-back="{{false}}" />
+<nav-bar title="我的报名" />
 
 <view class="page page-list">
   <view class="list-hero">

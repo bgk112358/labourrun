@@ -58,10 +58,9 @@ function doRequest(options, retried) {
   const header = {
     'Content-Type': 'application/json'
   }
-  if (needAuth) {
-    const token = wx.getStorageSync('token')
-    if (token) header.Authorization = 'Bearer ' + token
-  }
+  // 公开接口也尽量带上登录态，便于后端返回与当前用户相关的内容
+  const token = wx.getStorageSync('token')
+  if (token) header.Authorization = 'Bearer ' + token
 
   const data = Object.assign({}, options.data || {})
   Object.keys(data).forEach((key) => {

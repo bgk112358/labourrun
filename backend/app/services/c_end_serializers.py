@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta
+from hashlib import md5
 from typing import Any
 
+from app.core.constants import DEFAULT_REGISTRATION_NOTICE
 from app.models import Activity, ActivitySession, Form, Registration, User
 from app.services.serializers import (
     STATUS_TEXT,
@@ -13,6 +15,7 @@ from app.services.serializers import (
 )
 
 ACTIVE_STATUSES = {"pending", "entered", "waitlisted", "pending_payment", "approved", "checked_in"}
+EDITABLE_STATUSES = {"pending", "entered", "waitlisted", "pending_payment", "approved"}
 CANCELABLE_STATUSES = {"pending", "waitlisted", "pending_payment", "approved"}
 
 
@@ -59,13 +62,15 @@ def activity_card(activity: Activity, counts: dict[str, int]) -> dict[str, Any]:
         "endAt": _dt(activity.end_at),
         "signupEndAt": _dt(activity.signup_end_at),
         "locationName": activity.location_name,
+        "organizer": activity.organizer,
         "fee": activity.fee,
         "quota": capacity,
         "approvedCount": approved,
         "remaining": remaining,
         "displayStatus": display_status(activity, counts),
+        "maxRegistrationsPerUser": int(activity.max_registrations_per_user or 1),
         "tags": _tags(activity, counts, now),
-        "requireMemberNo": bool(activity.require_member_no),
+        "requireMemberNo": False,
         "hasSessions": bool(activity.sessions),
         # 小程序列表用该字段渲染报名规则文案
         "registrationMode": activity.registration_mode,
@@ -102,6 +107,7 @@ def session_public(
         "approvedCount": approved,
         "remaining": remaining,
         "registrationStatus": registration_status,
+        "formId": _sid(session.form_id),
     }
 
 
@@ -170,7 +176,7 @@ def activity_detail_public(
             "registrationRule": {
                 "mode": activity.registration_mode,
                 "waitlistEnabled": bool(activity.waitlist_enabled),
-                "requireMemberNo": bool(activity.require_member_no),
+                "requireMemberNo": False,
                 "fee": activity.fee,
                 "paymentTimeoutMinutes": activity.payment_timeout_minutes,
                 "refundPolicy": activity.refund_policy,
@@ -183,10 +189,19 @@ def activity_detail_public(
                 "radius": activity.checkin_radius,
             },
             "formId": _sid(activity.form_id),
+            "registrationNotice": activity.registration_notice
+            or DEFAULT_REGISTRATION_NOTICE,
             "viewCount": activity.view_count,
             "share": {
                 "title": activity.share_title or activity.title,
-                "imageUrl": activity.share_image_url or activity.cover_url,
+                "imageUrl": (
+                    "/api/v1/activities/"
+                    + str(activity.id)
+                    + "/share-cover?v="
+                    + md5((activity.cover_url or "").encode("utf-8")).hexdigest()[:8]
+                    if activity.cover_url
+                    else activity.share_image_url
+                ),
             },
             "myRegistration": (
                 registration_summary(my_registration) if my_registration else None
@@ -229,7 +244,7 @@ def form_schema(form: Form, activity: Activity, user: User | None) -> dict[str, 
             "realName": user.real_name if user else None,
             "memberNo": user.member_no if user else None,
         },
-        "memberNoRequired": bool(activity.require_member_no),
+        "memberNoRequired": False,
         "agreementRequired": True,
     }
 
@@ -326,6 +341,27 @@ def _mask_registration_form_data(registration: Registration) -> dict[str, Any]:
     return masked
 
 
+def submit_display_for(activity: Activity, status: str | None) -> dict[str, Any] | None:
+    """按展示时机和报名状态判断当前用户是否可查看提交后展示内容。"""
+    if status is None:
+        return None
+    timing = getattr(activity, "submit_display_timing", None) or "after_submit"
+    if timing == "after_approved":
+        if status not in {"approved", "checked_in"}:
+            return None
+    elif status == "cancelled":
+        return None
+    content = (getattr(activity, "submit_display_content", None) or "").strip()
+    images = getattr(activity, "submit_display_images", None) or []
+    if not content and not images:
+        return None
+    return {
+        "timing": timing,
+        "content": content or None,
+        "images": images,
+    }
+
+
 def registration_detail_public(registration: Registration) -> dict[str, Any]:
     data = registration_list_item_public(registration)
     data.update(
@@ -360,6 +396,13 @@ def registration_detail_public(registration: Registration) -> dict[str, Any]:
             "timeline": _timeline(registration),
             "cancelDeadline": _dt(registration.activity.signup_end_at),
             "updatedAt": _dt(registration.updated_at),
+            "afterSubmitDisplay": submit_display_for(
+                registration.activity, registration.status
+            ),
+            "canEdit": registration.status in EDITABLE_STATUSES,
+            "maxRegistrationsPerUser": int(
+                registration.activity.max_registrations_per_user or 1
+            ),
             "serverTime": server_time(),
         }
     )

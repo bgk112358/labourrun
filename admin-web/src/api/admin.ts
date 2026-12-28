@@ -29,6 +29,10 @@ import type {
   ScriptRoomDetail,
   ScriptRoomListItem,
   SessionInfo,
+  SurveyDetail,
+  SurveyListItem,
+  SurveyResponseList,
+  SurveyStats,
 } from './types'
 
 export async function login(username: string, password: string): Promise<LoginResult> {
@@ -117,6 +121,25 @@ export async function saveForm(activityId: string, payload: Record<string, unkno
 export async function publishForm(activityId: string): Promise<FormInfo> {
   const res = await http.post<FormInfo>(`/activities/${activityId}/form/publish`)
   return res.data
+}
+
+export async function getForms(): Promise<FormInfo[]> {
+  const res = await http.get<FormInfo[]>('/forms')
+  return res.data
+}
+
+export async function createForm(payload: Record<string, unknown>): Promise<FormInfo> {
+  const res = await http.post<FormInfo>('/forms', payload)
+  return res.data
+}
+
+export async function updateForm(formId: string, payload: Record<string, unknown>): Promise<FormInfo> {
+  const res = await http.put<FormInfo>(`/forms/${formId}`, payload)
+  return res.data
+}
+
+export async function deleteForm(formId: string): Promise<void> {
+  await http.delete(`/forms/${formId}`)
 }
 
 export async function getRegistrations(params: Record<string, unknown>): Promise<{ list: RegistrationListItem[]; page: number; pageSize: number; total: number }> {
@@ -215,6 +238,20 @@ export async function uploadActivityCover(file: File): Promise<CoverUploadResult
   const form = new FormData()
   form.append('file', file)
   const res = await http.post<CoverUploadResult>('/files/cover', form)
+  return res.data
+}
+
+export async function uploadActivityGalleryImage(file: File): Promise<CoverUploadResult> {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await http.post<CoverUploadResult>('/files/activity-image', form)
+  return res.data
+}
+
+export async function uploadActivityDisplayImage(file: File): Promise<CoverUploadResult> {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await http.post<CoverUploadResult>('/files/display-image', form)
   return res.data
 }
 
@@ -385,6 +422,74 @@ export async function uploadScriptClueImage(file: File): Promise<CoverUploadResu
   form.append('file', file)
   const res = await http.post<CoverUploadResult>('/files/script-clue-image', form)
   return res.data
+}
+
+export async function getSurveys(params: Record<string, unknown>): Promise<{ list: SurveyListItem[]; page: number; pageSize: number; total: number }> {
+  const res = await http.get('/surveys', { params })
+  return res.data
+}
+
+export async function createSurvey(payload: { title: string }): Promise<SurveyDetail> {
+  const res = await http.post<SurveyDetail>('/surveys', payload)
+  return res.data
+}
+
+export async function getSurvey(id: string): Promise<SurveyDetail> {
+  const res = await http.get<SurveyDetail>(`/surveys/${id}`)
+  return res.data
+}
+
+export async function saveSurvey(id: string, payload: Record<string, unknown>): Promise<SurveyDetail> {
+  const res = await http.put<SurveyDetail>(`/surveys/${id}`, payload)
+  return res.data
+}
+
+export async function publishSurvey(id: string): Promise<SurveyDetail> {
+  const res = await http.post<SurveyDetail>(`/surveys/${id}/publish`)
+  return res.data
+}
+
+export async function closeSurvey(id: string): Promise<SurveyDetail> {
+  const res = await http.post<SurveyDetail>(`/surveys/${id}/close`)
+  return res.data
+}
+
+export async function duplicateSurvey(id: string): Promise<SurveyDetail> {
+  const res = await http.post<SurveyDetail>(`/surveys/${id}/duplicate`)
+  return res.data
+}
+
+export async function deleteSurvey(id: string): Promise<void> {
+  await http.delete(`/surveys/${id}`)
+}
+
+export async function getSurveyStats(id: string): Promise<SurveyStats> {
+  const res = await http.get<SurveyStats>(`/surveys/${id}/stats`)
+  return res.data
+}
+
+export async function getSurveyResponses(id: string, params: Record<string, unknown>): Promise<SurveyResponseList> {
+  const res = await http.get<SurveyResponseList>(`/surveys/${id}/responses`, { params })
+  return res.data
+}
+
+export async function exportSurveyResponses(id: string): Promise<{ blob: Blob; filename: string }> {
+  const res = await http.get<Blob>(`/surveys/${id}/export`, { responseType: 'blob' })
+  const blob = res.data
+  if (blob.type.includes('application/json')) {
+    const text = await blob.text()
+    let body: { message?: string } = {}
+    try {
+      body = JSON.parse(text)
+    } catch {
+      throw new Error('导出失败')
+    }
+    throw new Error(body.message || '导出失败')
+  }
+  const disposition = String(res.headers?.['content-disposition'] || '')
+  const match = disposition.match(/filename\*=UTF-8''([^;]+)/i)
+  const filename = match ? decodeURIComponent(match[1]) : 'survey-responses.xlsx'
+  return { blob, filename }
 }
 
 export async function getScriptPublicRoomSetting(): Promise<ScriptPublicRoomSetting> {

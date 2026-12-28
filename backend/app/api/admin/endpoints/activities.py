@@ -198,6 +198,47 @@ async def publish_form(
     return ok(await form_service.publish_form(db, admin, activity_id))
 
 
+@router.get("/{activity_id}/forms")
+async def list_forms(
+    activity_id: int,
+    db: DbSession,
+    admin: Annotated[AdminUser, Depends(require_permission("form:view"))],
+) -> dict:
+    return ok(await form_service.list_forms(db, admin))
+
+
+@router.post("/{activity_id}/forms")
+async def create_form(
+    activity_id: int,
+    payload: FormSaveRequest,
+    db: DbSession,
+    admin: Annotated[AdminUser, Depends(require_permission("form:edit"))],
+) -> dict:
+    return ok(await form_service.create_form(db, admin, payload))
+
+
+@router.put("/{activity_id}/forms/{form_id}")
+async def update_form(
+    activity_id: int,
+    form_id: int,
+    payload: FormSaveRequest,
+    db: DbSession,
+    admin: Annotated[AdminUser, Depends(require_permission("form:edit"))],
+) -> dict:
+    return ok(await form_service.update_form(db, admin, form_id, payload))
+
+
+@router.delete("/{activity_id}/forms/{form_id}")
+async def delete_form(
+    activity_id: int,
+    form_id: int,
+    db: DbSession,
+    admin: Annotated[AdminUser, Depends(require_permission("form:edit"))],
+) -> dict:
+    await form_service.delete_form(db, admin, form_id)
+    return ok({"deleted": True})
+
+
 @sessions_router.put("/{session_id}")
 async def update_session(
     session_id: int,

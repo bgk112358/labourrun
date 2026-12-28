@@ -83,6 +83,12 @@ export interface ActivityListItem {
   hasSessions: boolean
   sessionCount: number
   requireMemberNo: boolean
+  submitListVisibility?: string
+  submitDisplayTiming?: string
+  submitDisplayContent?: string | null
+  submitDisplayImages?: string[]
+  registrationNotice?: string | null
+  maxRegistrationsPerUser?: number
   publishedAt?: string | null
   createdBy: { id: string; name: string }
   createdAt: string
@@ -104,6 +110,7 @@ export interface SessionInfo {
   remaining: number
   sort: number
   status: number
+  formId?: string | null
   registrationStatus: string
   coordinateSystem?: string
 }
@@ -164,11 +171,12 @@ export interface FormField {
 
 export interface FormInfo {
   formId: string | null
-  activityId: string
+  activityId?: string | null
   title: string
   description?: string | null
   version: number
   status: string
+  isDefault?: boolean
   publishedVersion?: number | null
   hasDraft?: boolean
   fields: FormField[]
@@ -179,6 +187,10 @@ export interface FormInfo {
 export interface RegistrationListItem {
   id: string
   registrationNo: string
+  batchId?: string | null
+  batchSize?: number
+  batchFirst?: boolean
+  batchLast?: boolean
   displayName?: string | null
   displayPhone?: string | null
   user: { id: string; nickname?: string | null; phoneMasked?: string | null }
@@ -273,6 +285,7 @@ export interface BlacklistMatch {
 
 export interface AdminUserItem {
   id: string
+  openidMask?: string | null
   nickname?: string | null
   realName?: string | null
   phone?: string | null
@@ -513,6 +526,89 @@ export interface OperationLogItem {
   ip?: string | null
   userAgent?: string | null
   createdAt?: string | null
+}
+
+export interface SurveyOption {
+  key: string
+  label: string
+  count?: number
+  percent?: number
+}
+
+export interface SurveyTextAnswer {
+  responseId?: string
+  text: string
+  submittedAt?: string | null
+}
+
+export interface SurveyQuestionItem {
+  id?: string
+  questionType: string
+  questionTypeText?: string
+  title: string
+  description?: string | null
+  required: boolean
+  options?: SurveyOption[] | null
+  sortOrder?: number
+  answeredCount?: number
+  textCount?: number
+  textAnswers?: SurveyTextAnswer[]
+}
+
+export interface SurveyListItem {
+  id: string
+  title: string
+  description?: string | null
+  status: string
+  fillState: string
+  requireLogin: boolean
+  limitOnePerUser: boolean
+  startAt?: string | null
+  endAt?: string | null
+  publishedAt?: string | null
+  questionCount: number
+  responseCount: number
+  createdAt?: string | null
+  updatedAt?: string | null
+}
+
+export interface SurveyDetail extends SurveyListItem {
+  questions: SurveyQuestionItem[]
+  canEdit: boolean
+  canEditQuestions: boolean
+}
+
+export interface SurveyStats {
+  survey: SurveyListItem
+  responseCount: number
+  questionCount: number
+  questions: SurveyQuestionItem[]
+}
+
+export interface SurveyResponseAnswer {
+  questionId: string
+  questionTitle: string
+  questionType: string
+  selectedKeys: string[]
+  selectedLabels: string[]
+  text?: string | null
+}
+
+export interface SurveyResponseItem {
+  id: string
+  submittedAt?: string | null
+  respondentName: string
+  isAnonymous: boolean
+  phoneMasked?: string | null
+  answers: SurveyResponseAnswer[]
+}
+
+export interface SurveyResponseList {
+  list: SurveyResponseItem[]
+  page: number
+  pageSize: number
+  total: number
+  questions: SurveyQuestionItem[]
 }
 
 export interface ScriptPublicRoomSetting {

@@ -287,7 +287,7 @@ onMounted(load)
             >
               <el-button :loading="bannerUploading">上传图片</el-button>
             </el-upload>
-            <span class="tip">建议 2:1，服务端裁剪为 1200×600，≤5MB</span>
+            <span class="tip">建议 3:2，服务端裁剪为 1200×800，≤5MB</span>
           </div>
         </el-form-item>
         <el-form-item label="跳转类型">
@@ -427,7 +427,7 @@ onMounted(load)
 }
 .banner-thumb {
   width: 120px;
-  height: 60px;
+  height: 80px;
   border-radius: 6px;
 }
 .banner-upload {
@@ -438,7 +438,7 @@ onMounted(load)
 }
 .banner-preview {
   width: 240px;
-  height: 120px;
+  height: 160px;
   border-radius: 6px;
 }
 .tip {

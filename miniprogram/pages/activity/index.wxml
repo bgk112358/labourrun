@@ -1,0 +1,22 @@
+<nav-bar title="活动" show-back="{{false}}" />
+
+<view class="page page-activity">
+  <view class="feature-card">
+    <view class="feature-grid">
+      <view
+        class="feature-item"
+        wx:for="{{features}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onFeatureTap"
+        hover-class="feature-hover"
+      >
+        <view class="feature-icon feature-{{item.theme}}">
+          <text class="feature-emoji">{{item.icon}}</text>
+          <view wx:if="{{item.key === 'script' || item.key === 'survey'}}" class="feature-hot">热</view>
+        </view>
+        <text class="feature-label">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -4,12 +4,16 @@
 
 ## 页面
 
-- `pages/index/index`：首页、搜索、分类、活动列表
+- `pages/index/index`：首页（顶部横向滚动功能图标：剧本杀、问卷星、静心听及占位功能）、搜索、分类、活动列表
 - `pages/activity/detail`：活动详情、场次选择、报名入口
 - `pages/registration/form`：动态报名表单
 - `pages/registration/result`：报名结果
 - `pages/registration/list`：我的报名（tab）
 - `pages/registration/detail`：报名详情、签到码、取消报名
+- `pages/script/index`：剧本杀入口及多人/单人剧本列表
+- `pages/survey/index`：问卷列表
+- `pages/survey/detail`：问卷填写与提交结果
+- `pages/music/index`：静心听（白噪声/雨声/海浪等实时合成放松音频，支持音量、定时关闭、播放列表与循环模式）
 - `pages/user/index`：我的（tab）、资料编辑、手机号填写
 
 ## 打开方式
@@ -28,7 +32,7 @@
 ```js
 module.exports = {
   appName: '职工活动报名',
-  baseUrl: 'http://192.168.100.87:8000/api/v1',
+  baseUrl: 'https://www.labourrun.cn/api/v1',
   useMock: false,
   devLogin: {
     enabled: true,
@@ -38,7 +42,7 @@ module.exports = {
 ```
 
 - `useMock: false`：请求真实后端 `/api/v1`（当前配置）。
-  - 当前 `baseUrl` 使用开发服务器局域网 IP `192.168.100.87:8000`，仅适合开发者工具/同一局域网调试。
+  - 当前 `baseUrl` 使用域名 `https://www.labourrun.cn/api/v1`，需保证该域名已在微信公众平台配置 request/uploadFile/downloadFile 合法域名。
   - 开发者工具需在「详情 → 本地设置」勾选“不校验合法域名、TLS 版本以及 HTTPS 证书”。
   - 真机/生产必须使用已备案的 HTTPS 域名，并在小程序后台配置 request 合法域名。
 - 登录：真机使用 `wx.login` 静默换 openid；openid 是唯一用户标识，不需要用户点击登录，也不使用头像昵称做身份。

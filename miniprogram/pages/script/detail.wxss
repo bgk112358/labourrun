@@ -10,12 +10,12 @@
 }
 .cover-image {
   width: 100%;
-  height: 386rpx;
+  height: 460rpx;
   display: block;
 }
 .cover-fallback {
   width: 100%;
-  height: 386rpx;
+  height: 460rpx;
   display: flex;
   align-items: center;
   justify-content: center;

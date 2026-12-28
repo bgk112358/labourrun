@@ -84,6 +84,19 @@
 .l2 { top: 21rpx; }
 .l3 { top: 33rpx; }
 
+/* 活动：四宫格 */
+.grid-cell {
+  position: absolute;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 4rpx;
+  background: currentColor;
+}
+.gc1 { left: 2rpx; top: 2rpx; }
+.gc2 { right: 2rpx; top: 2rpx; }
+.gc3 { left: 2rpx; bottom: 2rpx; }
+.gc4 { right: 2rpx; bottom: 2rpx; }
+
 /* 我：人形 */
 .person-head {
   position: absolute;

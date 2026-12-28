@@ -49,7 +49,7 @@
 }
 .public-cover {
   width: 190rpx;
-  height: 108rpx;
+  height: 127rpx;
   border-radius: 14rpx;
   overflow: hidden;
   flex-shrink: 0;

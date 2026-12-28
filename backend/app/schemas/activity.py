@@ -49,6 +49,7 @@ class SessionIn(BaseModel):
     quota: int = Field(gt=0)
     sort: int = 0
     status: int = 1
+    formId: str | int | None = None
 
     @model_validator(mode="after")
     def validate_coordinates(self):
@@ -62,6 +63,7 @@ class ActivityCreateRequest(BaseModel):
     coverUrl: str = Field(min_length=1, max_length=500)
     images: list[str] = Field(default_factory=list)
     categoryId: str | int
+    categoryName: str | None = Field(default=None, max_length=50)
     summary: str | None = Field(default=None, max_length=500)
     content: str | None = None
     organizer: str | None = Field(default=None, max_length=100)
@@ -77,6 +79,12 @@ class ActivityCreateRequest(BaseModel):
     waitlistEnabled: bool = False
     pendingOccupiesQuota: bool = True
     requireMemberNo: bool = False
+    submitListVisibility: Literal["hidden", "avatar_nickname", "avatar", "count"] = "hidden"
+    submitDisplayTiming: Literal["after_submit", "after_approved"] = "after_submit"
+    submitDisplayContent: str | None = None
+    submitDisplayImages: list[str] = Field(default_factory=list)
+    registrationNotice: str | None = None
+    maxRegistrationsPerUser: int = Field(default=1, ge=1, le=10)
     fee: int = Field(default=0, ge=0)
     paymentTimeoutMinutes: int = Field(default=15, gt=0)
     refundPolicy: dict | None = None
@@ -94,6 +102,7 @@ class ActivityUpdateRequest(BaseModel):
     coverUrl: str | None = Field(default=None, min_length=1, max_length=500)
     images: list[str] | None = None
     categoryId: str | int | None = None
+    categoryName: str | None = Field(default=None, max_length=50)
     summary: str | None = Field(default=None, max_length=500)
     content: str | None = None
     organizer: str | None = Field(default=None, max_length=100)
@@ -109,6 +118,12 @@ class ActivityUpdateRequest(BaseModel):
     waitlistEnabled: bool | None = None
     pendingOccupiesQuota: bool | None = None
     requireMemberNo: bool | None = None
+    submitListVisibility: Literal["hidden", "avatar_nickname", "avatar", "count"] | None = None
+    submitDisplayTiming: Literal["after_submit", "after_approved"] | None = None
+    submitDisplayContent: str | None = None
+    submitDisplayImages: list[str] | None = None
+    registrationNotice: str | None = None
+    maxRegistrationsPerUser: int | None = Field(default=None, ge=1, le=10)
     fee: int | None = Field(default=None, ge=0)
     paymentTimeoutMinutes: int | None = Field(default=None, gt=0)
     refundPolicy: dict | None = None
@@ -129,6 +144,7 @@ class SessionUpdateRequest(BaseModel):
     quota: int | None = Field(default=None, gt=0)
     sort: int | None = None
     status: int | None = None
+    formId: str | int | None = None
 
     @model_validator(mode="after")
     def validate_coordinates(self):

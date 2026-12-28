@@ -49,9 +49,11 @@ function getActivity(id) {
   return request({ url: '/activities/' + id, needAuth: false })
 }
 
-function getForm(activityId) {
+function getForm(activityId, sessionId) {
   if (config.useMock) return mock.getMockForm(activityId)
-  return request({ url: '/activities/' + activityId + '/form', needAuth: false })
+  const data = {}
+  if (sessionId) data.sessionId = sessionId
+  return request({ url: '/activities/' + activityId + '/form', data: data, needAuth: false })
 }
 
 function submitRegistration(activityId, payload) {
@@ -66,6 +68,14 @@ function submitRegistration(activityId, payload) {
 function getRegistrations(params) {
   if (config.useMock) return mock.mockGetRegistrations(params)
   return request({ url: '/registrations', data: params || {} })
+}
+
+function updateRegistrationsBatch(payload) {
+  return request({
+    url: '/registrations/batch',
+    method: 'PUT',
+    data: payload || {}
+  })
 }
 
 function getRegistration(id) {
@@ -290,6 +300,30 @@ function voteScriptRoom(roomId, voteId, targetCharacterId) {
   })
 }
 
+function getSurveys(params) {
+  return request({ url: '/surveys', data: params || {} })
+}
+
+function getSurveyDetail(id) {
+  return request({ url: '/surveys/' + id })
+}
+
+function getMySurveys(params) {
+  return request({ url: '/surveys/mine', data: params || {} })
+}
+
+function deleteMySurvey(id) {
+  return request({ url: '/surveys/mine/' + id, method: 'DELETE' })
+}
+
+function submitSurvey(id, payload) {
+  return request({
+    url: '/surveys/' + id + '/submit',
+    method: 'POST',
+    data: payload || {}
+  })
+}
+
 module.exports = {
   login,
   bindPhone,
@@ -303,6 +337,7 @@ module.exports = {
   submitRegistration,
   getRegistrations,
   getRegistration,
+  updateRegistrationsBatch,
   cancelRegistration,
   uploadAvatar,
   uploadFormFile,
@@ -327,5 +362,10 @@ module.exports = {
   searchScriptClue,
   shareScriptSearch,
   toggleScriptTask,
-  voteScriptRoom
+  voteScriptRoom,
+  getSurveys,
+  getSurveyDetail,
+  getMySurveys,
+  deleteMySurvey,
+  submitSurvey
 }

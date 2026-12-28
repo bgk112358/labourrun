@@ -237,7 +237,7 @@ docker compose version
 API 不负责建表。目标数据库必须已经是可用的 `labour_activities`：
 
 - MariaDB 10.11。
-- 已执行 [database/init/](../database/init/) 下的 `00`、`V1`、`V2`，或已导入旧库 dump。
+- 已执行 [database/init/](../database/init/) 下的 `00`、`V01`、`V02`，或已导入旧库 dump。
 - 应用账号 `app` 对 `labour_activities` 有读写权限。
 - 数据库只允许 API 所在机器访问 3306。
 - 数据库字符集 `utf8mb4`，排序规则 `utf8mb4_unicode_ci`，时区 `+08:00`。
@@ -408,4 +408,4 @@ npm run dev
 ## 注意
 
 - `app/models` 目前映射了用户、管理员/角色/权限、活动/场次、表单、报名/审核/签到、支付订单等核心表，未覆盖全部 30 张表。**在模型补齐之前，不要直接运行 `alembic revision --autogenerate`**，否则可能生成删除其他表的迁移。
-- 数据库结构当前由 `database/init/V1__schema.sql`、`V2__seed.sql` 初始化；生产变更再引入 Alembic。
+- 数据库结构当前由 `database/init/V01__schema.sql`、`V02__seed.sql` 初始化；生产变更再引入 Alembic。

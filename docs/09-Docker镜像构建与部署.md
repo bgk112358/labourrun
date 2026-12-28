@@ -22,7 +22,7 @@
 | 证书 | `certs/labourrun.cn_bundle.pem`、`certs/labourrun.cn.key` |
 | 443 入口 | 保留 host Nginx（原 code-server 入口不动），新增 `labourrun.cn` server 块 |
 | TLS 终止 | host Nginx |
-| web 容器 | 只监听 HTTP 3308，映射 `127.0.0.1:3308:3308` |
+| web 容器 | 只监听 HTTP 3308，默认映射 `${WEB_BIND_IP:-0.0.0.0}:3308:3308`（局域网可直连；仅本机反代时设 `WEB_BIND_IP=127.0.0.1`） |
 | host Nginx 反代 | `https://labourrun.cn/` → `http://127.0.0.1:3308` |
 | web 内部路由 | 静态文件、`/admin/v1`、`/api/v1` 由 web 容器 Nginx 处理 |
 | 数据库 | 容器 MariaDB，独立 `labour-activities_mariadb_data` 卷 |
@@ -142,7 +142,7 @@ db 健康
 
 | 组件 | 依赖 | 说明 |
 |---|---|---|
-| `db` | 无 | 首次执行 `database/init/00` 及 `V1`～`V12` |
+| `db` | 无 | 首次执行 `database/init/00` 及 `V01`～`V12` |
 | `api` | `db` 健康 | `depends_on: condition: service_healthy` |
 | `web` | `api` 健康 | Nginx 启动后反代 `/admin/v1`、`/api/v1` |
 | 浏览器 | `web` | 只访问 80/443 |
@@ -454,7 +454,7 @@ server {
 
 ## 7. 生产编排 `docker-compose.prod.yml`（当前已按 host Nginx 调整）
 
-> 实际文件 `docker-compose.prod.yml` 中 web 映射为 `127.0.0.1:3308:3308`、不挂载证书；下面代码块是直连 80/443 的备选形态。
+> 实际文件 `docker-compose.prod.yml` 中 web 默认映射为 `${WEB_BIND_IP:-0.0.0.0}:3308:3308`（可在 `.env` 设置 `WEB_BIND_IP=127.0.0.1` 限制为本机）、不挂载证书；下面代码块是直连 80/443 的备选形态。
 
 ```yaml
 name: labour-activities
@@ -635,7 +635,7 @@ docker compose -f docker-compose.prod.yml logs -f api
 首次启动：
 
 1. 创建 `labour-activities_mariadb_data` 数据卷。
-2. 执行 `database/init/00-create-database.sql` 及 `V1__schema.sql`～`V12__operation_log_user_operator.sql`（首次空数据卷时自动执行，含 9 个剧本杀模板、图片线索示例 7009、公开房间与操作日志扩展）。
+2. 执行 `database/init/00-create-database.sql` 及 `V01__schema.sql`～`V13__survey.sql`（首次空数据卷时自动执行，含 9 个剧本杀模板、图片线索示例 7009、公开房间、操作日志扩展和问卷模块）。
 3. `api` 启动并创建管理员。
 4. `web` 启动，浏览器访问 `https://你的域名/`。
 
@@ -676,7 +676,7 @@ docker compose -f docker-compose.prod.yml up -d --pull never
 - 只改代码：重新 build api/web，`up -d` 重建容器。
 - 只改 admin-web：可以只 build web，但 `up -d` 会按依赖重建。
 - 只改 API：build api，`up -d`。
-- 数据库结构变更：当前项目还没接 Alembic；`database/init/V1/V2/V3/V4/V5/V6` 只在首次初始化执行，生产变更需要先补迁移流程，不要靠 `down -v`。
+- 数据库结构变更：当前项目还没接 Alembic；`database/init/V01/V02/V03/V04/V05/V06` 只在首次初始化执行，生产变更需要先补迁移流程，不要靠 `down -v`。
 - 封面文件保存在 `uploads_data` 卷；备份时要同时备份数据库和该卷。
 
 ### 9.2 回滚

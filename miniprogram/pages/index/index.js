@@ -11,12 +11,7 @@ function decorate(item) {
   data.startText = format.formatDate(item.startAt)
   data.startTimeText = format.formatDateTime(item.startAt)
   data.signupEndText = format.formatDate(item.signupEndAt)
-  data.feeText = format.formatMoney(item.fee)
-  data.modeText = format.modeText(item.registrationMode)
   data.displayStatusText = item.displayStatusText || format.displayStatusText(item.displayStatus)
-  data.progress = item.progress !== undefined
-    ? item.progress
-    : format.progressPercent(item.approvedCount, item.quota)
   return data
 }
 
@@ -24,9 +19,6 @@ Page({
   data: {
     banners: [],
     notices: [],
-    categories: [],
-    activeCategory: 'all',
-    keyword: '',
     activities: [],
     loading: true,
     loadingMore: false,
@@ -38,7 +30,6 @@ Page({
   onLoad() {
     this.enableShareMenu()
     auth.ensureLogin().catch(() => {})
-    this.loadHome()
     this.loadActivities(true)
   },
 
@@ -54,10 +45,11 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 0 })
     }
+    this.loadHome()
   },
 
   loadHome() {
-    api.getHome()
+    return api.getHome()
       .then((data) => {
         const banners = (data.banners || []).map((item) => Object.assign({}, item, {
           imageUrl: format.resolveImageUrl(item.imageUrl)
@@ -65,8 +57,7 @@ Page({
         const notices = data.notices || []
         this.setData({
           banners: banners,
-          notices: notices,
-          categories: data.categories || []
+          notices: notices
         })
         this.showPopupNotice(notices)
       })
@@ -76,7 +67,8 @@ Page({
   showPopupNotice(notices) {
     const popup = (notices || []).find((item) => item.type === 'popup')
     if (!popup) return
-    const key = 'notice_popup_seen_' + popup.id
+    const version = popup.updatedAt || popup.publishedAt || ''
+    const key = 'notice_popup_seen_' + popup.id + '_' + version
     if (wx.getStorageSync(key)) return
     wx.showModal({
       title: popup.title,
@@ -114,7 +106,7 @@ Page({
   },
 
   loadActivities(reset) {
-    if (this.data.loadingMore) return
+    if (this.data.loadingMore) return Promise.resolve()
     const page = reset ? 1 : this.data.page
     if (reset) {
       this.setData({ loading: true, page: 1 })
@@ -122,11 +114,9 @@ Page({
       this.setData({ loadingMore: true })
     }
 
-    api.getActivities({
+    return api.getActivities({
       page: page,
-      pageSize: this.data.pageSize,
-      categoryId: this.data.activeCategory,
-      keyword: this.data.keyword
+      pageSize: this.data.pageSize
     })
       .then((data) => {
         const list = (data.list || []).map(decorate)
@@ -149,34 +139,14 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadActivities(true)
-    setTimeout(() => wx.stopPullDownRefresh(), 600)
+    Promise.all([this.loadHome(), this.loadActivities(true)])
+      .then(() => wx.stopPullDownRefresh(), () => wx.stopPullDownRefresh())
   },
 
   onReachBottom() {
-    if (!this.data.hasMore || this.data.loading) return
+    if (!this.data.hasMore || this.data.loading || this.data.loadingMore) return
     this.setData({ page: this.data.page + 1 })
     this.loadActivities(false)
-  },
-
-  selectCategory(e) {
-    const id = e.currentTarget.dataset.id
-    if (id === this.data.activeCategory) return
-    this.setData({ activeCategory: id })
-    this.loadActivities(true)
-  },
-
-  onKeywordInput(e) {
-    this.setData({ keyword: e.detail.value })
-  },
-
-  onSearch() {
-    this.loadActivities(true)
-  },
-
-  clearSearch() {
-    this.setData({ keyword: '' })
-    this.loadActivities(true)
   },
 
   goDetail(e) {

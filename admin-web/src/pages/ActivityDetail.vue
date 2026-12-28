@@ -12,7 +12,7 @@ import {
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getActivity, getForm } from '@/api/admin'
+import { getActivity, getForms } from '@/api/admin'
 import type { ActivityDetail, FormField, FormInfo, SessionInfo } from '@/api/types'
 import {
   adminActivityStatusText,
@@ -30,8 +30,15 @@ const activityId = computed(() => String(route.params.id || ''))
 
 const loading = ref(false)
 const activity = ref<ActivityDetail | null>(null)
-const form = ref<FormInfo | null>(null)
-const activeTab = ref('basic')
+const forms = ref<FormInfo[]>([])
+const sessionCollapse = ref<string[]>([])
+
+const submitListVisibilityText: Record<string, string> = {
+  hidden: '隐藏（仅管理员可见）',
+  avatar_nickname: '人数头像和昵称',
+  avatar: '人数和头像',
+  count: '人数',
+}
 
 const fieldTypeText: Record<string, string> = {
   text: '单行文本',
@@ -89,7 +96,7 @@ const overviewFields = computed(() => {
   const item = activity.value
   if (!item) return []
   return [
-    { label: '活动分类', value: categoryName.value },
+    { label: '活动类型', value: categoryName.value },
     { label: '活动场次', value: item.sessions.length ? `${item.sessions.length} 个` : '不设场次' },
     { label: '创建人', value: item.createdBy?.name || '-' },
     { label: '发布时间', value: formatDateTime(item.publishedAt) },
@@ -119,7 +126,16 @@ const ruleFields = computed(() => {
     { label: '报名费用', value: formatFee(item.fee) },
     { label: '允许候补', value: item.waitlistEnabled ? '是' : '否' },
     { label: '待审核占名额', value: item.pendingOccupiesQuota ? '是' : '否' },
-    { label: '要求会员号', value: item.requireMemberNo ? '是' : '否' },
+    {
+      label: '同一微信号可报名人数',
+      value: `${item.maxRegistrationsPerUser || 1} 人`,
+    },
+    {
+      label: '已提交列表和数量',
+      value:
+        submitListVisibilityText[item.submitListVisibility || 'hidden'] ||
+        '隐藏（仅管理员可见）',
+    },
     { label: '支付超时', value: `${item.paymentTimeoutMinutes} 分钟` },
     { label: '提醒提前', value: item.remindBeforeMinutes ? `${item.remindBeforeMinutes} 分钟` : '不提醒' },
   ]
@@ -147,6 +163,19 @@ const checkinFields = computed(() => {
       value: item.checkin.radius ? `${item.checkin.radius} 米` : '-',
     },
   ]
+})
+
+const submitDisplayTimingText = computed(() => {
+  const timing = activity.value?.submitDisplayTiming || 'after_submit'
+  return timing === 'after_approved' ? '报名成功后展示' : '提交后展示'
+})
+
+const plainSubmitDisplayContent = computed(() => {
+  const content = activity.value?.submitDisplayContent
+  if (!content) return ''
+  const withBreaks = content.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n')
+  const doc = new DOMParser().parseFromString(withBreaks, 'text/html')
+  return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim()
 })
 
 const moreFields = computed(() => {
@@ -209,12 +238,12 @@ async function load() {
   if (!activityId.value) return
   loading.value = true
   try {
-    const [detail, formInfo] = await Promise.all([
+    const [detail, formList] = await Promise.all([
       getActivity(activityId.value),
-      getForm(activityId.value),
+      getForms(),
     ])
     activity.value = detail
-    form.value = formInfo
+    forms.value = formList
   } finally {
     loading.value = false
   }
@@ -324,10 +353,9 @@ onMounted(load)
         </div>
       </section>
 
-      <el-tabs v-model="activeTab" class="detail-tabs">
-        <el-tab-pane label="基本信息" name="basic">
+      <div class="detail-flat">
           <div class="section-grid">
-            <section class="info-card">
+            <section class="info-card wide">
               <div class="card-head">
                 <el-icon><Document /></el-icon>
                 <span>活动信息</span>
@@ -340,7 +368,26 @@ onMounted(load)
               </div>
             </section>
 
-            <section class="info-card">
+            <section class="info-card wide">
+              <div class="card-head">
+                <el-icon><Document /></el-icon>
+                <span>活动介绍</span>
+              </div>
+              <p v-if="plainContent" class="content-text">{{ plainContent }}</p>
+              <div v-else class="empty-text">未填写活动详情</div>
+              <div v-if="activity.images.length" class="gallery">
+                <el-image
+                  v-for="(image, index) in activity.images"
+                  :key="image"
+                  :src="image"
+                  :preview-src-list="activity.images"
+                  :initial-index="index"
+                  fit="contain"
+                />
+              </div>
+            </section>
+
+            <section class="info-card wide">
               <div class="card-head">
                 <el-icon><Calendar /></el-icon>
                 <span>时间安排</span>
@@ -356,7 +403,7 @@ onMounted(load)
               </div>
             </section>
 
-            <section class="info-card">
+            <section class="info-card wide">
               <div class="card-head">
                 <el-icon><Location /></el-icon>
                 <span>地点</span>
@@ -378,7 +425,7 @@ onMounted(load)
               </a>
             </section>
 
-            <section class="info-card">
+            <section class="info-card wide">
               <div class="card-head">
                 <el-icon><Tickets /></el-icon>
                 <span>报名规则</span>
@@ -391,7 +438,7 @@ onMounted(load)
               </div>
             </section>
 
-            <section class="info-card">
+            <section class="info-card wide">
               <div class="card-head">
                 <el-icon><Setting /></el-icon>
                 <span>签到设置</span>
@@ -404,7 +451,32 @@ onMounted(load)
               </div>
             </section>
 
-            <section class="info-card">
+            <section class="info-card wide">
+              <div class="card-head">
+                <el-icon><Document /></el-icon>
+                <span>提交后展示</span>
+              </div>
+              <div class="field-grid">
+                <div class="field-row">
+                  <span>展示时机</span>
+                  <strong>{{ submitDisplayTimingText }}</strong>
+                </div>
+              </div>
+              <p v-if="plainSubmitDisplayContent" class="content-text">{{ plainSubmitDisplayContent }}</p>
+              <div v-else class="empty-text">未填写图文说明</div>
+              <div v-if="activity.submitDisplayImages?.length" class="gallery">
+                <el-image
+                  v-for="(image, index) in activity.submitDisplayImages"
+                  :key="image"
+                  :src="image"
+                  :preview-src-list="activity.submitDisplayImages"
+                  :initial-index="index"
+                  fit="cover"
+                />
+              </div>
+            </section>
+
+            <section class="info-card wide">
               <div class="card-head">
                 <el-icon><User /></el-icon>
                 <span>联系方式</span>
@@ -416,25 +488,6 @@ onMounted(load)
                   <span>{{ activity.contactName || '未填写联系人' }}</span>
                   <span>{{ activity.contactPhone || '未填写联系电话' }}</span>
                 </div>
-              </div>
-            </section>
-
-            <section class="info-card wide">
-              <div class="card-head">
-                <el-icon><Document /></el-icon>
-                <span>活动介绍</span>
-              </div>
-              <p v-if="plainContent" class="content-text">{{ plainContent }}</p>
-              <div v-else class="empty-text">未填写活动详情</div>
-              <div v-if="activity.images.length" class="gallery">
-                <el-image
-                  v-for="(image, index) in activity.images"
-                  :key="image"
-                  :src="image"
-                  :preview-src-list="activity.images"
-                  :initial-index="index"
-                  fit="cover"
-                />
               </div>
             </section>
           </div>
@@ -449,15 +502,20 @@ onMounted(load)
               </div>
             </el-collapse-item>
           </el-collapse>
-        </el-tab-pane>
 
-        <el-tab-pane label="场次" name="sessions">
-          <section class="tab-card">
-            <div class="card-head">
-              <el-icon><Tickets /></el-icon>
-              <span>场次安排</span>
-              <small class="head-count">{{ activity.sessions.length }} 个</small>
-            </div>
+        <el-collapse v-model="sessionCollapse" class="flat-collapse session-collapse">
+          <el-collapse-item name="sessions">
+            <template #title>
+              <div class="collapse-title">
+                <el-icon><Tickets /></el-icon>
+                <span class="collapse-name">场次安排</span>
+                <el-tag size="small" :type="activity.sessions.length ? 'success' : 'info'">
+                  {{ activity.sessions.length ? `已设置 ${activity.sessions.length} 个场次` : '不设场次' }}
+                </el-tag>
+                <span class="collapse-tip">点击{{ sessionCollapse.includes('sessions') ? '收起' : '展开' }}</span>
+              </div>
+            </template>
+            <div class="collapse-content">
             <el-empty
               v-if="!activity.sessions.length"
               description="该活动不设场次"
@@ -500,34 +558,24 @@ onMounted(load)
                 </template>
               </el-table-column>
             </el-table>
-          </section>
-        </el-tab-pane>
+            </div>
+          </el-collapse-item>
+        </el-collapse>
 
-        <el-tab-pane label="报名表单" name="form">
-          <section class="tab-card">
+          <section v-for="form in forms" :key="form.formId || form.title" class="tab-card form-card">
             <div class="card-head">
               <el-icon><Document /></el-icon>
-              <span>{{ form?.title || '报名表单' }}</span>
-              <template v-if="form">
-                <el-tag size="small" type="info">v{{ form.version }}</el-tag>
-                <el-tag size="small" :type="form.status === 'published' ? 'success' : 'info'">
-                  {{ formStatusText[form.status] || form.status }}
-                </el-tag>
-              </template>
+              <span>{{ form.title || '报名表单' }}</span>
+              <el-tag size="small" type="info">v{{ form.version }}</el-tag>
             </div>
-            <p v-if="form?.description" class="form-description">{{ form.description }}</p>
+            <p v-if="form.description" class="form-description">{{ form.description }}</p>
             <el-empty
-              v-if="!form?.fields?.length"
+              v-if="!form.fields?.length"
               description="暂无报名表单字段"
               :image-size="80"
             />
             <el-table v-else :data="form.fields" class="detail-table">
-              <el-table-column prop="label" label="字段名称" min-width="160" />
-              <el-table-column label="字段 key" min-width="130">
-                <template #default="{ row }">
-                  <code>{{ row.key }}</code>
-                </template>
-              </el-table-column>
+              <el-table-column prop="label" label="字段名称" min-width="180" />
               <el-table-column label="类型" width="120">
                 <template #default="{ row }">
                   {{ fieldTypeText[row.type] || row.type }}
@@ -547,8 +595,14 @@ onMounted(load)
               </el-table-column>
             </el-table>
           </section>
-        </el-tab-pane>
-      </el-tabs>
+          <section v-if="!forms.length" class="tab-card form-card">
+            <div class="card-head">
+              <el-icon><Document /></el-icon>
+              <span>报名表单</span>
+            </div>
+            <el-empty description="暂无报名表单" :image-size="80" />
+          </section>
+      </div>
     </template>
   </div>
 </template>
@@ -600,7 +654,7 @@ onMounted(load)
   flex: 0 0 520px;
   width: 520px;
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 3 / 2;
   align-self: flex-start;
   overflow: hidden;
   border-radius: 10px;
@@ -751,21 +805,65 @@ onMounted(load)
   font-style: normal;
 }
 
-.detail-tabs {
+.detail-flat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   margin-top: 8px;
 }
 
-.detail-tabs :deep(.el-tabs__header) {
-  margin-bottom: 16px;
+.detail-flat .more-settings {
+  margin-top: 0;
 }
 
-.detail-tabs :deep(.el-tabs__item.is-active),
-.detail-tabs :deep(.el-tabs__item:hover) {
+.flat-collapse {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(31, 35, 41, 0.03);
+  overflow: hidden;
+}
+
+.flat-collapse :deep(.el-collapse-item__header) {
+  height: 56px;
+  padding: 0 20px;
+  border-bottom: none;
+  background: #fff;
+}
+
+.flat-collapse :deep(.el-collapse-item__wrap) {
+  border-bottom: none;
+}
+
+.flat-collapse :deep(.el-collapse-item__content) {
+  padding: 0 20px 20px;
+}
+
+.collapse-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  color: #303133;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.collapse-title :deep(.el-icon) {
   color: var(--brand);
 }
 
-.detail-tabs :deep(.el-tabs__active-bar) {
-  background-color: var(--brand);
+.collapse-tip {
+  margin-left: auto;
+  margin-right: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.form-card {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .section-grid {

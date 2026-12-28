@@ -1,9 +1,12 @@
-<view class="nav-bar" style="background: {{background}}; color: {{color}};">
-  <view class="nav-status" style="height: {{statusBarHeight}}px;"></view>
-  <view class="nav-content" style="height: {{navContentHeight}}px;">
-    <view class="nav-back" wx:if="{{showBack && !hideBack}}" bindtap="onBack" hover-class="nav-back-hover">
-      <view class="chevron"></view>
+<view class="nav-wrap">
+  <view class="nav-bar {{fixed ? 'nav-bar-fixed' : ''}}" style="background: {{background}}; color: {{color}};">
+    <view class="nav-status" style="height: {{statusBarHeight}}px;"></view>
+    <view class="nav-content" style="height: {{navContentHeight}}px;">
+      <view class="nav-back" wx:if="{{showBack && !hideBack}}" bindtap="onBack" hover-class="nav-back-hover">
+        <view class="chevron"></view>
+      </view>
+      <view class="nav-title">{{title}}</view>
     </view>
-    <view class="nav-title">{{title}}</view>
   </view>
+  <view wx:if="{{fixed}}" class="nav-placeholder" style="height: {{totalHeight}}px;"></view>
 </view>

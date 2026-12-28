@@ -61,6 +61,12 @@ function search() {
   load()
 }
 
+function showDisplaying() {
+  filters.status = filters.status === 'displaying' ? '' : 'displaying'
+  filters.page = 1
+  load()
+}
+
 function reset() {
   filters.keyword = ''
   filters.status = ''
@@ -135,6 +141,7 @@ onMounted(async () => {
             <el-option label="准备中" value="preparing" />
             <el-option label="待发布" value="pending_publish" />
             <el-option label="已发布" value="published" />
+            <el-option label="展示中" value="displaying" />
             <el-option label="报名中" value="registration" />
             <el-option label="截止报名" value="signup_closed" />
             <el-option label="进行中" value="ongoing" />
@@ -143,7 +150,7 @@ onMounted(async () => {
             <el-option label="已下架" value="offline" />
           </el-select>
         </el-form-item>
-        <el-form-item label="分类">
+        <el-form-item label="类型">
           <el-select v-model="filters.categoryId" placeholder="全部" clearable style="width: 140px">
             <el-option v-for="item in categories" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
@@ -152,6 +159,12 @@ onMounted(async () => {
           <el-button type="primary" @click="search">查询</el-button>
           <el-button @click="reset">重置</el-button>
           <el-button type="success" @click="router.push('/activities/new')">新建活动</el-button>
+          <el-button
+            :type="filters.status === 'displaying' ? 'primary' : 'default'"
+            @click="showDisplaying"
+          >
+            展示中的活动
+          </el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -173,7 +186,7 @@ onMounted(async () => {
             </el-link>
           </template>
         </el-table-column>
-        <el-table-column label="分类" width="82">
+        <el-table-column label="类型" width="82">
           <template #default="{ row }">{{ row.category?.name || '-' }}</template>
         </el-table-column>
         <el-table-column label="状态" width="96">
