@@ -18,6 +18,10 @@ import type {
   FormInfo,
   LoginResult,
   LotteryState,
+  MessagePushResult,
+  MessageRecordItem,
+  MessageRecipientSummary,
+  MessageTemplateInfo,
   OperationLogItem,
   PageResult,
   RegistrationDetail,
@@ -514,5 +518,39 @@ export async function getScriptRoom(id: string): Promise<ScriptRoomDetail> {
 
 export async function removeScriptRoomPlayer(roomId: string, userId: string): Promise<ScriptRoomDetail> {
   const res = await http.post<ScriptRoomDetail>(`/script-rooms/${roomId}/players/${userId}/remove`)
+  return res.data
+}
+
+
+export async function getMessageTemplates(): Promise<MessageTemplateInfo[]> {
+  const res = await http.get<{ list: MessageTemplateInfo[] }>('/messages/templates')
+  return res.data.list
+}
+
+export async function updateMessageTemplate(
+  code: string,
+  payload: { templateId?: string; enabled?: boolean; fields?: Record<string, string> },
+): Promise<MessageTemplateInfo> {
+  const res = await http.put<MessageTemplateInfo>(`/messages/templates/${code}`, payload)
+  return res.data
+}
+
+export async function getMessageRecipients(params: Record<string, unknown>): Promise<MessageRecipientSummary> {
+  const res = await http.get<MessageRecipientSummary>('/messages/recipients', { params })
+  return res.data
+}
+
+export async function pushMessage(payload: Record<string, unknown>): Promise<MessagePushResult> {
+  const res = await http.post<MessagePushResult>('/messages/push', payload)
+  return res.data
+}
+
+export async function getMessageRecords(
+  params: Record<string, unknown>,
+): Promise<{ list: MessageRecordItem[]; page: number; pageSize: number; total: number }> {
+  const res = await http.get<{ list: MessageRecordItem[]; page: number; pageSize: number; total: number }>(
+    '/messages/records',
+    { params },
+  )
   return res.data
 }

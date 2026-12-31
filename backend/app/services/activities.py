@@ -165,6 +165,7 @@ def _apply_payload(activity: Activity, payload: ActivityCreateRequest) -> None:
     activity.checkin_before_minutes = payload.checkin.beforeMinutes
     activity.checkin_after_minutes = payload.checkin.afterMinutes
     activity.remind_before_minutes = payload.remindBeforeMinutes
+    activity.remind_enabled = int(payload.remindEnabled)
     activity.share_title = payload.share.title if payload.share else None
     activity.share_image_url = payload.share.imageUrl if payload.share else None
     activity.sort = payload.sort
@@ -585,12 +586,18 @@ async def update_activity(
         "paymentTimeoutMinutes": "payment_timeout_minutes",
         "refundPolicy": "refund_policy",
         "remindBeforeMinutes": "remind_before_minutes",
+        "remindEnabled": "remind_enabled",
         "sort": "sort",
     }
     for source, target in mapping.items():
         if source in data:
             value = data[source]
-            if source in {"waitlistEnabled", "pendingOccupiesQuota", "requireMemberNo"}:
+            if source in {
+                "waitlistEnabled",
+                "pendingOccupiesQuota",
+                "requireMemberNo",
+                "remindEnabled",
+            }:
                 value = int(value)
             if source == "images":
                 value = value or None

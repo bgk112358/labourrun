@@ -521,3 +521,55 @@
 .btn-primary.disabled {
   opacity: .6;
 }
+
+.remind-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22rpx 30rpx 0;
+  padding: 26rpx 28rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, .04);
+}
+.remind-info {
+  flex: 1;
+  min-width: 0;
+  padding-right: 20rpx;
+}
+.remind-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+.remind-desc {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #888888;
+  line-height: 1.5;
+}
+.remind-status {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #2FA76F;
+}
+.remind-btn {
+  flex: none;
+  min-width: 150rpx;
+  height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: #E93B33;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 64rpx;
+  text-align: center;
+}
+.remind-btn.is-on {
+  background: #EAF8F0;
+  color: #1B8A4B;
+}
+.remind-btn.disabled {
+  opacity: .6;
+}

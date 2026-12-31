@@ -27,7 +27,14 @@ from app.models.script import (
     ScriptVote,
 )
 from app.models.survey import Survey, SurveyAnswer, SurveyQuestion, SurveyResponse
-from app.models.system import OperationLog, SystemConfig
+from app.models.system import (
+    MessageBatch,
+    MessageSubscription,
+    MessageTemplate,
+    OperationLog,
+    SubscribeMessage,
+    SystemConfig,
+)
 from app.models.user import User
 
 __all__ = [
@@ -50,6 +57,10 @@ __all__ = [
     "CheckIn",
     "PaymentOrder",
     "OperationLog",
+    "MessageTemplate",
+    "MessageSubscription",
+    "MessageBatch",
+    "SubscribeMessage",
     "SystemConfig",
     "User",
     "Survey",

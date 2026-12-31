@@ -31,6 +31,7 @@ from app.services.c_end_serializers import (
     registration_list_item_public,
     server_time,
 )
+from app.services.messages import get_subscription_status
 from app.services.serializers import STATUS_TEXT, activity_capacity, form_dict
 from app.services.waitlist import promote_one
 from app.utils.snowflake import next_id
@@ -685,6 +686,14 @@ async def get_registration(
         }
         for item in group
     ]
+    sub_status = await get_subscription_status(
+        session, registration.user_id, registration.activity_id
+    )
+    data.update(sub_status)
+    data["remindEnabled"] = bool(registration.activity.remind_enabled)
+    data["remindBeforeMinutes"] = int(
+        registration.activity.remind_before_minutes or 120
+    )
     return data
 
 

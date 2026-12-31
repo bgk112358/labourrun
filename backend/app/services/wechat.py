@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 _JSCODE_URL = "https://api.weixin.qq.com/sns/jscode2session"
 _ACCESS_TOKEN_URL = "https://api.weixin.qq.com/cgi-bin/token"
 _PHONE_URL = "https://api.weixin.qq.com/wxa/business/getuserphonenumber"
+_SUBSCRIBE_SEND_URL = "https://api.weixin.qq.com/cgi-bin/message/subscribe/send"
 
 _access_token: str | None = None
 _access_token_expire_at = 0.0
@@ -115,3 +116,43 @@ async def get_phone_number(code: str) -> str:
     if not phone:
         raise AppError(40003, "手机号授权凭证无效")
     return str(phone)
+
+
+def clear_access_token() -> None:
+    global _access_token, _access_token_expire_at
+    _access_token = None
+    _access_token_expire_at = 0.0
+
+
+async def send_subscribe_message(
+    openid: str,
+    template_id: str,
+    data: dict[str, Any],
+    page: str | None = None,
+    miniprogram_state: str | None = None,
+) -> dict[str, Any]:
+    """发送微信订阅消息，返回微信原始结果；网络异常时抛出 AppError。"""
+    payload: dict[str, Any] = {
+        "touser": openid,
+        "template_id": template_id,
+        "data": data,
+        "lang": "zh_CN",
+        "miniprogram_state": miniprogram_state
+        or settings.wechat_subscribe_miniprogram_state
+        or "formal",
+    }
+    if page:
+        payload["page"] = page
+    result: dict[str, Any] = {}
+    for attempt in range(2):
+        token = await get_access_token()
+        query = urllib.parse.urlencode({"access_token": token})
+        result = await asyncio.to_thread(
+            _request_json, f"{_SUBSCRIBE_SEND_URL}?{query}", payload
+        )
+        errcode = int(result.get("errcode") or 0)
+        if errcode in {40001, 40014, 42001} and attempt == 0:
+            clear_access_token()
+            continue
+        return result
+    return result

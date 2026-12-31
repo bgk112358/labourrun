@@ -89,7 +89,8 @@ class ActivityCreateRequest(BaseModel):
     paymentTimeoutMinutes: int = Field(default=15, gt=0)
     refundPolicy: dict | None = None
     checkin: CheckinIn = Field(default_factory=CheckinIn)
-    remindBeforeMinutes: int = Field(default=1440, ge=0)
+    remindBeforeMinutes: int = Field(default=120, ge=0)
+    remindEnabled: bool = True
     share: ShareIn | None = None
     sort: int = 0
     sessions: list[SessionIn] = Field(default_factory=list)
@@ -129,6 +130,7 @@ class ActivityUpdateRequest(BaseModel):
     refundPolicy: dict | None = None
     checkin: CheckinIn | None = None
     remindBeforeMinutes: int | None = Field(default=None, ge=0)
+    remindEnabled: bool | None = None
     share: ShareIn | None = None
     sort: int | None = None
 

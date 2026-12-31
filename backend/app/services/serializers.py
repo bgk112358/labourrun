@@ -271,6 +271,7 @@ def activity_detail(
                 "radius": activity.checkin_radius,
             },
             "remindBeforeMinutes": activity.remind_before_minutes,
+            "remindEnabled": bool(activity.remind_enabled),
             "share": {
                 "title": activity.share_title,
                 "imageUrl": activity.share_image_url,

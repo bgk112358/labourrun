@@ -1,6 +1,7 @@
 const api = require('../../utils/api')
 const format = require('../../utils/format')
 const registrationUtil = require('../../utils/registration')
+const subscribeUtil = require('../../utils/subscribe')
 
 const STATUS_DESC = {
   pending: '报名已提交，等待主办方审核',
@@ -180,12 +181,56 @@ Page({
     maxPersons: 1,
     editForm: null,
     afterSubmitDisplay: null,
+    messageConfig: null,
+    reminderSubscribed: false,
+    noticeSubscribed: false,
+    remindBeforeMinutes: 120,
+    canSubscribeReminder: false,
+    subscribing: false,
     loading: true
   },
 
   onLoad(options) {
     this.setData({ id: options.id || '' })
     this.load()
+    this.loadMessageConfig()
+  },
+
+  loadMessageConfig() {
+    api.getMessageConfig()
+      .then((config) => this.setData({ messageConfig: config || null }))
+      .catch(() => {})
+  },
+
+  subscribeReminder() {
+    if (this.data.subscribing) return
+    const config = this.data.messageConfig
+    const registration = this.data.registration
+    if (!registration) return
+    if (!config || !config.remindConfigured) {
+      wx.showToast({ title: '活动提醒暂未开放', icon: 'none' })
+      return
+    }
+    this.setData({ subscribing: true })
+    subscribeUtil.requestAndRecord(registration.activityId, config)
+      .then((result) => {
+        const accepted = (result.acceptedTypes || []).indexOf('activity_remind') > -1
+        this.setData({
+          subscribing: false,
+          reminderSubscribed: Boolean(result.reminderSubscribed || accepted || this.data.reminderSubscribed),
+          noticeSubscribed: Boolean(result.noticeSubscribed || (result.acceptedTypes || []).indexOf('activity_notice') > -1 || this.data.noticeSubscribed)
+        })
+        wx.showToast({
+          title: accepted ? '已开启活动提醒' : '未开启提醒',
+          icon: accepted ? 'success' : 'none'
+        })
+      })
+      .catch((err) => {
+        this.setData({ subscribing: false })
+        const message = (err && err.message) || '订阅失败'
+        if (message.indexOf('cancel') > -1) return
+        wx.showToast({ title: message, icon: 'none' })
+      })
   },
 
   load() {
@@ -252,6 +297,11 @@ Page({
           maxPersons: maxPersons,
           editForm: null,
           afterSubmitDisplay: afterSubmitDisplay,
+          reminderSubscribed: Boolean(data.reminderSubscribed),
+          noticeSubscribed: Boolean(data.noticeSubscribed),
+          remindBeforeMinutes: Number(data.remindBeforeMinutes) || 120,
+          canSubscribeReminder:
+            subscribeUtil.isActiveStatus(data.status) && data.remindEnabled !== false,
           loading: false
         })
       })

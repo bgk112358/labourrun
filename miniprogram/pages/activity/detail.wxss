@@ -408,17 +408,26 @@
   color: #3E82CC;
 }
 
-/* 活动图集 */
+/* 活动图集：缩略图自动裁剪铺满，点击查看完整原图 */
 .gallery-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 12rpx;
+  gap: 8rpx;
 }
 .gallery-image {
-  width: calc((100% - 24rpx) / 3);
-  height: 136rpx;
-  border-radius: 14rpx;
-  background: transparent;
+  width: calc((100% - 16rpx) / 3);
+  height: 138rpx;
+  border-radius: 12rpx;
+  background: #F1F4F8;
+}
+.gallery-one .gallery-image {
+  width: 100%;
+  height: 420rpx;
+}
+.gallery-two .gallery-image,
+.gallery-four .gallery-image {
+  width: calc((100% - 8rpx) / 2);
+  height: 208rpx;
 }
 
 /* 已报名人员 */

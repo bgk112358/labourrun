@@ -2,6 +2,7 @@ const api = require('../../utils/api')
 const auth = require('../../utils/auth')
 const config = require('../../config')
 const format = require('../../utils/format')
+const subscribeUtil = require('../../utils/subscribe')
 
 const DEFAULT_AGREEMENT_NOTICE =
   '1. 报名成功后请按时参加活动，无故缺席将影响后续活动报名。\n' +
@@ -125,6 +126,7 @@ Page({
     agreementAccepted: false,
     agreementNoticeVisible: false,
     navHeight: 64,
+    messageConfig: null,
     useMock: config.useMock
   },
 
@@ -138,12 +140,19 @@ Page({
       sessionId: options.sessionId || '',
       navHeight: navHeight
     })
+    this.loadMessageConfig()
     auth.ensureLogin()
       .then((user) => this.load(user))
       .catch((err) => {
         this.setData({ loading: false })
         wx.showToast({ title: err.message || '加载失败', icon: 'none' })
       })
+  },
+
+  loadMessageConfig() {
+    api.getMessageConfig()
+      .then((config) => this.setData({ messageConfig: config || null }))
+      .catch(() => {})
   },
 
   load(user) {
@@ -572,7 +581,21 @@ Page({
 
   submit() {
     if (this.data.submitting || !this.validate()) return
+    const config = this.data.messageConfig
+    const activityId = this.data.activityId
+    // 微信要求 requestSubscribeMessage 必须在用户点击的同步调用栈中发起，
+    // 因此先调起订阅询问，再提交报名；用户拒绝不影响报名提交。
+    const promptPromise =
+      config && config.remindConfigured
+        ? subscribeUtil.requestOnly(config).catch(() => ({ acceptedTypes: [] }))
+        : Promise.resolve({ acceptedTypes: [] })
     this.setData({ submitting: true })
+    promptPromise.then((subscription) => {
+      this.doSubmit(activityId, (subscription && subscription.acceptedTypes) || [])
+    })
+  },
+
+  doSubmit(activityId, acceptedTypes) {
     const registrations = (this.data.entries || []).map((entry) => ({
       formData: entry.formData || {}
     }))
@@ -582,10 +605,20 @@ Page({
       registrations: registrations,
       agreementAccepted: true
     }
-    api.submitRegistration(this.data.activityId, payload)
+    api.submitRegistration(activityId, payload)
       .then((result) => {
         const id = result.registrationId || result.id
-        wx.redirectTo({ url: '/pages/registration/result?id=' + id })
+        const goResult = () => wx.redirectTo({ url: '/pages/registration/result?id=' + id })
+        if (acceptedTypes && acceptedTypes.length) {
+          api.acceptSubscriptions({
+            activityId: activityId,
+            acceptedTypes: acceptedTypes
+          })
+            .then(goResult)
+            .catch(goResult)
+          return
+        }
+        goResult()
       })
       .catch((err) => {
         const message = err.message || '报名失败'

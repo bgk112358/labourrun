@@ -88,7 +88,10 @@ class Activity(Base):
         Integer, nullable=False, default=0, server_default="0"
     )
     remind_before_minutes: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=1440, server_default="1440"
+        Integer, nullable=False, default=120, server_default="120"
+    )
+    remind_enabled: Mapped[int] = mapped_column(
+        SmallInteger, nullable=False, default=1, server_default="1"
     )
     share_title: Mapped[str | None] = mapped_column(String(100), nullable=True)
     share_image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)

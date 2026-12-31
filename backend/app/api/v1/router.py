@@ -6,6 +6,7 @@ from app.api.v1.endpoints import (
     files,
     health,
     home,
+    messages,
     registrations,
     script_rooms,
     scripts,
@@ -20,6 +21,7 @@ api_router.include_router(users.router)
 api_router.include_router(files.router)
 api_router.include_router(home.router)
 api_router.include_router(activities.router)
+api_router.include_router(messages.router)
 api_router.include_router(registrations.router)
 api_router.include_router(scripts.router)
 api_router.include_router(script_rooms.router)

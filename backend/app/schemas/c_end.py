@@ -1,6 +1,6 @@
 import json
 import re
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -99,3 +99,10 @@ class RegistrationBatchUpdateRequest(BaseModel):
 
 class RegistrationCancelRequest(BaseModel):
     reason: str | None = Field(default=None, max_length=200)
+
+
+class MessageSubscriptionRequest(BaseModel):
+    activityId: str | int
+    acceptedTypes: list[Literal["activity_remind", "activity_notice"]] = Field(
+        default_factory=list, max_length=2
+    )

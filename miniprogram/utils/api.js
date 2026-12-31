@@ -93,6 +93,19 @@ function cancelRegistration(id, reason) {
 }
 
 
+
+function getMessageConfig() {
+  return request({ url: '/messages/config', needAuth: false })
+}
+
+function acceptSubscriptions(payload) {
+  return request({
+    url: '/messages/subscriptions',
+    method: 'POST',
+    data: payload || {}
+  })
+}
+
 function uploadAvatar(filePath, retried) {
   const token = wx.getStorageSync('token')
   return new Promise((resolve, reject) => {
@@ -339,6 +352,8 @@ module.exports = {
   getRegistration,
   updateRegistrationsBatch,
   cancelRegistration,
+  getMessageConfig,
+  acceptSubscriptions,
   uploadAvatar,
   uploadFormFile,
   getScripts,

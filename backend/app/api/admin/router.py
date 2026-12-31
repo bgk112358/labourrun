@@ -13,6 +13,7 @@ from app.api.admin.endpoints import (
     forms,
     logs,
     lottery,
+    messages,
     registrations,
     script_rooms,
     script_settings,
@@ -28,6 +29,7 @@ admin_router.include_router(categories.router)
 admin_router.include_router(activities.router)
 admin_router.include_router(activities.sessions_router)
 admin_router.include_router(registrations.router)
+admin_router.include_router(messages.router)
 admin_router.include_router(checkins.router)
 admin_router.include_router(users.router)
 admin_router.include_router(blacklist.router)

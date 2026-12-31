@@ -24,6 +24,7 @@ from app.core.middleware import OperationLogMiddleware, TraceIdMiddleware
 from app.db.session import SessionLocal, dispose_engine
 from app.services.admin_auth import bootstrap_admin
 from app.services.c_end_script_rooms import expire_overdue_rooms
+from app.services.messages import run_auto_reminders
 from app.utils.response import ok
 
 logger = logging.getLogger(__name__)
@@ -43,6 +44,20 @@ async def _expire_script_rooms_loop() -> None:
             logger.exception("script room auto-expire loop failed")
 
 
+async def _auto_reminder_loop() -> None:
+    while True:
+        try:
+            await asyncio.sleep(20)
+            async with SessionLocal() as session:
+                sent = await run_auto_reminders(session)
+                if sent:
+                    logger.info("sent %s activity reminder messages", sent)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("activity auto-reminder loop failed")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging(settings.log_level)
@@ -60,14 +75,17 @@ async def lifespan(app: FastAPI):
     except Exception:
         logger.exception("admin bootstrap failed")
     expire_task = asyncio.create_task(_expire_script_rooms_loop())
+    reminder_task = asyncio.create_task(_auto_reminder_loop())
     try:
         yield
     finally:
         expire_task.cancel()
-        try:
-            await expire_task
-        except asyncio.CancelledError:
-            pass
+        reminder_task.cancel()
+        for task in (expire_task, reminder_task):
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
         await dispose_engine()
         logger.info("shutdown complete")
 

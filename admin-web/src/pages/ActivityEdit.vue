@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  Bell,
   Calendar,
   Clock,
   Document,
@@ -45,6 +46,7 @@ import type {
   SessionInfo,
 } from '@/api/types'
 import { adminActivityStatusText, adminActivityStatusType, formatDateTime, modeText } from '@/utils/format'
+import ActivityMessagePanel from '@/components/ActivityMessagePanel.vue'
 import LocationPicker from '@/components/LocationPicker.vue'
 
 const route = useRoute()
@@ -65,6 +67,7 @@ const formTitle = ref('报名信息')
 const formDescription = ref('')
 const sessionCollapse = ref<string[]>([])
 const formCollapse = ref<string[]>([])
+const messageCollapse = ref<string[]>([])
 const checkinCollapse = ref<string[]>([])
 const infoCollapse = ref<string[]>(['info'])
 const introCollapse = ref<string[]>(['intro'])
@@ -137,7 +140,8 @@ const basic = reactive({
   maxRegistrationsPerUser: 1,
   feeYuan: 0,
   paymentTimeoutMinutes: 15,
-  remindBeforeMinutes: 1440,
+  remindBeforeMinutes: 120,
+  remindEnabled: true,
   checkinEnabled: false,
   checkinMethods: [] as string[],
   checkinBeforeMinutes: 30,
@@ -416,7 +420,8 @@ function fillBasic(activity: ActivityDetail) {
     maxRegistrationsPerUser: activity.maxRegistrationsPerUser || 1,
     feeYuan: activity.fee / 100,
     paymentTimeoutMinutes: activity.paymentTimeoutMinutes,
-    remindBeforeMinutes: activity.remindBeforeMinutes,
+    remindBeforeMinutes: activity.remindBeforeMinutes ?? 120,
+    remindEnabled: activity.remindEnabled !== false,
     checkinEnabled: activity.checkin.enabled,
     checkinMethods: activity.checkin.methods || [],
     checkinBeforeMinutes: activity.checkin.beforeMinutes,
@@ -563,6 +568,7 @@ function buildPayload() {
       radius: basic.checkinRadius ?? null,
     },
     remindBeforeMinutes: basic.remindBeforeMinutes,
+    remindEnabled: basic.remindEnabled,
     share: {
       title: basic.shareTitle || null,
       imageUrl: basic.shareImageUrl || null,
@@ -1778,8 +1784,17 @@ onMounted(load)
                 <el-form-item label="支付超时（分钟）">
                   <el-input-number v-model="basic.paymentTimeoutMinutes" :min="1" style="width: 100%" />
                 </el-form-item>
+                <el-form-item label="开始前自动提醒">
+                  <el-switch v-model="basic.remindEnabled" />
+                </el-form-item>
                 <el-form-item label="提醒提前分钟">
-                  <el-input-number v-model="basic.remindBeforeMinutes" :min="0" style="width: 100%" />
+                  <el-input-number
+                    v-model="basic.remindBeforeMinutes"
+                    :min="1"
+                    :max="10080"
+                    :disabled="!basic.remindEnabled"
+                    style="width: 100%"
+                  />
                 </el-form-item>
                 <el-form-item label="允许候补">
                   <el-switch v-model="basic.waitlistEnabled" />
@@ -2126,6 +2141,27 @@ onMounted(load)
             </template>
           </el-table-column>
         </el-table>
+          </div>
+        </el-collapse-item>
+      </el-collapse>
+
+      <el-collapse v-model="messageCollapse" class="flat-collapse section-row">
+        <el-collapse-item name="message">
+          <template #title>
+            <div class="collapse-title">
+              <el-icon><Bell /></el-icon>
+              <span class="collapse-name">消息推送</span>
+              <span class="collapse-tip">点击{{ messageCollapse.includes('message') ? '收起' : '展开' }}</span>
+            </div>
+          </template>
+          <div class="collapse-content">
+            <ActivityMessagePanel
+              v-if="!isNew"
+              :activity-id="activityId"
+              :basic="basic"
+              :sessions="sessions"
+            />
+            <el-empty v-else description="保存活动后可配置消息推送" :image-size="60" />
           </div>
         </el-collapse-item>
       </el-collapse>

@@ -83,6 +83,9 @@ function decorateActivity(activity) {
     imageUrl: format.resolveImageUrl(share.imageUrl || activity.coverUrl || '')
   }
   data.images = (activity.images || []).map((image) => format.resolveImageUrl(image))
+  const imageCount = data.images.length
+  data.galleryClass =
+    imageCount === 1 ? 'one' : imageCount === 2 ? 'two' : imageCount === 4 ? 'four' : 'many'
   const contact = activity.contact || {}
   data.contactName = activity.contactName || contact.name || ''
   data.contactPhone = activity.contactPhone || contact.phone || ''

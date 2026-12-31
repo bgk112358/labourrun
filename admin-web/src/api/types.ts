@@ -143,6 +143,7 @@ export interface ActivityDetail extends ActivityListItem {
     radius?: number | null
   }
   remindBeforeMinutes: number
+  remindEnabled?: boolean
   share: { title?: string | null; imageUrl?: string | null }
   sort: number
   viewCount: number
@@ -867,4 +868,67 @@ export interface ScriptRoomDetail {
   expiresAt?: string | null
   remainingSeconds?: number
   updatedAt?: string | null
+}
+
+export interface MessageTemplateInfo {
+  code: string
+  name: string
+  templateId: string
+  enabled: boolean
+  effectiveTemplateId: string
+  configured: boolean
+  fields: Record<string, string>
+}
+
+export interface MessageRecipientUser {
+  userId: string
+  displayNames: string[]
+  nickname: string
+  registrationCount: number
+  subscribed: boolean
+}
+
+export interface MessageRecipientSummary {
+  activityId: string
+  sessionId?: string | null
+  statuses: string[]
+  registrationCount: number
+  userCount: number
+  subscribedUserCount: number
+  unsubscribedUserCount: number
+  templateConfigured: boolean
+  users?: MessageRecipientUser[]
+}
+
+export interface MessagePushResult {
+  batchId: string
+  registrationCount: number
+  totalUsers: number
+  successCount: number
+  failedCount: number
+  unsubscribedCount: number
+  templateId: string
+}
+
+export interface MessageRecordItem {
+  id: string
+  activityId?: string | null
+  activityTitle: string
+  sessionId?: string | null
+  messageType: string
+  messageTypeText: string
+  templateCode: string
+  templateId: string
+  status: string
+  statusText: string
+  errorCode?: string | null
+  errorMsg?: string | null
+  createdAt?: string | null
+  sentAt?: string | null
+  operatorName?: string | null
+  user: {
+    id: string
+    nickname?: string | null
+    realName?: string | null
+  }
 }

@@ -80,13 +80,14 @@
 
   <view wx:if="{{activity.images.length}}" class="card section">
     <view class="card-title">活动图集</view>
-    <view class="gallery-grid">
+    <view class="gallery-grid gallery-{{activity.galleryClass}}">
       <image
         wx:for="{{activity.images}}"
         wx:key="*this"
         class="gallery-image"
         src="{{item}}"
-        mode="aspectFit"
+        mode="aspectFill"
+        lazy-load="{{true}}"
         data-index="{{index}}"
         bindtap="previewImage"
       />

@@ -24,6 +24,23 @@
     <view class="activity-arrow">›</view>
   </view>
 
+  <view
+    wx:if="{{registration && canSubscribeReminder && messageConfig && messageConfig.remindConfigured}}"
+    class="remind-card"
+  >
+    <view class="remind-info">
+      <view class="remind-title">活动开始提醒</view>
+      <view class="remind-desc">开启后将在活动开始前 {{remindBeforeMinutes}} 分钟通过微信服务通知提醒你</view>
+      <view wx:if="{{reminderSubscribed}}" class="remind-status">
+        已开启活动提醒{{noticeSubscribed ? '与活动通知' : ''}}
+      </view>
+    </view>
+    <view
+      class="remind-btn {{reminderSubscribed ? 'is-on' : ''}} {{subscribing ? 'disabled' : ''}}"
+      bindtap="subscribeReminder"
+    >{{reminderSubscribed ? '已开启' : '开启提醒'}}</view>
+  </view>
+
   <view class="card section">
     <view class="card-title">报名信息</view>
     <view
