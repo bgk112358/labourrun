@@ -5,6 +5,7 @@ import {
   CircleCheck,
   DataBoard,
   DocumentChecked,
+  Link,
   Memo,
   Notebook,
   Picture,
@@ -39,6 +40,11 @@ const canManageUsers = computed(() => {
 const canManageLottery = computed(() => {
   const permissions = auth.admin?.permissions || []
   return permissions.includes('*') || permissions.includes('lottery:manage')
+})
+
+const canManageRelays = computed(() => {
+  const permissions = auth.admin?.permissions || []
+  return permissions.includes('*') || permissions.includes('relay:manage')
 })
 
 const canViewSurveys = computed(() => {
@@ -120,6 +126,10 @@ function handleCommand(command: string) {
         <el-menu-item v-if="canViewSurveys" index="/surveys">
           <el-icon><DocumentChecked /></el-icon>
           <span>问卷管理</span>
+        </el-menu-item>
+        <el-menu-item v-if="canManageRelays" index="/relays">
+          <el-icon><Link /></el-icon>
+          <span>接龙管理</span>
         </el-menu-item>
         <el-menu-item v-if="canManageContent" index="/content">
           <el-icon><Picture /></el-icon>

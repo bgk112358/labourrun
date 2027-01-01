@@ -6,6 +6,7 @@ let loginPromise = null
 function clearSession() {
   wx.removeStorageSync('token')
   wx.removeStorageSync('user')
+  wx.removeStorageSync('tokenExpiresAt')
   const app = getApp()
   if (app && app.globalData) {
     app.globalData.token = ''
@@ -13,9 +14,13 @@ function clearSession() {
   }
 }
 
-function saveSession(token, user) {
+function saveSession(token, user, expiresIn) {
   wx.setStorageSync('token', token)
   wx.setStorageSync('user', user)
+  const seconds = Number(expiresIn || 0)
+  if (seconds > 0) {
+    wx.setStorageSync('tokenExpiresAt', Date.now() + seconds * 1000)
+  }
   const app = getApp()
   if (app && app.globalData) {
     app.globalData.token = token
@@ -36,7 +41,7 @@ function loginWithWechat() {
         success(loginRes) {
           const body = loginRes.data
           if (body && body.code === 0 && body.data && body.data.token) {
-            saveSession(body.data.token, body.data.user)
+            saveSession(body.data.token, body.data.user, body.data.expiresIn)
             resolve(body.data)
             return
           }
@@ -73,7 +78,7 @@ function doRequest(options, retried) {
       method: options.method || 'GET',
       data: data,
       header: header,
-      timeout: 20000,
+      timeout: options.timeout || 20000,
       success(res) {
         const body = res.data
         if (res.statusCode === 401 || (body && body.code === 40001)) {

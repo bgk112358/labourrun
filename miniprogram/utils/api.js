@@ -337,6 +337,41 @@ function submitSurvey(id, payload) {
   })
 }
 
+
+function getRelays(params) {
+  return request({ url: '/relays', data: params || {} })
+}
+
+function getRelay(id) {
+  return request({ url: '/relays/' + id })
+}
+
+function createRelayEntry(id, payload) {
+  return request({
+    url: '/relays/' + id + '/entries',
+    method: 'POST',
+    data: payload || {},
+    timeout: 35000
+  })
+}
+
+function updateRelayEntry(id, entryId, payload) {
+  return request({
+    url: '/relays/' + id + '/entries/' + entryId,
+    method: 'PUT',
+    data: payload || {},
+    timeout: 35000
+  })
+}
+
+function cancelRelayEntry(id, entryId) {
+  return request({
+    url: '/relays/' + id + '/entries/' + entryId,
+    method: 'DELETE',
+    timeout: 35000
+  })
+}
+
 module.exports = {
   login,
   bindPhone,
@@ -382,5 +417,10 @@ module.exports = {
   getSurveyDetail,
   getMySurveys,
   deleteMySurvey,
-  submitSurvey
+  submitSurvey,
+  getRelays,
+  getRelay,
+  createRelayEntry,
+  updateRelayEntry,
+  cancelRelayEntry
 }

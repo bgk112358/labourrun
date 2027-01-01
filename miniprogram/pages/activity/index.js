@@ -3,7 +3,7 @@ const FEATURE_ENTRIES = [
   { key: 'survey', label: '问卷星', icon: '📝', theme: 'blue' },
   { key: 'music', label: '静心听', icon: '🎵', theme: 'green' },
   { key: 'buzzer', label: '快抢答', icon: '⚡', theme: 'orange', placeholder: true },
-  { key: 'relay', label: '去接龙', icon: '🔗', theme: 'teal', placeholder: true },
+  { key: 'relay', label: '去接龙', icon: '🔗', theme: 'teal' },
   { key: 'personality', label: '测性格', icon: '🔮', theme: 'indigo', placeholder: true },
   { key: 'calendar', label: '单向历', icon: '📅', theme: 'red', placeholder: true },
   { key: 'points', label: '积分商城', icon: '🎁', theme: 'orange', placeholder: true },
@@ -36,6 +36,10 @@ Page({
     }
     if (key === 'music') {
       wx.navigateTo({ url: '/pages/music/index' })
+      return
+    }
+    if (key === 'relay') {
+      wx.navigateTo({ url: '/pages/relay/index' })
       return
     }
     const item = (this.data.features || []).find((row) => row.key === key)

@@ -95,6 +95,12 @@ const router = createRouter({
           meta: { title: '问卷结果' },
         },
         {
+          path: 'relays',
+          name: 'relays',
+          component: () => import('@/pages/Relays.vue'),
+          meta: { title: '接龙管理' },
+        },
+        {
           path: 'scripts',
           name: 'scripts',
           component: () => import('@/pages/Scripts.vue'),

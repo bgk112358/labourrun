@@ -1,0 +1,239 @@
+<nav-bar title="接龙详情" />
+
+<view wx:if="{{loading}}" class="loading-state">加载中...</view>
+
+<view wx:elif="{{error}}" class="empty">
+  <view class="empty-icon">!</view>
+  <text>{{error}}</text>
+  <view class="empty-btn" bindtap="retryLoad">重新加载</view>
+</view>
+
+<view wx:elif="{{relay}}" class="page page-relay-detail">
+  <view class="relay-head-card">
+    <view class="relay-head-top">
+      <view class="relay-head-title">{{relay.title}}</view>
+      <view class="state-tag state-{{relay.statusClass}}">{{relay.statusText}}</view>
+    </view>
+    <view wx:if="{{relay.description}}" class="relay-head-desc">{{relay.description}}</view>
+    <view wx:if="{{relay.remarkExample}}" class="relay-example">
+      <text class="example-label">报名示例：</text>{{relay.remarkExample}}
+    </view>
+    <view class="relay-head-meta">
+      <text>接龙 {{relay.confirmedCount}}/{{relay.capacity > 0 ? relay.capacity : '不限'}} · 候补 {{relay.waitlistCount}} 条</text>
+      <text wx:if="{{relay.activityTime}}">活动签到时间：{{relay.activityTime}}</text>
+    </view>
+  </view>
+
+  <view class="list-section">
+    <view class="list-head">
+      <text class="list-title">接龙名单</text>
+      <text class="list-count">{{relay.confirmedCount}}/{{relay.capacity > 0 ? relay.capacity : '不限'}}</text>
+    </view>
+
+    <view wx:if="{{!confirmedEntries.length}}" class="empty-entries">
+      <view class="empty-entries-icon">🔗</view>
+      <text>还没有人接龙，快来第一个吧</text>
+    </view>
+
+    <view
+      class="entry-card {{item.isMine ? 'mine-card' : ''}} {{editingEntryId === item.id ? 'editing-card' : ''}}"
+      wx:for="{{confirmedEntries}}"
+      wx:key="id"
+    >
+      <view class="entry-order {{item.isMine ? 'mine' : ''}}">{{item.isMine ? '我' : item.orderText}}</view>
+      <view class="entry-main">
+        <view class="entry-row">
+          <view class="entry-user">
+            <view class="entry-user-line">
+              <image
+                wx:if="{{item.avatarUrl}}"
+                class="entry-avatar"
+                src="{{item.avatarUrl}}"
+                mode="aspectFill"
+                lazy-load
+              />
+              <view wx:else class="entry-avatar entry-avatar-text">{{item.avatarText}}</view>
+              <text class="entry-nickname">{{item.nickname}}</text>
+            </view>
+          </view>
+          <view class="entry-remark-wrap">
+            <view wx:if="{{editingEntryId === item.id}}" class="entry-edit" catchtap="noop">
+              <input
+                class="entry-remark-input"
+                value="{{editRemark}}"
+                maxlength="200"
+                placeholder="请输入名字"
+                bindinput="onEditRemarkInput"
+                focus="{{editingEntryId === item.id}}"
+              />
+              <input
+                wx:if="{{relay.phoneRequired}}"
+                class="entry-remark-input entry-phone-input"
+                type="number"
+                maxlength="11"
+                value="{{editPhone}}"
+                placeholder="请输入手机号，手机号会隐藏保护"
+                placeholder-class="sheet-placeholder"
+                bindinput="onEditPhoneInput"
+              />
+            </view>
+            <view
+              wx:else
+              class="entry-remark {{item.isMine && isOpen ? 'entry-remark-mine' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="onEntryTap"
+            >{{item.remark}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{waitlistEntries.length}}" class="list-section waitlist-section">
+    <view class="list-head">
+      <text class="list-title">候补接龙</text>
+      <text class="list-count">{{relay.waitlistCount}} 条 · 有人取消按顺序自动接上</text>
+    </view>
+
+    <view
+      class="entry-card waitlist-card {{item.isMine ? 'mine-card' : ''}} {{editingEntryId === item.id ? 'editing-card' : ''}}"
+      wx:for="{{waitlistEntries}}"
+      wx:key="id"
+    >
+      <view class="entry-order {{item.isMine ? 'mine' : 'waitlist'}}">{{item.isMine ? '我' : item.orderText}}</view>
+      <view class="entry-main">
+        <view class="entry-row">
+          <view class="entry-user">
+            <view class="entry-user-line">
+              <image
+                wx:if="{{item.avatarUrl}}"
+                class="entry-avatar"
+                src="{{item.avatarUrl}}"
+                mode="aspectFill"
+                lazy-load
+              />
+              <view wx:else class="entry-avatar entry-avatar-text">{{item.avatarText}}</view>
+              <text class="entry-nickname">{{item.nickname}}</text>
+            </view>
+            <view class="entry-user-meta">
+              <text class="mine-tag waitlist-tag">候补</text>
+            </view>
+          </view>
+          <view class="entry-remark-wrap">
+            <view wx:if="{{editingEntryId === item.id}}" class="entry-edit" catchtap="noop">
+              <input
+                class="entry-remark-input"
+                value="{{editRemark}}"
+                maxlength="200"
+                placeholder="请输入名字"
+                bindinput="onEditRemarkInput"
+                focus="{{editingEntryId === item.id}}"
+              />
+              <input
+                wx:if="{{relay.phoneRequired}}"
+                class="entry-remark-input entry-phone-input"
+                type="number"
+                maxlength="11"
+                value="{{editPhone}}"
+                placeholder="请输入手机号，手机号会隐藏保护"
+                placeholder-class="sheet-placeholder"
+                bindinput="onEditPhoneInput"
+              />
+            </view>
+            <view
+              wx:else
+              class="entry-remark {{item.isMine && isOpen ? 'entry-remark-mine' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="onEntryTap"
+            >{{item.remark}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <block wx:if="{{isOpen}}">
+      <view wx:if="{{editingEntryId}}" class="edit-bottom-actions">
+        <view class="edit-bottom-btn cancel" bindtap="cancelInlineEdit">取消</view>
+        <view
+          class="edit-bottom-btn save {{submitting ? 'disabled' : ''}}"
+          bindtap="saveInlineEdit"
+        >保存修改</view>
+      </view>
+      <block wx:else>
+        <block wx:if="{{myEntry}}">
+          <view class="bottom-hint mine-hint">
+            你已{{myEntry.status === 'waitlisted' ? '候补接龙' : '接龙'}}，点击自己的名字可修改
+          </view>
+          <view class="mine-actions">
+            <view
+              class="join-btn cancel-btn"
+              bindtap="cancelMyEntry"
+              hover-class="join-btn-hover"
+            >取消接龙</view>
+            <view
+              class="join-btn done"
+              bindtap="onJoinTap"
+              hover-class="join-btn-hover"
+            >{{myEntry.status === 'waitlisted' ? '已候补接龙' : '已接龙'}}</view>
+          </view>
+        </block>
+        <block wx:else>
+          <view wx:if="{{isFull}}" class="bottom-hint">
+            名额已满，提交后进入候补接龙，有人取消将按顺序自动接上
+          </view>
+          <view
+            class="join-btn {{isFull ? 'waitlist' : ''}}"
+            bindtap="onJoinTap"
+            hover-class="join-btn-hover"
+          >{{isFull ? '加入候补' : '我要接龙'}}</view>
+        </block>
+      </block>
+    </block>
+    <view wx:else class="join-btn disabled">接龙已结束</view>
+  </view>
+
+  <view wx:if="{{sheetVisible}}" class="sheet-mask" bindtap="closeSheet">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">{{isFull ? '候补接龙' : '我要接龙'}}</text>
+        <text class="sheet-close" bindtap="closeSheet">×</text>
+      </view>
+      <input
+        class="sheet-input"
+        value="{{remarkInput}}"
+        maxlength="200"
+        placeholder="{{relay.inputPlaceholder}}"
+        placeholder-class="sheet-placeholder"
+        bindinput="onRemarkInput"
+        focus="{{sheetVisible}}"
+      />
+      <input
+        wx:if="{{relay.phoneRequired}}"
+        class="sheet-input sheet-phone-input"
+        type="number"
+        maxlength="11"
+        value="{{phoneInput}}"
+        placeholder="请输入手机号，手机号会隐藏保护"
+        placeholder-class="sheet-placeholder"
+        bindinput="onPhoneInput"
+      />
+      <view class="sheet-actions">
+        <view class="sheet-btn cancel" bindtap="closeSheet">取消</view>
+        <view
+          class="sheet-btn confirm {{submitting ? 'disabled' : ''}}"
+          bindtap="confirmSubmit"
+        >{{isFull ? '提交候补' : '提交接龙'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{submitting}}" class="submit-mask" catchtouchmove="noop" catchtap="noop">
+    <view class="submit-box">
+      <view class="spinner"></view>
+      <text class="submit-text">{{submitText}}</text>
+      <text class="submit-tip">请耐心等待，不要关闭页面</text>
+    </view>
+  </view>
+</view>

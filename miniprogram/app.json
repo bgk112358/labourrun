@@ -14,6 +14,8 @@
     "pages/survey/index",
     "pages/survey/detail",
     "pages/survey/mine",
+    "pages/relay/index",
+    "pages/relay/detail",
     "pages/music/index",
     "pages/activity/detail",
     "pages/registration/form",

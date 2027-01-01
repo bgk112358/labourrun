@@ -27,6 +27,8 @@ import type {
   RegistrationDetail,
   RegistrationListItem,
   RegistrationReport,
+  RelayDetail,
+  RelayListItem,
   ScriptDetail,
   ScriptListItem,
   ScriptPublicRoomSetting,
@@ -552,5 +554,36 @@ export async function getMessageRecords(
     '/messages/records',
     { params },
   )
+  return res.data
+}
+
+export async function getRelays(
+  params: Record<string, unknown>,
+): Promise<{ list: RelayListItem[]; page: number; pageSize: number; total: number }> {
+  const res = await http.get('/relays', { params })
+  return res.data
+}
+
+export async function createRelay(payload: Record<string, unknown>): Promise<RelayListItem> {
+  const res = await http.post<RelayListItem>('/relays', payload)
+  return res.data
+}
+
+export async function getRelay(id: string): Promise<RelayDetail> {
+  const res = await http.get<RelayDetail>(`/relays/${id}`)
+  return res.data
+}
+
+export async function updateRelay(id: string, payload: Record<string, unknown>): Promise<RelayListItem> {
+  const res = await http.put<RelayListItem>(`/relays/${id}`, payload)
+  return res.data
+}
+
+export async function deleteRelay(id: string): Promise<void> {
+  await http.delete(`/relays/${id}`)
+}
+
+export async function deleteRelayEntry(relayId: string, entryId: string): Promise<RelayDetail> {
+  const res = await http.delete<RelayDetail>(`/relays/${relayId}/entries/${entryId}`)
   return res.data
 }

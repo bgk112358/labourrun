@@ -15,6 +15,7 @@ from app.api.admin.endpoints import (
     lottery,
     messages,
     registrations,
+    relays,
     script_rooms,
     script_settings,
     scripts,
@@ -29,6 +30,7 @@ admin_router.include_router(categories.router)
 admin_router.include_router(activities.router)
 admin_router.include_router(activities.sessions_router)
 admin_router.include_router(registrations.router)
+admin_router.include_router(relays.router)
 admin_router.include_router(messages.router)
 admin_router.include_router(checkins.router)
 admin_router.include_router(users.router)

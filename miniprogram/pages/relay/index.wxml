@@ -1,0 +1,52 @@
+<nav-bar title="去接龙" />
+
+<view class="page page-relay">
+  <view class="relay-hero">
+    <view class="hero-bubble b1"></view>
+    <view class="hero-bubble b2"></view>
+    <view class="hero-title">去接龙</view>
+    <view class="hero-sub">写下名字，按顺序接龙</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+
+  <view wx:elif="{{error && !relays.length}}" class="empty">
+    <view class="empty-icon">!</view>
+    <text>{{error}}</text>
+    <view class="empty-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <view wx:elif="{{!relays.length}}" class="empty">
+    <view class="empty-icon">🔗</view>
+    <text>暂无接龙项目</text>
+  </view>
+
+  <view wx:else class="relay-list">
+    <view
+      class="relay-card"
+      wx:for="{{relays}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+      hover-class="card-hover"
+    >
+      <view class="relay-card-head">
+        <view class="relay-title">{{item.title}}</view>
+        <view class="state-tag state-{{item.statusClass}}">{{item.statusText}}</view>
+      </view>
+      <view wx:if="{{item.description}}" class="relay-desc">{{item.description}}</view>
+      <view wx:if="{{item.remarkExample}}" class="relay-example">报名示例：{{item.remarkExample}}</view>
+      <view class="relay-foot">
+        <text class="relay-time">{{item.countText}}{{item.activityTime ? ' · 活动签到时间：' + item.activityTime : ''}}</text>
+        <view class="action-btn {{item.isOpen ? 'primary' : 'muted'}}">
+          {{item.isOpen ? (item.isFull ? '候补' : '去接龙') : '查看'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loadingMore}}" class="loading-more">加载更多...</view>
+  <view wx:if="{{!hasMore && relays.length}}" class="no-more">已经到底啦</view>
+
+  <view class="safe-bottom"></view>
+</view>

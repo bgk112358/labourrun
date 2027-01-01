@@ -932,3 +932,54 @@ export interface MessageRecordItem {
     realName?: string | null
   }
 }
+
+export interface RelayListItem {
+  id: string
+  title: string
+  description?: string | null
+  remarkExample?: string | null
+  visible: boolean
+  status: string
+  isOpen: boolean
+  capacity: number
+  phoneRequired: boolean
+  activityTime?: string | null
+  confirmedCount: number
+  waitlistCount: number
+  entryCount: number
+  isFull: boolean
+  sort: number
+  createdAt?: string | null
+  updatedAt?: string | null
+}
+
+export interface RelayEntryItem {
+  id: string
+  order: number
+  orderText: string
+  seq: number
+  status: string
+  statusText: string
+  userId?: string | null
+  nickname: string
+  avatarUrl?: string | null
+  remark: string
+  phone?: string | null
+  isMine: boolean
+  createdAt?: string | null
+  updatedAt?: string | null
+}
+
+export interface RelayActionResult {
+  entryId?: string
+  status?: string
+  statusText?: string
+  deleted?: boolean
+  promotedCount?: number
+  promotedEntryIds?: string[]
+}
+
+export interface RelayDetail extends RelayListItem {
+  entries: RelayEntryItem[]
+  result?: RelayActionResult
+}

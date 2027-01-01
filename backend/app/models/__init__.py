@@ -8,6 +8,7 @@ from app.models.form import Form, FormField
 from app.models.lottery import LotteryDraw
 from app.models.payment import PaymentOrder
 from app.models.registration import AuditRecord, CheckIn, Registration
+from app.models.relay import RelayEntry, RelayProject
 from app.models.script import (
     Script,
     ScriptAct,
@@ -67,6 +68,8 @@ __all__ = [
     "SurveyQuestion",
     "SurveyResponse",
     "SurveyAnswer",
+    "RelayProject",
+    "RelayEntry",
     "Script",
     "ScriptCharacter",
     "ScriptAct",
