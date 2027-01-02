@@ -3,16 +3,20 @@ import {
   ArrowDown,
   Calendar,
   CircleCheck,
+  Collection,
   DataBoard,
   DocumentChecked,
   Link,
+  MagicStick,
   Memo,
   Notebook,
   Picture,
   Reading,
+  Star,
   Tickets,
   Trophy,
   UserFilled,
+  Van,
 } from '@element-plus/icons-vue'
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -54,6 +58,26 @@ const canViewSurveys = computed(() => {
     permissions.includes('survey:list') ||
     permissions.includes('survey:manage')
   )
+})
+
+const canManageDivination = computed(() => {
+  const permissions = auth.admin?.permissions || []
+  return permissions.includes('*') || permissions.includes('divination:manage')
+})
+
+const canManageEnglish = computed(() => {
+  const permissions = auth.admin?.permissions || []
+  return permissions.includes('*') || permissions.includes('english:manage')
+})
+
+const canManageThinking = computed(() => {
+  const permissions = auth.admin?.permissions || []
+  return permissions.includes('*') || permissions.includes('thinking:manage')
+})
+
+const canManagePersonality = computed(() => {
+  const permissions = auth.admin?.permissions || []
+  return permissions.includes('*') || permissions.includes('personality:manage')
 })
 
 const canManageContent = computed(() => {
@@ -130,6 +154,22 @@ function handleCommand(command: string) {
         <el-menu-item v-if="canManageRelays" index="/relays">
           <el-icon><Link /></el-icon>
           <span>接龙管理</span>
+        </el-menu-item>
+        <el-menu-item v-if="canManageDivination" index="/divination">
+          <el-icon><Star /></el-icon>
+          <span>算什么</span>
+        </el-menu-item>
+        <el-menu-item v-if="canManageEnglish" index="/english">
+          <el-icon><Collection /></el-icon>
+          <span>单向历</span>
+        </el-menu-item>
+        <el-menu-item v-if="canManageThinking" index="/thinking">
+          <el-icon><Van /></el-icon>
+          <span>思维训练</span>
+        </el-menu-item>
+        <el-menu-item v-if="canManagePersonality" index="/personality">
+          <el-icon><MagicStick /></el-icon>
+          <span>性格测试</span>
         </el-menu-item>
         <el-menu-item v-if="canManageContent" index="/content">
           <el-icon><Picture /></el-icon>

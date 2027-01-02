@@ -1,0 +1,57 @@
+<nav-bar title="单向历" />
+
+<view class="page page-english-list">
+  <view class="list-head">
+    <view class="level-badge">{{level}}</view>
+    <view class="head-info">
+      <view class="head-name">{{levelName}}</view>
+      <view class="head-sub">选择一篇开始练习吧</view>
+    </view>
+  </view>
+
+  <view class="type-tabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="type-tab {{currentType === item.key ? 'active' : ''}}"
+      data-type="{{item.key}}"
+      bindtap="switchType"
+    >{{item.label}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <view wx:elif="{{!list.length}}" class="empty-box">
+    <view class="empty-emoji">📭</view>
+    <text>这个难度暂时还没有题目，敬请期待～</text>
+  </view>
+
+  <view wx:else class="passage-list">
+    <view
+      class="passage-card"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="openDetail"
+      hover-class="card-hover"
+    >
+      <view class="passage-top">
+        <text class="passage-title">{{item.title}}</text>
+        <text class="passage-arrow">›</text>
+      </view>
+      <view wx:if="{{item.source}}" class="passage-source">出处：{{item.source}}</view>
+      <view class="passage-meta">
+        <text class="meta-tag">{{item.typeText}}</text>
+        <text class="meta-tag">{{item.questionCount}} 题</text>
+        <text class="meta-tag">{{item.wordCount}} 词</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="list-tip">文章内当前难度的词汇会浅色高亮，点击可看英文解释</view>
+</view>

@@ -1,0 +1,216 @@
+<nav-bar title="占星术" background="#1E1740" color="#FFFFFF" />
+
+<view class="page page-divination-sub">
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <!-- 星盘结果 -->
+  <block wx:elif="{{result}}">
+    <view class="result-head">
+      <view class="result-title">出生星盘</view>
+      <view class="result-birth">
+        {{result.birth.birthDate}} {{result.birth.birthTime}} · {{result.birth.cityName}} · {{result.houseSystemText}}
+      </view>
+      <view wx:if="{{result.question}}" class="result-question">问题：{{result.question}}</view>
+      <view wx:if="{{recordMode}}" class="record-badge">历史记录</view>
+    </view>
+
+    <view class="astro-cards-wrap">
+      <view class="astro-cards">
+        <view
+          class="astro-card-item"
+          wx:for="{{result.bigThreeCards}}"
+          wx:key="key"
+          bindtap="onAstroCardTap"
+        >
+          <view class="astro-flip {{index < revealCount ? 'flipped' : ''}}">
+            <view class="astro-flip-inner">
+              <view class="astro-face astro-back">
+                <view class="astro-back-frame">
+                  <text class="astro-back-star">✦</text>
+                </view>
+              </view>
+              <view class="astro-face astro-front element-{{item.elementClass}}">
+                <view class="astro-planet-label">{{item.planetGlyph}} {{item.label}}</view>
+                <view class="astro-sign-glyph">{{item.signGlyph}}</view>
+                <view class="astro-sign-name">{{item.signName}}</view>
+                <view class="astro-degree">{{item.degree}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{!revealDone}}" class="astro-reveal-tip">轻触卡牌可立即翻开</view>
+    </view>
+
+    <view class="chart-card">
+      <view class="wheel-box">
+        <canvas type="2d" id="natalWheelCanvas" class="wheel-canvas"></canvas>
+      </view>
+      <view class="wheel-legend">
+        <view class="legend-item"><view class="legend-dot good"></view><text>和谐相位</text></view>
+        <view class="legend-item"><view class="legend-dot hard"></view><text>挑战相位</text></view>
+        <text class="legend-note">外环星座 · 内线宫位</text>
+      </view>
+      <view class="summary">{{result.summary}}</view>
+    </view>
+
+    <view class="content-card">
+      <view class="card-title">🌟 行星落座与宫位</view>
+      <view class="planet-item" wx:for="{{result.planets}}" wx:key="code" wx:for-item="p">
+        <view class="planet-head">
+          <view class="planet-medallion element-{{p.elementClass}}">{{p.symbol}}</view>
+          <view class="planet-head-main">
+            <view class="planet-title-row">
+              <text class="planet-name">{{p.name}}</text>
+              <text wx:if="{{p.retrograde}}" class="retro-tag">逆行</text>
+            </view>
+            <view class="planet-pos">{{p.sign.name}} {{p.sign.degreeText}} · 第{{p.house}}宫 {{p.houseName}}</view>
+          </view>
+        </view>
+        <view class="planet-interp">{{p.interpretation}}</view>
+      </view>
+    </view>
+
+    <view class="content-card">
+      <view class="card-title">🔗 主要相位</view>
+      <view wx:if="{{!result.aspects.length}}" class="empty-line">暂未发现主要相位</view>
+      <view class="aspect-item" wx:for="{{result.aspects}}" wx:key="index">
+        <view class="aspect-head">
+          <text class="aspect-name">{{item.point1Name}} {{item.symbol}} {{item.point2Name}}</text>
+          <text class="aspect-tag {{item.nature === '和谐' ? 'good' : item.nature === '挑战' ? 'hard' : ''}}">{{item.aspectName}} · {{item.nature}} · {{item.orb}}°</text>
+        </view>
+        <view class="aspect-desc">{{item.description}}</view>
+      </view>
+    </view>
+
+    <view class="content-card">
+      <view class="card-title">🏛️ 十二宫位</view>
+      <view class="house-grid">
+        <view class="house-item" wx:for="{{result.houses}}" wx:key="house">
+          <view class="house-no">第{{item.house}}宫</view>
+          <view class="house-name">{{item.name}}</view>
+          <view class="house-cusp">{{item.signName}} {{item.degree}}°</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="content-card">
+      <view class="card-title">⚖️ 元素与模式</view>
+      <view class="stats-line">
+        <text class="stats-pill" wx:for="{{result.elementStats}}" wx:key="name">{{item.name}} {{item.count}}</text>
+      </view>
+      <view class="stats-line">
+        <text class="stats-pill" wx:for="{{result.modalityStats}}" wx:key="name">{{item.name}} {{item.count}}</text>
+      </view>
+    </view>
+
+    <view class="result-actions">
+      <view class="ghost-btn" bindtap="newChart">重新排盘</view>
+      <view class="primary-btn" bindtap="goInterpret">解读</view>
+    </view>
+    <view class="poster-wrap">
+      <share-poster
+        bind:generated="onPosterGenerated"
+        badge="算什么 · 占星术"
+        title="出生星盘"
+        subtitle="{{result.birth.birthDate}} {{result.birth.birthTime}} · {{result.birth.cityName}}"
+        lines="{{result.posterLines}}"
+        astro-cards="{{result.posterAstroCards}}"
+      />
+    </view>
+    <view class="synastry-link" bindtap="openSynastry">💞 双人合盘对比 ›</view>
+    <view class="disclaimer">{{result.disclaimer}}</view>
+  </block>
+
+  <!-- 出生信息填写 -->
+  <block wx:else>
+    <view class="section-label">出生日期</view>
+    <picker mode="date" value="{{birthDate}}" start="1900-01-01" end="{{today}}" bindchange="onDateChange">
+      <view class="picker-row">
+        <text>{{birthDate}}</text>
+        <text class="picker-arrow">›</text>
+      </view>
+    </picker>
+
+    <view class="section-label">出生时间（尽量精确到分钟）</view>
+    <picker mode="time" value="{{birthTime}}" bindchange="onTimeChange">
+      <view class="picker-row">
+        <text>{{birthTime}}</text>
+        <text class="picker-arrow">›</text>
+      </view>
+    </picker>
+
+    <view class="section-label">出生城市</view>
+    <view class="picker-row" bindtap="openCityModal">
+      <text wx:if="{{selectedCity}}">{{selectedCity.province}} · {{selectedCity.name}}</text>
+      <text wx:else class="placeholder-text">请选择出生城市</text>
+      <text class="picker-arrow">›</text>
+    </view>
+
+    <view class="section-label">宫位制</view>
+    <view class="system-row">
+      <view
+        class="system-item {{houseSystem === 'placidus' ? 'active' : ''}}"
+        data-system="placidus"
+        bindtap="selectHouseSystem"
+      >普拉西度</view>
+      <view
+        class="system-item {{houseSystem === 'whole' ? 'active' : ''}}"
+        data-system="whole"
+        bindtap="selectHouseSystem"
+      >整宫制</view>
+    </view>
+
+    <view class="section-label">想了解的问题（可选）</view>
+    <textarea
+      class="question-input"
+      value="{{question}}"
+      maxlength="200"
+      placeholder="例如：我近期的事业发展方向？"
+      placeholder-class="input-placeholder"
+      bindinput="onQuestionInput"
+      auto-height
+    ></textarea>
+
+    <view class="primary-btn submit-btn {{submitting ? 'disabled' : ''}}" bindtap="submitChart">
+      {{submitting ? '排盘中...' : '生成出生星盘'}}
+    </view>
+    <view class="synastry-link" bindtap="openSynastry">💞 双人合盘对比 ›</view>
+    <view class="disclaimer">星盘解读仅供文化娱乐与自我探索参考。</view>
+  </block>
+
+  <!-- 城市选择弹层 -->
+  <view wx:if="{{cityModal}}" class="modal-mask" bindtap="closeCityModal">
+    <view class="city-panel" catchtap="noop">
+      <view class="city-head">
+        <text class="city-title">选择出生城市</text>
+        <text class="city-close" bindtap="closeCityModal">×</text>
+      </view>
+      <input
+        class="city-search"
+        value="{{cityKeyword}}"
+        placeholder="搜索城市或省份，如：北京 / 广东"
+        placeholder-class="input-placeholder"
+        bindinput="onCityKeyword"
+      />
+      <scroll-view scroll-y class="city-scroll">
+        <view
+          class="city-item"
+          wx:for="{{cityList}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="selectCity"
+        >
+          <text class="city-name">{{item.name}}</text>
+          <text class="city-province">{{item.province}}</text>
+        </view>
+        <view wx:if="{{!cityList.length}}" class="city-empty">没有找到匹配的城市</view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

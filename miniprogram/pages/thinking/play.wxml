@@ -1,0 +1,110 @@
+<nav-bar title="{{levelText}} · 公车板训练" />
+
+<view wx:if="{{error}}" class="state-box">
+  <view class="state-emoji">🚌</view>
+  <text>{{error}}</text>
+  <view class="state-btn" bindtap="goBack">返回</view>
+</view>
+
+<view wx:else class="page page-play">
+  <block wx:if="{{finished}}">
+    <view class="finish-card">
+      <view class="finish-bus">🚌</view>
+      <view class="finish-title">{{levelText}}训练完成！</view>
+      <view class="finish-stars">⭐ ⭐ ⭐</view>
+      <view class="finish-stats">
+        <view class="finish-stat">
+          <text class="fs-val">{{total}}</text>
+          <text class="fs-label">完成题数</text>
+        </view>
+        <view class="finish-stat">
+          <text class="fs-val">{{firstTryCorrect}}</text>
+          <text class="fs-label">一次答对</text>
+        </view>
+        <view class="finish-stat">
+          <text class="fs-val">{{totalTimeText}}</text>
+          <text class="fs-label">训练用时</text>
+        </view>
+      </view>
+      <view class="finish-note">训练时长已记录，答题内容不会上传保存～</view>
+      <view class="play-btn next" bindtap="restartTraining">再练一次</view>
+      <view class="play-btn ghost" bindtap="goBack">返回选择阶段</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="play-top">
+      <view class="top-info">
+        <text class="top-count">第 {{index + 1}} / {{total}} 题</text>
+        <text class="top-timer">⏱ {{timeText}}</text>
+      </view>
+      <view class="top-track">
+        <view class="top-fill" style="width: {{progressPercent}}%;"></view>
+      </view>
+    </view>
+
+    <view wx:if="{{current}}" class="question-card">
+      <view class="q-tag">{{current.tag}}</view>
+      <view class="q-prompt">{{current.prompt}}</view>
+      <view class="options-title">看清题目，记住正确选项前面的编号</view>
+      <view class="options-grid">
+        <view
+          class="option-item"
+          wx:for="{{options}}"
+          wx:key="*this"
+          wx:for-index="oi"
+        >
+          <view class="option-no">{{oi + 1}}</view>
+          <text class="option-content">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="bus-board">
+      <view class="bus-head">
+        <text class="bus-title">🚌 我的公车板</text>
+        <text class="bus-sub">点数字块放入答案窗</text>
+      </view>
+
+      <view class="bus-window {{checked ? 'checked' : ''}} {{checked && isCorrect ? 'ok' : ''}} {{checked && !isCorrect ? 'bad' : ''}}">
+        <block wx:if="{{!checked}}">
+          <view wx:if="{{selected}}" class="placed-tile">{{selected}}</view>
+          <view wx:else class="window-empty">?</view>
+          <view class="window-text">{{selected ? '已放入 ' + selected + ' 号块' : '还没有放入数字块'}}</view>
+        </block>
+        <block wx:else>
+          <view class="flip-emoji">{{isCorrect ? '🌼' : '🌧️'}}</view>
+          <view class="flip-title">{{isCorrect ? '答对啦！' : '再想想哦～'}}</view>
+          <view class="flip-desc">{{isCorrect ? '翻板花纹完全一致' : '正确的数字块是 ' + correctNumber + ' 号'}}</view>
+        </block>
+      </view>
+
+      <view class="tiles-grid">
+        <view
+          wx:for="{{tiles}}"
+          wx:key="*this"
+          class="num-tile {{selected === item ? 'picked' : ''}} {{checked ? 'locked' : ''}}"
+          data-num="{{item}}"
+          bindtap="onTileTap"
+          hover-class="tile-hover"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="play-actions">
+      <view
+        wx:if="{{!checked}}"
+        class="play-btn check {{selected ? '' : 'disabled'}}"
+        bindtap="onCheckTap"
+      >翻板检查</view>
+      <block wx:else>
+        <view wx:if="{{isCorrect}}" class="play-btn next" bindtap="nextQuestion">
+          {{isLast ? '查看训练结果' : '下一题'}}
+        </view>
+        <view wx:else class="play-btn retry" bindtap="retryQuestion">再试一次</view>
+      </block>
+    </view>
+
+    <view class="play-tip">翻板看看背面的花纹对不对吧～</view>
+  </block>
+</view>

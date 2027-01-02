@@ -35,7 +35,6 @@
         <view class="state-tag state-{{item.statusClass}}">{{item.statusText}}</view>
       </view>
       <view wx:if="{{item.description}}" class="relay-desc">{{item.description}}</view>
-      <view wx:if="{{item.remarkExample}}" class="relay-example">报名示例：{{item.remarkExample}}</view>
       <view class="relay-foot">
         <text class="relay-time">{{item.countText}}{{item.activityTime ? ' · 活动签到时间：' + item.activityTime : ''}}</text>
         <view class="action-btn {{item.isOpen ? 'primary' : 'muted'}}">

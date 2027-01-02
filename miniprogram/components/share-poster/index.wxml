@@ -1,0 +1,27 @@
+<view class="poster-btn" bindtap="generate" hover-class="poster-btn-hover">
+  {{generating ? '生成中...' : '生成分享卡片'}}
+</view>
+<canvas type="2d" id="sharePosterCanvas" class="poster-canvas" style="width: {{canvasW}}px; height: {{canvasH}}px;"></canvas>
+<canvas type="2d" id="shareCoverCanvas" class="poster-canvas" style="width: {{coverW}}px; height: {{coverH}}px;"></canvas>
+
+<view wx:if="{{posterVisible}}" class="poster-mask" bindtap="closePoster">
+  <view class="poster-panel" catchtap="noop">
+    <view class="poster-head">
+      <text class="poster-head-title">分享卡片</text>
+      <text class="poster-close" bindtap="closePoster">×</text>
+    </view>
+    <image
+      class="poster-image"
+      src="{{posterPath}}"
+      mode="widthFix"
+      show-menu-by-longpress
+      bindtap="previewPoster"
+    />
+    <view class="poster-actions">
+      <button class="poster-action share" open-type="share">分享给好友</button>
+      <view class="poster-action save" bindtap="savePoster">保存到相册</view>
+    </view>
+    <view class="poster-tip">长按图片可发送给朋友 / 保存；点击图片可放大预览</view>
+    <view class="poster-tip">分享到朋友圈：点击右上角 ··· 选择「分享到朋友圈」</view>
+  </view>
+</view>

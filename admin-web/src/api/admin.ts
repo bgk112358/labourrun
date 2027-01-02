@@ -15,6 +15,23 @@ import type {
   ContentBanner,
   ContentNotice,
   DashboardStats,
+  DivinationCultureAdminItem,
+  DivinationRecordAdminDetail,
+  DreamEntryAdminItem,
+  FortuneSignAdminItem,
+  DivinationStats,
+  DivinationRecordsResponse,
+  AstroAspectAdminItem,
+  AstroHouseAdminItem,
+  AstroPlanetAdminItem,
+  AstroSignAdminItem,
+  IChingHexagramAdminItem,
+  TarotCardAdminItem,
+  TarotSpreadAdminItem,
+  EnglishPassageDetail,
+  EnglishPassageListItem,
+  EnglishQuestionItem,
+  EnglishVocabItem,
   FormInfo,
   LoginResult,
   LotteryState,
@@ -24,6 +41,10 @@ import type {
   MessageTemplateInfo,
   OperationLogItem,
   PageResult,
+  PersonalityQuestionItem,
+  PersonalityRecordDetail,
+  PersonalityRecordsResponse,
+  PersonalityTypeItem,
   RegistrationDetail,
   RegistrationListItem,
   RegistrationReport,
@@ -39,6 +60,7 @@ import type {
   SurveyListItem,
   SurveyResponseList,
   SurveyStats,
+  ThinkingRecordsResponse,
 } from './types'
 
 export async function login(username: string, password: string): Promise<LoginResult> {
@@ -586,4 +608,274 @@ export async function deleteRelay(id: string): Promise<void> {
 export async function deleteRelayEntry(relayId: string, entryId: string): Promise<RelayDetail> {
   const res = await http.delete<RelayDetail>(`/relays/${relayId}/entries/${entryId}`)
   return res.data
+}
+
+export async function getPersonalityRecords(
+  params: Record<string, unknown>,
+): Promise<PersonalityRecordsResponse> {
+  const res = await http.get<PersonalityRecordsResponse>('/personality/records', { params })
+  return res.data
+}
+
+export async function getPersonalityRecord(id: string): Promise<PersonalityRecordDetail> {
+  const res = await http.get<PersonalityRecordDetail>(`/personality/records/${id}`)
+  return res.data
+}
+
+export async function getPersonalityTypes(): Promise<PersonalityTypeItem[]> {
+  const res = await http.get<{ list: PersonalityTypeItem[] }>('/personality/types')
+  return res.data.list
+}
+
+export async function updatePersonalityType(
+  code: string,
+  payload: Record<string, unknown>,
+): Promise<PersonalityTypeItem> {
+  const res = await http.put<PersonalityTypeItem>(`/personality/types/${code}`, payload)
+  return res.data
+}
+
+export async function getPersonalityQuestions(): Promise<PersonalityQuestionItem[]> {
+  const res = await http.get<{ total: number; list: PersonalityQuestionItem[] }>('/personality/questions')
+  return res.data.list
+}
+
+export async function getThinkingRecords(
+  params: Record<string, unknown>,
+): Promise<ThinkingRecordsResponse> {
+  const res = await http.get<ThinkingRecordsResponse>('/thinking/records', { params })
+  return res.data
+}
+
+export async function getEnglishPassages(
+  params: Record<string, unknown>,
+): Promise<{ list: EnglishPassageListItem[]; page: number; pageSize: number; total: number }> {
+  const res = await http.get('/english/passages', { params })
+  return res.data
+}
+
+export async function getEnglishPassage(id: string): Promise<EnglishPassageDetail> {
+  const res = await http.get<EnglishPassageDetail>(`/english/passages/${id}`)
+  return res.data
+}
+
+export async function createEnglishPassage(payload: Record<string, unknown>): Promise<EnglishPassageDetail> {
+  const res = await http.post<EnglishPassageDetail>('/english/passages', payload)
+  return res.data
+}
+
+export async function updateEnglishPassage(
+  id: string,
+  payload: Record<string, unknown>,
+): Promise<EnglishPassageDetail> {
+  const res = await http.put<EnglishPassageDetail>(`/english/passages/${id}`, payload)
+  return res.data
+}
+
+export async function deleteEnglishPassage(id: string): Promise<void> {
+  await http.delete(`/english/passages/${id}`)
+}
+
+export async function getEnglishVocab(
+  params: Record<string, unknown>,
+): Promise<{ list: EnglishVocabItem[]; page: number; pageSize: number; total: number }> {
+  const res = await http.get('/english/vocab', { params })
+  return res.data
+}
+
+export async function createEnglishVocab(payload: Record<string, unknown>): Promise<EnglishVocabItem> {
+  const res = await http.post<EnglishVocabItem>('/english/vocab', payload)
+  return res.data
+}
+
+export async function updateEnglishVocab(
+  word: string,
+  payload: Record<string, unknown>,
+): Promise<EnglishVocabItem> {
+  const res = await http.put<EnglishVocabItem>(`/english/vocab/${encodeURIComponent(word)}`, payload)
+  return res.data
+}
+
+export async function importEnglishPassages(
+  payload: Record<string, unknown>,
+): Promise<{ imported: number; skipped: number; skippedTitles: string[]; total: number }> {
+  const res = await http.post('/english/passages/import', payload)
+  return res.data
+}
+
+export async function getDivinationRecords(
+  params: Record<string, unknown>,
+): Promise<DivinationRecordsResponse> {
+  const res = await http.get<DivinationRecordsResponse>('/divination/records', { params })
+  return res.data
+}
+
+export async function getDivinationRecord(id: string): Promise<DivinationRecordAdminDetail> {
+  const res = await http.get<DivinationRecordAdminDetail>(`/divination/records/${id}`)
+  return res.data
+}
+
+export async function getAdminTarotCards(): Promise<TarotCardAdminItem[]> {
+  const res = await http.get<{ list: TarotCardAdminItem[] }>('/divination/tarot/cards')
+  return res.data.list
+}
+
+export async function updateAdminTarotCard(
+  cardNo: number,
+  payload: Record<string, unknown>,
+): Promise<TarotCardAdminItem> {
+  const res = await http.put<TarotCardAdminItem>(`/divination/tarot/cards/${cardNo}`, payload)
+  return res.data
+}
+
+export async function getAdminTarotSpreads(): Promise<TarotSpreadAdminItem[]> {
+  const res = await http.get<{ list: TarotSpreadAdminItem[] }>('/divination/tarot/spreads')
+  return res.data.list
+}
+
+export async function saveAdminTarotSpread(
+  code: string,
+  payload: Record<string, unknown>,
+): Promise<TarotSpreadAdminItem> {
+  const res = await http.put<TarotSpreadAdminItem>(`/divination/tarot/spreads/${code}`, payload)
+  return res.data
+}
+
+export async function createAdminTarotSpread(payload: Record<string, unknown>): Promise<TarotSpreadAdminItem> {
+  const res = await http.post<TarotSpreadAdminItem>('/divination/tarot/spreads', payload)
+  return res.data
+}
+
+export async function deleteAdminTarotSpread(code: string): Promise<void> {
+  await http.delete(`/divination/tarot/spreads/${code}`)
+}
+
+export async function getAdminSigns(): Promise<AstroSignAdminItem[]> {
+  const res = await http.get<{ list: AstroSignAdminItem[] }>('/divination/signs')
+  return res.data.list
+}
+
+export async function updateAdminSign(
+  code: string,
+  payload: Record<string, unknown>,
+): Promise<AstroSignAdminItem> {
+  const res = await http.put<AstroSignAdminItem>(`/divination/signs/${code}`, payload)
+  return res.data
+}
+
+export async function getAdminPlanets(): Promise<AstroPlanetAdminItem[]> {
+  const res = await http.get<{ list: AstroPlanetAdminItem[] }>('/divination/planets')
+  return res.data.list
+}
+
+export async function updateAdminPlanet(
+  code: string,
+  payload: Record<string, unknown>,
+): Promise<AstroPlanetAdminItem> {
+  const res = await http.put<AstroPlanetAdminItem>(`/divination/planets/${code}`, payload)
+  return res.data
+}
+
+export async function getAdminHouses(): Promise<AstroHouseAdminItem[]> {
+  const res = await http.get<{ list: AstroHouseAdminItem[] }>('/divination/houses')
+  return res.data.list
+}
+
+export async function updateAdminHouse(
+  houseNo: number,
+  payload: Record<string, unknown>,
+): Promise<AstroHouseAdminItem> {
+  const res = await http.put<AstroHouseAdminItem>(`/divination/houses/${houseNo}`, payload)
+  return res.data
+}
+
+export async function getAdminAspects(): Promise<AstroAspectAdminItem[]> {
+  const res = await http.get<{ list: AstroAspectAdminItem[] }>('/divination/aspects')
+  return res.data.list
+}
+
+export async function updateAdminAspect(
+  code: string,
+  payload: Record<string, unknown>,
+): Promise<AstroAspectAdminItem> {
+  const res = await http.put<AstroAspectAdminItem>(`/divination/aspects/${code}`, payload)
+  return res.data
+}
+
+export async function getAdminHexagrams(): Promise<IChingHexagramAdminItem[]> {
+  const res = await http.get<{ list: IChingHexagramAdminItem[] }>('/divination/hexagrams')
+  return res.data.list
+}
+
+export async function updateAdminHexagram(
+  seq: number,
+  payload: Record<string, unknown>,
+): Promise<IChingHexagramAdminItem> {
+  const res = await http.put<IChingHexagramAdminItem>(`/divination/hexagrams/${seq}`, payload)
+  return res.data
+}
+
+export async function getDivinationStats(): Promise<DivinationStats> {
+  const res = await http.get<DivinationStats>('/divination/stats')
+  return res.data
+}
+
+export async function getAdminCulture(): Promise<DivinationCultureAdminItem[]> {
+  const res = await http.get<{ list: DivinationCultureAdminItem[] }>('/divination/culture')
+  return res.data.list
+}
+
+export async function createAdminCulture(payload: Record<string, unknown>): Promise<DivinationCultureAdminItem> {
+  const res = await http.post<DivinationCultureAdminItem>('/divination/culture', payload)
+  return res.data
+}
+
+export async function updateAdminCulture(
+  id: string,
+  payload: Record<string, unknown>,
+): Promise<DivinationCultureAdminItem> {
+  const res = await http.put<DivinationCultureAdminItem>(`/divination/culture/${id}`, payload)
+  return res.data
+}
+
+export async function deleteAdminCulture(id: string): Promise<void> {
+  await http.delete(`/divination/culture/${id}`)
+}
+
+
+export async function getAdminFortuneSigns(): Promise<FortuneSignAdminItem[]> {
+  const res = await http.get<{ list: FortuneSignAdminItem[] }>('/divination/fortune/signs')
+  return res.data.list
+}
+
+export async function updateAdminFortuneSign(
+  signNo: number,
+  payload: Record<string, unknown>,
+): Promise<FortuneSignAdminItem> {
+  const res = await http.put<FortuneSignAdminItem>(`/divination/fortune/signs/${signNo}`, payload)
+  return res.data
+}
+
+export async function getAdminDreamEntries(): Promise<DreamEntryAdminItem[]> {
+  const res = await http.get<{ list: DreamEntryAdminItem[] }>('/divination/dream/entries')
+  return res.data.list
+}
+
+export async function createAdminDreamEntry(
+  payload: Record<string, unknown>,
+): Promise<DreamEntryAdminItem> {
+  const res = await http.post<DreamEntryAdminItem>('/divination/dream/entries', payload)
+  return res.data
+}
+
+export async function updateAdminDreamEntry(
+  id: string,
+  payload: Record<string, unknown>,
+): Promise<DreamEntryAdminItem> {
+  const res = await http.put<DreamEntryAdminItem>(`/divination/dream/entries/${id}`, payload)
+  return res.data
+}
+
+export async function deleteAdminDreamEntry(id: string): Promise<void> {
+  await http.delete(`/divination/dream/entries/${id}`)
 }

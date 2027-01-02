@@ -1,0 +1,199 @@
+<nav-bar title="周易" background="#1E1740" color="#FFFFFF" />
+
+<view class="page page-divination-sub">
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <block wx:elif="{{result}}">
+    <view class="result-head">
+      <view class="result-method">{{result.methodText}}{{recordMode ? ' · 历史记录' : ''}}</view>
+      <view wx:if="{{result.question}}" class="result-question">问题：{{result.question}}</view>
+    </view>
+
+    <view class="hex-board count-{{result.hexCards.length}}">
+      <view
+        class="hex-card-item"
+        wx:for="{{result.hexCards}}"
+        wx:key="key"
+        bindtap="onHexCardTap"
+      >
+        <view class="hex-flip {{index < revealCount ? 'flipped' : ''}}">
+          <view class="hex-flip-inner">
+            <view class="hex-face hex-back">
+              <view class="hex-back-frame">
+                <text class="hex-back-symbol">☯</text>
+              </view>
+            </view>
+            <view class="hex-face hex-front">
+              <view class="hex-front-head">
+                <text class="hex-card-label">{{item.label}}</text>
+                <text class="hex-card-symbol">{{item.symbol}}</text>
+              </view>
+              <view class="hex-yao-list">
+                <view
+                  class="hex-yao-row"
+                  wx:for="{{item.lines}}"
+                  wx:for-item="yao"
+                  wx:key="position"
+                >
+                  <view class="yao-side"></view>
+                  <view class="hex-yao {{yao.yinYang === 'yang' ? 'yang' : 'yin'}} {{yao.moving ? 'moving' : ''}}">
+                    <view wx:if="{{yao.yinYang === 'yang'}}" class="yao-bar full"></view>
+                    <block wx:else>
+                      <view class="yao-bar half"></view>
+                      <view class="yao-bar half"></view>
+                    </block>
+                  </view>
+                  <text class="yao-mark {{yao.moving ? 'show' : ''}}">{{yao.moving ? (yao.yinYang === 'yang' ? '○' : '×') : ''}}</text>
+                </view>
+              </view>
+              <view class="hex-card-name">{{item.name}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!revealDone}}" class="reveal-tip">轻触卦牌可立即翻开</view>
+
+    <block wx:if="{{revealDone}}">
+    <view class="hex-card">
+      <view class="hex-head">
+        <text class="hex-symbol">{{result.original.symbol}}</text>
+        <view class="hex-head-main">
+          <view class="hex-name">本卦 · {{result.original.fullName}}</view>
+          <view class="hex-keywords">{{result.original.keywords}}</view>
+        </view>
+      </view>
+      <view class="hex-sub">上{{result.original.upperTrigram}}下{{result.original.lowerTrigram}}</view>
+      <view class="hex-text">{{result.original.interpretation}}</view>
+      <view class="hex-advice">建议：{{result.original.advice}}</view>
+    </view>
+
+    <view wx:if="{{result.changed}}" class="hex-card changed">
+      <view class="hex-head">
+        <text class="hex-symbol">{{result.changed.symbol}}</text>
+        <view class="hex-head-main">
+          <view class="hex-name">变卦 · {{result.changed.fullName}}</view>
+          <view class="hex-keywords">{{result.changed.keywords}}</view>
+        </view>
+      </view>
+      <view class="hex-text">{{result.changed.interpretation}}</view>
+      <view class="hex-advice">建议：{{result.changed.advice}}</view>
+    </view>
+
+    <view wx:if="{{result.movingLines.length}}" class="moving-tip">
+      动爻：第 {{result.movingText}} 爻（自下而上计数）
+    </view>
+
+    <view class="result-actions">
+      <view class="ghost-btn" bindtap="castAgain">重新起卦</view>
+      <view class="primary-btn" bindtap="goInterpret">解读</view>
+    </view>
+    <view class="poster-wrap">
+      <share-poster
+        bind:generated="onPosterGenerated"
+        badge="算什么 · 周易"
+        title="{{result.original.fullName}}"
+        subtitle="{{result.question || '诚心起卦 · 观其变化'}}"
+        lines="{{result.posterLines}}"
+        hexagrams="{{result.posterHexagrams}}"
+      />
+    </view>
+    <view class="library-link" bindtap="openLibrary">浏览六十四卦百科 ›</view>
+    </block>
+  </block>
+
+  <block wx:else>
+    <view class="section-label">选择起卦方式</view>
+    <view class="method-row">
+      <view
+        class="method-item {{method === 'coins' ? 'active' : ''}}"
+        data-method="coins"
+        bindtap="selectMethod"
+      >
+        <view class="method-icon">🪙</view>
+        <view class="method-name">铜钱起卦</view>
+        <view class="method-desc">三枚铜钱掷六次</view>
+      </view>
+      <view
+        class="method-item {{method === 'time' ? 'active' : ''}}"
+        data-method="time"
+        bindtap="selectMethod"
+      >
+        <view class="method-icon">⏳</view>
+        <view class="method-name">时间起卦</view>
+        <view class="method-desc">以当下时刻成卦</view>
+      </view>
+    </view>
+
+    <view class="section-label">写下你想问的事（可选）</view>
+    <textarea
+      class="question-input"
+      value="{{question}}"
+      maxlength="200"
+      placeholder="静下心来，写下此刻的困惑或期待"
+      placeholder-class="input-placeholder"
+      bindinput="onQuestionInput"
+      auto-height
+    ></textarea>
+
+    <view class="primary-btn cast-btn {{casting ? 'disabled' : ''}}" bindtap="castHexagram">
+      {{casting ? '起卦中...' : '开始起卦'}}
+    </view>
+    <view class="library-link" bindtap="openLibrary">浏览六十四卦百科 ›</view>
+    <view class="disclaimer">卦象解读仅供文化学习与自我探索参考。</view>
+
+    <view wx:if="{{casting}}" class="casting-mask">
+      <view class="casting-card">
+        <text class="casting-symbol">☯</text>
+      </view>
+      <view class="casting-text">诚心起卦中...</view>
+    </view>
+  </block>
+
+  <view wx:if="{{libraryVisible}}" class="modal-mask" bindtap="closeLibrary">
+    <view class="library-panel" catchtap="noop">
+      <view class="library-head">
+        <text class="library-title">{{librarySelected ? '卦象详情' : '六十四卦百科'}}</text>
+        <text class="library-close" bindtap="closeLibrary">×</text>
+      </view>
+      <scroll-view wx:if="{{!librarySelected}}" scroll-y class="library-scroll">
+        <view
+          class="library-item"
+          wx:for="{{hexagrams}}"
+          wx:key="seq"
+          data-seq="{{item.seq}}"
+          bindtap="selectLibraryHex"
+        >
+          <text class="library-symbol">{{item.symbol}}</text>
+          <view class="library-main">
+            <view class="library-name">{{item.seq}}. {{item.fullName}}</view>
+            <view class="library-keywords">{{item.keywords}}</view>
+          </view>
+          <text class="library-arrow">›</text>
+        </view>
+      </scroll-view>
+      <scroll-view wx:else scroll-y class="library-scroll">
+        <view class="hex-detail">
+          <view class="hex-detail-top">
+            <text class="hex-detail-symbol">{{librarySelected.symbol}}</text>
+            <view>
+              <view class="hex-detail-name">{{librarySelected.fullName}}</view>
+              <view class="hex-detail-sub">第 {{librarySelected.seq}} 卦 · 上{{librarySelected.upperTrigram}}下{{librarySelected.lowerTrigram}}</view>
+            </view>
+          </view>
+          <view class="hex-detail-keywords">{{librarySelected.keywords}}</view>
+          <view class="hex-detail-title">卦意解读</view>
+          <view class="hex-detail-text">{{librarySelected.interpretation}}</view>
+          <view class="hex-detail-title">建议</view>
+          <view class="hex-detail-text">{{librarySelected.advice}}</view>
+          <view class="ghost-btn back-btn" bindtap="backLibraryList">返回列表</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

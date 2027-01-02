@@ -1,0 +1,64 @@
+<nav-bar title="测性格" />
+
+<view class="page page-personality">
+  <view class="hero-card">
+    <view class="bubble b1"></view>
+    <view class="bubble b2"></view>
+    <view class="bubble b3"></view>
+    <view class="hero-bear">🐻</view>
+    <view class="hero-title">测测你的性格小宇宙</view>
+    <view class="hero-sub">93 道轻松二选一，遇见更真实的自己</view>
+    <view class="hero-tags">
+      <text class="hero-pill">93 题完整版</text>
+      <text class="hero-pill">约 5 分钟</text>
+      <text class="hero-pill">温暖解读</text>
+    </view>
+
+    <view wx:if="{{hasProgress}}" class="resume-box">
+      <view class="resume-text">上次答到第 {{progressIndex}} / {{total}} 题，要继续吗？</view>
+      <view class="btn primary" bindtap="continueTest">继续上次答题</view>
+      <view class="btn ghost" bindtap="startTest">重新开始</view>
+    </view>
+    <view wx:else class="btn primary" bindtap="startTest">
+      <text class="btn-emoji">🌷</text>
+      <text>开始测试</text>
+    </view>
+    <view class="hero-note">题库为开源非官方测试，仅供自我探索和娱乐参考</view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-emoji">🌸</text>
+    <text class="section-title">我的测试记录</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="records-tip">正在整理你的小报告...</view>
+
+  <view wx:elif="{{!records.length}}" class="empty-records">
+    <view class="empty-emoji">🍪</view>
+    <text>还没有测试记录，快来测一测吧～</text>
+  </view>
+
+  <view
+    wx:for="{{records}}"
+    wx:key="id"
+    class="record-card"
+    data-id="{{item.id}}"
+    bindtap="openResult"
+    hover-class="card-hover"
+  >
+    <view class="record-emoji">{{item.typeEmoji}}</view>
+    <view class="record-main">
+      <view class="record-title">
+        <text class="record-code">{{item.typeCode}}</text>
+        <text class="record-name">{{item.typeName}}</text>
+      </view>
+      <view class="record-summary">{{item.summary}}</view>
+      <view class="record-time">{{item.timeText}}</view>
+    </view>
+    <view class="record-arrow">›</view>
+  </view>
+
+  <view class="footer-note">
+    非官方性格测试，仅供自我探索与娱乐参考 · 题库来源 MIT 开源项目
+  </view>
+</view>

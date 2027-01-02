@@ -1,0 +1,165 @@
+<nav-bar title="塔罗牌" background="#1E1740" color="#FFFFFF" />
+
+<view class="page page-divination-sub">
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <!-- 抽牌结果 -->
+  <block wx:elif="{{result}}">
+    <view class="result-head">
+      <view class="result-spread">{{result.spreadName}}</view>
+      <view wx:if="{{result.spreadDescription}}" class="result-desc">{{result.spreadDescription}}</view>
+      <view wx:if="{{result.question}}" class="result-question">问题：{{result.question}}</view>
+      <view wx:if="{{recordMode}}" class="record-badge">历史记录</view>
+    </view>
+
+    <view class="tableau-wrap">
+      <view class="tableau tableau-{{result.cards.length > 5 ? 'many' : result.cards.length}}">
+        <view
+          class="tableau-item"
+          wx:for="{{result.cards}}"
+          wx:key="cardNo"
+          wx:for-item="card"
+          data-index="{{index}}"
+          bindtap="onCardTap"
+        >
+          <view class="flip-card {{index < revealCount ? 'flipped' : ''}}">
+            <view class="flip-inner">
+              <view class="flip-face flip-back">
+                <view class="back-frame">
+                  <text class="back-star">✦</text>
+                </view>
+              </view>
+              <view class="flip-face flip-front">
+                <image
+                  class="card-face-img {{card.orientation === 'reversed' ? 'reversed' : ''}}"
+                  src="{{card.image}}"
+                  mode="aspectFit"
+                />
+              </view>
+            </view>
+          </view>
+          <view class="tableau-pos">{{card.position}}</view>
+          <view class="tableau-ori {{card.orientation === 'reversed' ? 'reversed' : ''}}">{{card.orientationText}}</view>
+        </view>
+      </view>
+      <view wx:if="{{!revealDone}}" class="reveal-tip">轻触任意牌面可立即翻开</view>
+    </view>
+
+    <block wx:if="{{revealDone}}">
+      <view class="tarot-list">
+        <view class="tarot-card" wx:for="{{result.cards}}" wx:key="cardNo" wx:for-item="card">
+          <view class="detail-thumb" data-index="{{index}}" bindtap="openZoom">
+            <image
+              class="detail-thumb-img {{card.orientation === 'reversed' ? 'reversed' : ''}}"
+              src="{{card.image}}"
+              mode="aspectFit"
+            />
+          </view>
+          <view class="detail-main">
+            <view class="card-top">
+              <view class="card-pos">{{card.position}}</view>
+              <view class="card-orientation {{card.orientation === 'reversed' ? 'reversed' : ''}}">{{card.orientationText}}</view>
+            </view>
+            <view class="card-name-row">
+              <text class="card-name">{{card.nameCn}}</text>
+              <text class="card-en">{{card.nameEn}}</text>
+            </view>
+            <view class="card-keywords">{{card.keywords}}</view>
+            <view class="card-meaning">{{card.meaning}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="result-actions">
+        <view class="ghost-btn" bindtap="drawAgain">再抽一次</view>
+        <view class="primary-btn" bindtap="goInterpret">解读</view>
+      </view>
+      <view class="poster-wrap">
+        <share-poster
+          bind:generated="onPosterGenerated"
+          badge="算什么 · 塔罗牌"
+          title="{{result.spreadName}}"
+          subtitle="{{result.question || result.spreadDescription}}"
+          lines="{{posterLines}}"
+          cards="{{posterCards}}"
+        />
+      </view>
+      <view class="disclaimer">{{result.disclaimer || '抽牌结果仅供文化娱乐与自我探索参考。'}}</view>
+    </block>
+  </block>
+
+  <!-- 选择牌阵与抽牌 -->
+  <block wx:else>
+    <view class="section-label">选择牌阵</view>
+    <view class="spread-list">
+      <view
+        class="spread-item {{selectedCode === item.code ? 'active' : ''}}"
+        wx:for="{{spreads}}"
+        wx:key="code"
+        data-code="{{item.code}}"
+        bindtap="selectSpread"
+      >
+        <view class="spread-main">
+          <view class="spread-name">{{item.name}}</view>
+          <view class="spread-desc">{{item.description}}</view>
+          <view class="spread-positions">{{item.positionsText}}</view>
+        </view>
+        <view class="spread-count">{{item.cardCount}} 张</view>
+      </view>
+    </view>
+
+    <view class="section-label">静心写下你的问题（可选）</view>
+    <textarea
+      class="question-input"
+      value="{{question}}"
+      maxlength="200"
+      placeholder="例如：这段时间我需要注意什么？"
+      placeholder-class="input-placeholder"
+      bindinput="onQuestionInput"
+      auto-height
+    ></textarea>
+
+    <view class="primary-btn draw-btn {{drawing ? 'disabled' : ''}}" bindtap="drawCards">
+      {{drawing ? '洗牌抽牌中...' : '开始抽牌'}}
+    </view>
+
+    <view class="disclaimer">抽牌结果仅供文化娱乐与自我探索参考。</view>
+
+    <view wx:if="{{drawing}}" class="shuffle-mask">
+      <view class="shuffle-deck">
+        <view class="shuffle-card sc1">
+          <view class="back-frame"><text class="back-star">✦</text></view>
+        </view>
+        <view class="shuffle-card sc2">
+          <view class="back-frame"><text class="back-star">✦</text></view>
+        </view>
+        <view class="shuffle-card sc3">
+          <view class="back-frame"><text class="back-star">✦</text></view>
+        </view>
+      </view>
+      <view class="shuffle-text">静心洗牌中...</view>
+    </view>
+  </block>
+
+  <!-- 牌面大图预览 -->
+  <view wx:if="{{zoomVisible && zoomCard}}" class="zoom-mask" bindtap="closeZoom">
+    <view class="zoom-panel" catchtap="noop">
+      <view class="zoom-card-frame">
+        <image
+          class="zoom-img {{zoomCard.orientation === 'reversed' ? 'reversed' : ''}}"
+          src="{{zoomCard.image}}"
+          mode="widthFix"
+        />
+      </view>
+      <view class="zoom-name">{{zoomCard.nameCn}} · {{zoomCard.orientationText}}</view>
+      <view class="zoom-sub">{{zoomCard.nameEn}}<text wx:if="{{zoomCard.position}}"> · {{zoomCard.position}}</text></view>
+      <view wx:if="{{zoomCard.keyword}}" class="zoom-keyword">{{zoomCard.keyword}}</view>
+      <view class="zoom-tip">轻触空白处关闭</view>
+    </view>
+  </view>
+</view>

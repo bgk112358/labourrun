@@ -1,0 +1,66 @@
+<nav-bar title="算什么" background="#1E1740" color="#FFFFFF" />
+
+<view class="page page-divination">
+  <view class="hero">
+    <view class="star s1">✦</view>
+    <view class="star s2">✧</view>
+    <view class="star s3">✦</view>
+    <view class="moon">🌙</view>
+    <view class="hero-title">算什么</view>
+    <view class="hero-sub">东西方文化中的自我探索与趣味指引</view>
+  </view>
+
+  <view class="module-grid">
+    <view
+      class="module-card"
+      wx:for="{{modules}}"
+      wx:key="key"
+      data-url="{{item.url}}"
+      bindtap="openModule"
+      hover-class="card-hover"
+    >
+      <view class="module-icon">{{item.icon}}</view>
+      <view class="module-name">{{item.name}}</view>
+      <view class="module-desc">{{item.desc}}</view>
+      <view class="module-enter">进入 ›</view>
+    </view>
+  </view>
+
+  <view class="records-entry" bindtap="openRecords" hover-class="card-hover">
+    <text class="records-icon">📜</text>
+    <view class="records-text">
+      <view class="records-title">我的记录</view>
+      <view class="records-sub">塔罗 / 占星 / 周易 / 解签 / 解梦，每类保留最新 10 条记录</view>
+    </view>
+    <text class="records-arrow">›</text>
+  </view>
+
+  <view wx:if="{{cultureList.length}}" class="culture-section">
+    <view class="culture-head">
+      <text class="culture-emoji">🌏</text>
+      <text class="culture-title">东西方文化对照</text>
+      <text class="culture-sub">小览 · 不混算</text>
+    </view>
+    <view
+      class="culture-card"
+      wx:for="{{cultureList}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="toggleCulture"
+    >
+      <view class="culture-card-head">
+        <text class="culture-tag">{{item.category}}</text>
+        <text class="culture-card-title">{{item.title}}</text>
+        <text class="culture-arrow">{{expandedCultureId === item.id ? '⌃' : '⌄'}}</text>
+      </view>
+      <view wx:if="{{item.subtitle}}" class="culture-card-sub">{{item.subtitle}}</view>
+      <view wx:if="{{expandedCultureId === item.id}}" class="culture-content">{{item.content}}</view>
+    </view>
+  </view>
+
+  <view class="notice">
+    <view class="notice-title">温馨提示</view>
+    <view class="notice-line">本功能内容仅供文化娱乐与自我探索参考，不构成医疗、投资、法律或人生决策建议。</view>
+    <view class="notice-line">请以理性、积极的心态看待每一次解读。</view>
+  </view>
+</view>

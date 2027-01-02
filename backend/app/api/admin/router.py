@@ -9,17 +9,21 @@ from app.api.admin.endpoints import (
     checkins,
     content,
     dashboard,
+    divination,
+    english,
     files,
     forms,
     logs,
     lottery,
     messages,
+    personality,
     registrations,
     relays,
     script_rooms,
     script_settings,
     scripts,
     surveys,
+    thinking,
     users,
 )
 
@@ -31,6 +35,10 @@ admin_router.include_router(activities.router)
 admin_router.include_router(activities.sessions_router)
 admin_router.include_router(registrations.router)
 admin_router.include_router(relays.router)
+admin_router.include_router(personality.router)
+admin_router.include_router(thinking.router)
+admin_router.include_router(english.router)
+admin_router.include_router(divination.router)
 admin_router.include_router(messages.router)
 admin_router.include_router(checkins.router)
 admin_router.include_router(users.router)

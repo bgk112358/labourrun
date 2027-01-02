@@ -1,0 +1,145 @@
+page {
+  background: #1B1537;
+}
+
+.page-divination-sub {
+  min-height: 100vh;
+  padding: 20rpx 30rpx calc(50rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #1B1537 0%, #241A46 60%, #1E1638 100%);
+  box-sizing: border-box;
+  color: #F5F0FF;
+}
+
+.tabs {
+  display: flex;
+  gap: 10rpx;
+  margin-bottom: 20rpx;
+}
+.tab-item {
+  flex: 1;
+  min-width: 0;
+  height: 72rpx;
+  line-height: 72rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, .07);
+  border: 2rpx solid rgba(255, 255, 255, .1);
+  text-align: center;
+  font-size: 24rpx;
+  color: #CBBBE9;
+  white-space: nowrap;
+}
+.tab-item.active {
+  background: rgba(246, 201, 107, .18);
+  border-color: #F0C66F;
+  color: #F6D58E;
+  font-weight: 700;
+}
+
+.state-box,
+.empty-box {
+  padding: 100rpx 0;
+  text-align: center;
+  color: #B4A8D6;
+  font-size: 25rpx;
+}
+.empty-icon {
+  font-size: 56rpx;
+  margin-bottom: 12rpx;
+}
+.state-btn {
+  margin: 24rpx auto 0;
+  width: 220rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #F4C66B, #E8A84C);
+  color: #2B1B3D;
+  font-size: 25rpx;
+  font-weight: 700;
+}
+
+.record-card {
+  margin-bottom: 18rpx;
+  padding: 24rpx 24rpx 18rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, .08);
+  border: 2rpx solid rgba(255, 255, 255, .12);
+}
+.record-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14rpx;
+}
+.record-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #FFF9EC;
+  line-height: 1.45;
+}
+.record-delete {
+  flex: none;
+  padding: 4rpx 10rpx;
+  font-size: 22rpx;
+  color: #E7A7B8;
+}
+.record-question {
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  color: #CBBBE9;
+  line-height: 1.5;
+}
+.record-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+.record-thumb {
+  width: 74rpx;
+  height: 124rpx;
+  flex: none;
+  border-radius: 6rpx;
+  background: #120D28;
+  border: 1rpx solid rgba(246, 201, 107, .45);
+  box-sizing: border-box;
+}
+.record-thumb.reversed {
+  transform: rotate(180deg);
+}
+.record-summary {
+  margin-top: 10rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 14rpx;
+  background: rgba(0, 0, 0, .16);
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #E1D8F7;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.record-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+}
+.record-time {
+  font-size: 20rpx;
+  color: #8E82B2;
+}
+.record-enter {
+  font-size: 22rpx;
+  color: #F0C66F;
+}
+.disclaimer {
+  margin-top: 30rpx;
+  text-align: center;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: #8E82B2;
+}

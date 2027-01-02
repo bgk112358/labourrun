@@ -1,0 +1,69 @@
+<nav-bar title="性格小测试" />
+
+<view wx:if="{{loading}}" class="state-box">
+  <view class="state-emoji">🌸</view>
+  <text>正在准备题目...</text>
+</view>
+
+<view wx:elif="{{error}}" class="state-box">
+  <view class="state-emoji">🌧️</view>
+  <text>{{error}}</text>
+  <view class="state-btn" bindtap="retryLoad">重新加载</view>
+</view>
+
+<view wx:else class="page page-quiz">
+  <view class="quiz-top">
+    <view class="progress-info">
+      <text class="q-count">第 {{progressNum}} / {{total}} 题</text>
+      <text class="q-percent">{{percent}}%</text>
+    </view>
+    <view class="progress-track">
+      <view class="progress-fill" style="width: {{percent}}%;"></view>
+    </view>
+  </view>
+
+  <view wx:if="{{current}}" class="question-card">
+    <view class="q-deco-left">🌼</view>
+    <view class="q-deco-right">✨</view>
+    <view class="q-number">Q{{current.seq}}</view>
+    <view class="q-text">{{current.question}}</view>
+
+    <view class="options">
+      <view
+        class="option-card {{selected === 'A' ? 'selected' : ''}}"
+        data-answer="A"
+        bindtap="onOptionTap"
+        hover-class="option-hover"
+      >
+        <view class="option-badge">A</view>
+        <text class="option-text">{{current.optionA}}</text>
+        <view class="option-check">{{selected === 'A' ? '✓' : ''}}</view>
+      </view>
+      <view
+        class="option-card {{selected === 'B' ? 'selected' : ''}}"
+        data-answer="B"
+        bindtap="onOptionTap"
+        hover-class="option-hover"
+      >
+        <view class="option-badge b">B</view>
+        <text class="option-text">{{current.optionB}}</text>
+        <view class="option-check">{{selected === 'B' ? '✓' : ''}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="quiz-actions">
+    <view class="action-btn prev {{index === 0 ? 'disabled' : ''}}" bindtap="prevQuestion">上一题</view>
+    <view wx:if="{{allAnswered}}" class="action-btn submit" bindtap="submitAnswers">提交并查看结果</view>
+  </view>
+
+  <view class="quiz-tip">跟随第一感觉，选择更像你的那个选项就好啦～</view>
+
+  <view wx:if="{{submitting}}" class="submit-mask">
+    <view class="submit-box">
+      <view class="spinner"></view>
+      <text class="submit-text">{{submitText}}</text>
+      <text class="submit-tip">正在把答案变成你的专属小报告</text>
+    </view>
+  </view>
+</view>

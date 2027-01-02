@@ -983,3 +983,346 @@ export interface RelayDetail extends RelayListItem {
   entries: RelayEntryItem[]
   result?: RelayActionResult
 }
+
+export interface PersonalityDistributionItem {
+  typeCode: string
+  typeName: string
+  emoji?: string
+  count: number
+}
+
+export interface PersonalityRecordItem {
+  id: string
+  userId: string
+  nickname: string
+  realName?: string | null
+  phone?: string | null
+  typeCode: string
+  typeName: string
+  typeEmoji?: string
+  summary?: string | null
+  durationSeconds?: number | null
+  completedAt?: string | null
+}
+
+export interface PersonalityRecordsResponse {
+  list: PersonalityRecordItem[]
+  page: number
+  pageSize: number
+  total: number
+  stats: {
+    totalResults: number
+    totalUsers: number
+    distribution: PersonalityDistributionItem[]
+    topType?: PersonalityDistributionItem | null
+  }
+}
+
+export interface PersonalityDimension {
+  key: string
+  left: string
+  leftName: string
+  right: string
+  rightName: string
+  leftCount: number
+  rightCount: number
+  leftPercent: number
+  rightPercent: number
+  preferred: string
+  preferredPercent: number
+  total: number
+  strength: string
+}
+
+export interface PersonalityResultDetail {
+  id: string
+  typeCode: string
+  typeName: string
+  typeEmoji?: string
+  summary?: string | null
+  description?: string | null
+  traits?: string | null
+  strengths?: string | null
+  growth?: string | null
+  workStyle?: string | null
+  relations?: string | null
+  careers?: string | null
+  dimensions: PersonalityDimension[]
+  completedAt?: string | null
+  durationSeconds?: number | null
+}
+
+export interface PersonalityAnswerDetail {
+  questionId: string
+  seq: number
+  question: string
+  answer: string
+  answerText: string
+  dimension: string
+}
+
+export interface PersonalityRecordDetail {
+  record: PersonalityRecordItem
+  result: PersonalityResultDetail
+  answers: PersonalityAnswerDetail[]
+}
+
+export interface PersonalityTypeItem {
+  code: string
+  name: string
+  emoji?: string
+  summary?: string | null
+  description?: string | null
+  traits?: string | null
+  strengths?: string | null
+  growth?: string | null
+  workStyle?: string | null
+  relations?: string | null
+  careers?: string | null
+  updatedAt?: string | null
+}
+
+export interface PersonalityQuestionItem {
+  id: string
+  seq: number
+  question: string
+  optionA: string
+  optionB: string
+}
+
+export interface ThinkingTrainingRecordItem {
+  id: string
+  userId: string
+  nickname: string
+  realName?: string | null
+  phone?: string | null
+  level: string
+  levelText: string
+  durationSeconds: number
+  createdAt?: string | null
+}
+
+export interface ThinkingRecordsResponse {
+  list: ThinkingTrainingRecordItem[]
+  page: number
+  pageSize: number
+  total: number
+  stats: {
+    totalSessions: number
+    totalUsers: number
+    totalDurationSeconds: number
+    todayDurationSeconds: number
+    levelDistribution: {
+      level: string
+      levelText: string
+      sessions: number
+      durationSeconds: number
+    }[]
+  }
+}
+
+export interface EnglishPassageListItem {
+  id: string
+  title: string
+  level: string
+  levelName: string
+  questionType: string
+  typeText: string
+  source?: string | null
+  status: boolean
+  sort: number
+  questionCount: number
+  wordCount: number
+  createdAt?: string | null
+  updatedAt?: string | null
+}
+
+export interface EnglishQuestionItem {
+  id?: string
+  seq: number
+  prompt: string
+  options: string[]
+  answer: string
+  explanation?: string | null
+}
+
+export interface EnglishPassageDetail extends EnglishPassageListItem {
+  content: string
+  translation?: string | null
+  questions: EnglishQuestionItem[]
+}
+
+export interface EnglishVocabItem {
+  word: string
+  level: string
+  pos?: string | null
+  definition?: string | null
+  hasDefinition: boolean
+  updatedAt?: string | null
+}
+
+export interface DivinationRecordAdminItem {
+  id: string
+  userId: string
+  nickname: string
+  realName?: string | null
+  phone?: string | null
+  category: string
+  categoryText: string
+  title: string
+  question?: string | null
+  createdAt?: string | null
+}
+
+export interface DivinationRecordsResponse {
+  list: DivinationRecordAdminItem[]
+  page: number
+  pageSize: number
+  total: number
+  stats: { category: string; categoryText: string; count: number }[]
+}
+
+export interface DivinationRecordAdminDetail extends DivinationRecordAdminItem {
+  input: Record<string, unknown>
+  result: Record<string, unknown>
+}
+
+export interface TarotCardAdminItem {
+  cardNo: number
+  nameCn: string
+  nameEn: string
+  arcana: string
+  suit?: string | null
+  suitCn?: string | null
+  number?: number | null
+  keyword?: string | null
+  keywordsUpright?: string | null
+  meaningUpright?: string | null
+  meaningReversed?: string | null
+  element?: string | null
+  astrology?: string | null
+}
+
+export interface TarotSpreadAdminItem {
+  code: string
+  name: string
+  description?: string | null
+  positions: string[]
+  cardCount: number
+  enabled: boolean
+  sort: number
+}
+
+export interface AstroSignAdminItem {
+  code: string
+  nameCn: string
+  nameEn: string
+  dates?: string | null
+  element?: string | null
+  modality?: string | null
+  keywords?: string | null
+  description?: string | null
+  personality?: string | null
+  love?: string | null
+  career?: string | null
+  compatibility?: string | null
+}
+
+export interface AstroPlanetAdminItem {
+  code: string
+  nameCn: string
+  nameEn: string
+  symbol?: string | null
+  keywords?: string | null
+  meaning?: string | null
+  sort: number
+}
+
+export interface AstroHouseAdminItem {
+  houseNo: number
+  name: string
+  keywords?: string | null
+  description?: string | null
+}
+
+export interface AstroAspectAdminItem {
+  code: string
+  angle: number
+  nameCn: string
+  symbol?: string | null
+  nature?: string | null
+  orb: number
+  description?: string | null
+}
+
+export interface IChingHexagramAdminItem {
+  seq: number
+  name: string
+  fullName: string
+  symbol?: string | null
+  upperTrigram: string
+  lowerTrigram: string
+  binary: string
+  keywords?: string | null
+  interpretation?: string | null
+  advice?: string | null
+}
+
+export interface DivinationCultureAdminItem {
+  id: string
+  category: string
+  title: string
+  subtitle?: string | null
+  content: string
+  sort: number
+  status: boolean
+  updatedAt?: string | null
+}
+
+export interface FortuneSignAdminItem {
+  signNo: number
+  title: string
+  level: string
+  story?: string | null
+  poem: string
+  poemLines?: string[]
+  meaning: string
+  advice?: string | null
+  keywords?: string | null
+  updatedAt?: string | null
+}
+
+export interface DreamEntryAdminItem {
+  id: string
+  keyword: string
+  aliases?: string | null
+  category: string
+  luck: string
+  title: string
+  traditional: string
+  psychology: string
+  advice?: string | null
+  sort: number
+  status: boolean
+  updatedAt?: string | null
+}
+
+export interface DivinationStats {
+  totalRecords: number
+  totalUsers: number
+  todayRecords: number
+  categoryStats: { category: string; categoryText: string; count: number }[]
+  trend: { date: string; count: number }[]
+  tarotRanking: { name: string; count: number }[]
+  astrologyStats: { kind: string; label: string; count: number }[]
+  contentCounts: {
+    tarotCards: number
+    spreads: number
+    enabledSpreads: number
+    signs: number
+    hexagrams: number
+    culture: number
+    fortuneSigns: number
+    dreamEntries: number
+  }
+}

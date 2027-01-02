@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "share-poster": "/components/share-poster/index"
+  }
+}

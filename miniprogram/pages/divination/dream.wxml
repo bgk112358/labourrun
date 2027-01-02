@@ -1,0 +1,128 @@
+<nav-bar title="周公解梦" background="#1E1740" color="#FFFFFF" />
+
+<view class="page page-divination-sub">
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <!-- 解梦结果 -->
+  <block wx:elif="{{result}}">
+    <view class="result-head">
+      <view class="result-title">梦境解析{{recordMode ? ' · 历史记录' : ''}}</view>
+      <view class="dream-quote">“{{result.dreamText}}”</view>
+    </view>
+
+    <view class="dream-board">
+      <view class="dream-card">
+        <view class="dream-stars">
+          <text class="dream-star s1">✦</text>
+          <text class="dream-star s2">✧</text>
+          <text class="dream-star s3">✦</text>
+        </view>
+        <view class="dream-moon">☾</view>
+        <view class="dream-symbols">
+          <text wx:if="{{!result.symbols.length}}" class="dream-symbol-empty">梦境解析</text>
+          <text
+            class="dream-symbol"
+            wx:for="{{result.symbols}}"
+            wx:key="*this"
+          >{{item}}</text>
+        </view>
+        <view class="dream-luck">{{result.luckLevel}}</view>
+      </view>
+    </view>
+
+    <view class="content-card">
+      <view class="card-title">🌙 梦境概述</view>
+      <view class="content-text">{{result.summary}}</view>
+    </view>
+
+    <view wx:if="{{result.matched.length}}" class="content-card">
+      <view class="card-title">🔍 梦象详解</view>
+      <view class="dream-item" wx:for="{{result.matched}}" wx:key="keyword">
+        <view class="dream-item-head">
+          <view class="dream-item-title">{{item.title}}</view>
+          <text class="luck-tag {{item.luckClass}}">{{item.luck}}</text>
+        </view>
+        <view class="dream-item-cat">{{item.category}}</view>
+        <view class="dream-line">
+          <text class="dream-label">传统解梦</text>
+          <text class="dream-text">{{item.traditional}}</text>
+        </view>
+        <view class="dream-line">
+          <text class="dream-label">心理视角</text>
+          <text class="dream-text">{{item.psychology}}</text>
+        </view>
+        <view wx:if="{{item.advice}}" class="dream-advice">温馨提醒：{{item.advice}}</view>
+      </view>
+    </view>
+
+    <view wx:else class="content-card">
+      <view class="card-title">🔍 梦象详解</view>
+      <view class="content-text">没有匹配到常见梦象词条，可以从近期压力、情绪和睡眠状态去理解这段梦境；如果梦境反复出现并带来困扰，也可以和信任的人聊聊。</view>
+    </view>
+
+    <view class="result-actions">
+      <view class="ghost-btn" bindtap="analyzeAgain">重新解梦</view>
+      <view class="primary-btn" bindtap="goInterpret">解读</view>
+    </view>
+    <view class="poster-wrap">
+      <share-poster
+        bind:generated="onPosterGenerated"
+        badge="算什么 · 周公解梦"
+        title="{{result.posterTitle}}"
+        subtitle="{{result.luckLevel}}"
+        lines="{{result.posterLines}}"
+        dream="{{result.posterDream}}"
+      />
+    </view>
+    <view class="disclaimer">{{result.disclaimer || '解梦内容仅供文化娱乐与自我探索参考。'}}</view>
+  </block>
+
+  <!-- 输入梦境 -->
+  <block wx:else>
+    <view class="intro-card">
+      <view class="intro-icon">☾</view>
+      <view class="intro-title">说说你的梦</view>
+      <view class="intro-desc">写下印象最深的片段即可，例如人物、动物、场景或情绪；将结合传统寓意与心理视角为你解析。</view>
+    </view>
+
+    <view class="section-label">梦境描述</view>
+    <textarea
+      class="question-input"
+      value="{{dreamText}}"
+      maxlength="300"
+      placeholder="例如：梦见一条蛇在水里游，后来又掉牙了…"
+      placeholder-class="input-placeholder"
+      bindinput="onDreamInput"
+      auto-height
+    ></textarea>
+    <view class="input-count">{{dreamText.length}}/300</view>
+
+    <view class="hot-wrap">
+      <view class="hot-title">常见梦境（点击快速添加）</view>
+      <view class="hot-list">
+        <view
+          class="hot-chip"
+          wx:for="{{hotList}}"
+          wx:key="*this"
+          data-keyword="{{item}}"
+          bindtap="tapHot"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="primary-btn submit-btn {{submitting ? 'disabled' : ''}}" bindtap="analyzeDream">
+      {{submitting ? '正在解析梦境...' : '开始解梦'}}
+    </view>
+    <view class="disclaimer">解梦内容仅供文化娱乐与自我探索参考，不能替代专业医疗或心理咨询。</view>
+
+    <view wx:if="{{submitting}}" class="dream-mask">
+      <view class="dream-loading-moon">☾</view>
+      <view class="dream-loading-text">正在解析梦境...</view>
+    </view>
+  </block>
+</view>

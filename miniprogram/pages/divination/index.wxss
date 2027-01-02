@@ -1,0 +1,214 @@
+page {
+  background: #1B1537;
+}
+
+.page-divination {
+  min-height: 100vh;
+  padding: 20rpx 30rpx calc(50rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #1B1537 0%, #241A46 55%, #1E1638 100%);
+  box-sizing: border-box;
+}
+
+.hero {
+  position: relative;
+  padding: 44rpx 20rpx 34rpx;
+  text-align: center;
+  overflow: hidden;
+}
+.moon {
+  font-size: 76rpx;
+  line-height: 1;
+}
+.star {
+  position: absolute;
+  color: rgba(246, 201, 107, .75);
+  font-size: 26rpx;
+}
+.star.s1 { left: 90rpx; top: 40rpx; font-size: 30rpx; }
+.star.s2 { right: 110rpx; top: 70rpx; }
+.star.s3 { right: 60rpx; top: 190rpx; font-size: 22rpx; }
+.hero-title {
+  margin-top: 14rpx;
+  font-size: 48rpx;
+  font-weight: 800;
+  letter-spacing: 8rpx;
+  color: #F6D58E;
+}
+.hero-sub {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #BDB0E0;
+  letter-spacing: 1rpx;
+}
+
+.module-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 10rpx -9rpx 0;
+}
+.module-card {
+  width: calc(50% - 18rpx);
+  margin: 9rpx;
+  padding: 28rpx 24rpx 22rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, .08);
+  border: 2rpx solid rgba(255, 255, 255, .12);
+  box-sizing: border-box;
+  box-shadow: 0 12rpx 26rpx rgba(0, 0, 0, .2);
+}
+.card-hover {
+  opacity: .86;
+  transform: scale(.99);
+}
+.module-icon {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 24rpx;
+  background: rgba(246, 201, 107, .16);
+  font-size: 44rpx;
+  line-height: 84rpx;
+  text-align: center;
+}
+.module-name {
+  margin-top: 18rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #F7F2FF;
+}
+.module-desc {
+  margin-top: 8rpx;
+  min-height: 64rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #B4A8D6;
+}
+.module-enter {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #F0C66F;
+}
+
+.records-entry {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  margin-top: 24rpx;
+  padding: 24rpx 26rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, .07);
+  border: 2rpx solid rgba(255, 255, 255, .1);
+}
+.records-icon {
+  font-size: 40rpx;
+}
+.records-text {
+  flex: 1;
+  min-width: 0;
+}
+.records-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #F7F2FF;
+}
+.records-sub {
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  color: #A99DCB;
+}
+.records-arrow {
+  color: #8F84B3;
+  font-size: 40rpx;
+}
+
+.notice {
+  margin-top: 30rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 22rpx;
+  background: rgba(0, 0, 0, .16);
+  border: 1rpx solid rgba(255, 255, 255, .06);
+}
+.notice-title {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #D9C9F5;
+}
+.notice-line {
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  line-height: 1.6;
+  color: #9A8FBC;
+}
+
+.culture-section {
+  margin-top: 30rpx;
+}
+.culture-head {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 14rpx;
+  padding: 0 4rpx;
+}
+.culture-emoji {
+  font-size: 28rpx;
+}
+.culture-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #F6D58E;
+}
+.culture-sub {
+  margin-left: auto;
+  font-size: 20rpx;
+  color: #A99DCB;
+}
+.culture-card {
+  margin-bottom: 14rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, .07);
+  border: 2rpx solid rgba(255, 255, 255, .1);
+}
+.culture-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.culture-tag {
+  flex: none;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  background: rgba(246, 201, 107, .16);
+  color: #F0C66F;
+  font-size: 19rpx;
+}
+.culture-card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #FFF9EC;
+  line-height: 1.45;
+}
+.culture-arrow {
+  flex: none;
+  color: #A99DCB;
+  font-size: 26rpx;
+}
+.culture-card-sub {
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #A99DCB;
+}
+.culture-content {
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, .08);
+  font-size: 23rpx;
+  line-height: 1.8;
+  color: #DCD3F2;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

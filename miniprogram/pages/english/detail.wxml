@@ -1,0 +1,149 @@
+<nav-bar title="单向历" />
+
+<view wx:if="{{loading}}" class="state-box">
+  <view class="state-emoji">📖</view>
+  <text>正在准备文章...</text>
+</view>
+
+<view wx:elif="{{error}}" class="state-box">
+  <view class="state-emoji">🌧️</view>
+  <text>{{error}}</text>
+  <view class="state-btn" bindtap="retryLoad">重新加载</view>
+</view>
+
+<view wx:elif="{{passage}}" class="page page-english-detail">
+  <view class="passage-card">
+    <view class="passage-head">
+      <view class="level-pill">{{passage.level}}</view>
+      <view class="type-pill">{{passage.typeText}}</view>
+    </view>
+    <view class="passage-title">{{passage.title}}</view>
+    <view wx:if="{{passage.source}}" class="passage-source">出处：{{passage.source}}</view>
+
+    <view class="passage-body">
+      <view class="paragraph" wx:for="{{paragraphs}}" wx:key="index" wx:for-item="para" wx:for-index="pi">
+        <block wx:for="{{para}}" wx:key="index" wx:for-item="seg" wx:for-index="si">
+          <text
+            wx:if="{{seg.type === 'word'}}"
+            class="seg-word {{seg.hint ? 'vocab-highlight' : ''}}"
+            data-pi="{{pi}}"
+            data-si="{{si}}"
+            bindtap="onSegmentTap"
+          >{{seg.text}}</text>
+          <text
+            wx:elif="{{seg.type === 'blank'}}"
+            class="seg-blank {{seg.answered ? 'answered' : ''}}"
+            data-pi="{{pi}}"
+            data-si="{{si}}"
+            bindtap="onSegmentTap"
+          >{{seg.text}}</text>
+          <text
+            wx:else
+            class="seg-text"
+            space="nbsp"
+          >{{seg.text}}</text>
+        </block>
+      </view>
+    </view>
+
+    <view class="passage-tip">
+      <text class="tip-dot">💡</text>
+      浅色高亮的词汇属于当前难度，点击可查看英文解释
+    </view>
+  </view>
+
+  <view class="questions-section">
+    <view class="questions-head">
+      <text class="questions-title">{{passage.questionType === 'cloze' ? '完形填空' : '阅读理解'}}</text>
+      <text class="questions-progress">已答 {{answeredCount}} / {{questions.length}}</text>
+    </view>
+
+    <view
+      class="question-card"
+      id="q-{{q.seq}}"
+      wx:for="{{questions}}"
+      wx:key="id"
+      wx:for-item="q"
+      wx:for-index="qi"
+    >
+      <view class="q-head">
+        <text class="q-seq">{{q.seq}}</text>
+        <text class="q-prompt">{{q.prompt}}</text>
+      </view>
+      <view class="option-list">
+        <view
+          class="option-row {{q.selected === opt.letter ? 'selected' : ''}} {{revealed && opt.letter === q.answer ? 'correct' : ''}} {{revealed && q.selected === opt.letter && opt.letter !== q.answer ? 'wrong' : ''}}"
+          wx:for="{{q.options}}"
+          wx:key="letter"
+          wx:for-item="opt"
+          data-qi="{{qi}}"
+          data-letter="{{opt.letter}}"
+          bindtap="chooseOption"
+          hover-class="option-hover"
+        >
+          <view class="option-letter">{{opt.letter}}</view>
+          <text class="option-text">{{opt.text}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view
+      class="bottom-btn {{sheetMode === 'answers' ? 'active' : ''}}"
+      data-mode="answers"
+      bindtap="toggleSheet"
+    >
+      <text class="btn-icon">✅</text>
+      <text>{{sheetMode === 'answers' ? '收起答案' : '查看答案'}}</text>
+    </view>
+    <view
+      class="bottom-btn primary {{sheetMode === 'translation' ? 'active' : ''}}"
+      data-mode="translation"
+      bindtap="toggleSheet"
+    >
+      <text class="btn-icon">📝</text>
+      <text>{{sheetMode === 'translation' ? '收起翻译' : '全文翻译'}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{vocabVisible}}" class="mask" bindtap="closeVocab">
+    <view class="vocab-card" catchtap="noop">
+      <view class="vocab-top">
+        <text class="vocab-word">{{vocabWord}}</text>
+        <text class="vocab-level">{{vocabLevel}}</text>
+      </view>
+      <view wx:if="{{vocabPos}}" class="vocab-pos">{{vocabPos}}</view>
+      <view class="vocab-def">{{vocabDef}}</view>
+      <view class="vocab-close" bindtap="closeVocab">知道了</view>
+    </view>
+  </view>
+
+  <view wx:if="{{sheetMode}}" class="mask sheet-mask" bindtap="closeSheet">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">{{sheetMode === 'answers' ? '答案与解析' : '全文翻译'}}</text>
+        <text class="sheet-close" bindtap="closeSheet">×</text>
+      </view>
+
+      <scroll-view wx:if="{{sheetMode === 'answers'}}" scroll-y class="sheet-scroll">
+        <view class="ans-item" wx:for="{{questions}}" wx:key="id" wx:for-item="q">
+          <view class="ans-head">
+            <text class="ans-no">{{passage.questionType === 'cloze' ? '第 ' + q.seq + ' 空' : '第 ' + q.seq + ' 题'}}</text>
+            <text class="ans-letter">正确答案 {{q.answer}}</text>
+            <text wx:if="{{q.selected}}" class="ans-mine {{q.selected === q.answer ? 'right' : 'wrong'}}">
+              你的答案 {{q.selected}}
+            </text>
+          </view>
+          <view class="ans-text">{{q.answer}}. {{q.answerText}}</view>
+          <view wx:if="{{q.explanation}}" class="ans-exp">{{q.explanation}}</view>
+        </view>
+      </scroll-view>
+
+      <scroll-view wx:else scroll-y class="sheet-scroll">
+        <view wx:if="{{passage.translation}}" class="translation-text">{{passage.translation}}</view>
+        <view wx:else class="translation-empty">暂无全文翻译</view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

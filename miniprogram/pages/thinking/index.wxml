@@ -1,0 +1,54 @@
+<nav-bar title="思维训练" />
+
+<view class="page page-thinking">
+  <view class="hero-card">
+    <view class="hero-bubble hb1"></view>
+    <view class="hero-bubble hb2"></view>
+    <view class="hero-bus">🚌</view>
+    <view class="hero-title">公车板思维训练</view>
+    <view class="hero-sub">看题卡，选数字块放进公车板，翻板看看对不对～</view>
+    <view class="hero-tags">
+      <text class="hero-pill">原创题库</text>
+      <text class="hero-pill">初 / 中 / 高三阶</text>
+      <text class="hero-pill">每阶 24 题</text>
+    </view>
+    <view class="hero-record">
+      <text class="record-dot">⏱</text>
+      <text>已累计训练 {{totalDurationText}} · {{totalSessions}} 次</text>
+    </view>
+  </view>
+
+  <view class="level-list">
+    <view
+      class="level-card level-{{item.color}}"
+      wx:for="{{levels}}"
+      wx:key="key"
+      data-level="{{item.key}}"
+      bindtap="startLevel"
+      hover-class="card-hover"
+    >
+      <view class="level-emoji-wrap">
+        <text class="level-emoji">{{item.emoji}}</text>
+      </view>
+      <view class="level-main">
+        <view class="level-title-row">
+          <text class="level-name">{{item.name}}</text>
+          <text class="level-count">{{item.count}} 题</text>
+        </view>
+        <view class="level-age">{{item.age}}</view>
+        <view class="level-desc">{{item.desc}}</view>
+      </view>
+      <view class="level-start">开始</view>
+    </view>
+  </view>
+
+  <view class="tips-card">
+    <view class="tips-title">🚦 怎么玩</view>
+    <view class="tips-line">1. 看题卡上的题目和 12 个选项，记住正确选项的编号。</view>
+    <view class="tips-line">2. 在下方公车板上点选 1～12 号数字块，放进答案窗。</view>
+    <view class="tips-line">3. 点“翻板检查”，答对就前进，答错可以再试一次。</view>
+    <view class="tips-note">训练时长会自动记录，不会记录答题内容。</view>
+  </view>
+
+  <view class="footer-note">原创逻辑思维练习 · 仅供儿童趣味训练参考</view>
+</view>

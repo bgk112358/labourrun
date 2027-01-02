@@ -1,0 +1,203 @@
+<nav-bar title="双人合盘" background="#1E1740" color="#FFFFFF" />
+
+<view class="page page-divination-sub">
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <!-- 合盘结果 -->
+  <block wx:elif="{{result}}">
+    <view class="result-head">
+      <view class="result-title">双人合盘对比</view>
+      <view class="result-birth">
+        A：{{result.personA.birth.birthDate}} {{result.personA.birth.birthTime}} · {{result.personA.birth.cityName}}
+      </view>
+      <view class="result-birth">
+        B：{{result.personB.birth.birthDate}} {{result.personB.birth.birthTime}} · {{result.personB.birth.cityName}}
+      </view>
+      <view wx:if="{{result.question}}" class="result-question">问题：{{result.question}}</view>
+      <view wx:if="{{recordMode}}" class="record-badge">历史记录</view>
+    </view>
+
+    <view class="score-card">
+      <view class="score-circle">
+        <view class="score-num">{{result.score}}</view>
+        <view class="score-unit">分</view>
+      </view>
+      <view class="score-main">
+        <view class="score-level">{{result.scoreLevel}}</view>
+        <view class="score-summary">{{result.summary}}</view>
+      </view>
+    </view>
+
+    <view class="person-row">
+      <view class="person-card">
+        <view class="person-label">A</view>
+        <view class="person-sign">太阳 {{result.personA.bigThree.sun.sign}}</view>
+        <view class="person-sub">月亮 {{result.personA.bigThree.moon.sign}} · 上升 {{result.personA.bigThree.asc.sign}}</view>
+      </view>
+      <view class="person-card">
+        <view class="person-label b">B</view>
+        <view class="person-sign">太阳 {{result.personB.bigThree.sun.sign}}</view>
+        <view class="person-sub">月亮 {{result.personB.bigThree.moon.sign}} · 上升 {{result.personB.bigThree.asc.sign}}</view>
+      </view>
+    </view>
+
+    <view class="content-card">
+      <view class="card-title">⚖️ 元素与模式对比</view>
+      <view class="compare-row" wx:for="{{result.elementsCompare}}" wx:key="name">
+        <view class="compare-head">
+          <text>{{item.name}}</text>
+          <text class="compare-nums">A {{item.a}} · B {{item.b}}</text>
+        </view>
+        <view class="bar-line">
+          <text class="bar-label">A</text>
+          <view class="bar-track"><view class="bar-fill a" style="width: {{item.aPct}}%;"></view></view>
+        </view>
+        <view class="bar-line">
+          <text class="bar-label">B</text>
+          <view class="bar-track"><view class="bar-fill b" style="width: {{item.bPct}}%;"></view></view>
+        </view>
+      </view>
+      <view class="compare-row" wx:for="{{result.modalitiesCompare}}" wx:key="name">
+        <view class="compare-head">
+          <text>{{item.name}}</text>
+          <text class="compare-nums">A {{item.a}} · B {{item.b}}</text>
+        </view>
+        <view class="bar-line">
+          <text class="bar-label">A</text>
+          <view class="bar-track"><view class="bar-fill a" style="width: {{item.aPct}}%;"></view></view>
+        </view>
+        <view class="bar-line">
+          <text class="bar-label">B</text>
+          <view class="bar-track"><view class="bar-fill b" style="width: {{item.bPct}}%;"></view></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="content-card">
+      <view class="card-title">🔗 行星互动相位（共 {{result.aspectTotal}} 组）</view>
+      <view wx:if="{{!result.aspectsTop.length}}" class="empty-line">暂未发现明显的互动相位</view>
+      <view class="aspect-item" wx:for="{{result.aspectsTop}}" wx:key="index">
+        <view class="aspect-head">
+          <text class="aspect-name">{{item.point1Name}} {{item.symbol}} {{item.point2Name}}</text>
+          <text class="aspect-tag {{item.nature === '和谐' ? 'good' : item.nature === '挑战' ? 'hard' : ''}}">{{item.aspectName}} · {{item.nature}} · {{item.orb}}°</text>
+        </view>
+        <view class="aspect-desc">{{item.description}}</view>
+      </view>
+    </view>
+
+    <view class="content-card advice-card">
+      <view class="card-title">🌷 相处建议</view>
+      <view class="advice-text">{{result.advice}}</view>
+    </view>
+
+    <view class="result-actions">
+      <view class="ghost-btn" bindtap="newSynastry">重新合盘</view>
+      <view class="primary-btn" bindtap="goInterpret">解读</view>
+    </view>
+    <view class="poster-wrap">
+      <share-poster
+        bind:generated="onPosterGenerated"
+        badge="算什么 · 双人合盘"
+        title="双人合盘 · {{result.score}} 分"
+        subtitle="{{result.personA.birth.birthDate}} × {{result.personB.birth.birthDate}}"
+        lines="{{result.posterLines}}"
+      />
+    </view>
+    <view class="disclaimer">{{result.disclaimer}}</view>
+  </block>
+
+  <!-- 输入两个人的出生信息 -->
+  <block wx:else>
+    <view class="person-form-card">
+      <view class="form-title"><text class="form-badge">A</text> 第一个人的出生信息</view>
+      <view class="field-row">
+        <text class="field-label">出生日期</text>
+        <picker mode="date" value="{{personA.birthDate}}" start="1900-01-01" end="{{today}}" data-person="A" bindchange="onDateChange">
+          <view class="picker-value">{{personA.birthDate}} ›</view>
+        </picker>
+      </view>
+      <view class="field-row">
+        <text class="field-label">出生时间</text>
+        <picker mode="time" value="{{personA.birthTime}}" data-person="A" bindchange="onTimeChange">
+          <view class="picker-value">{{personA.birthTime}} ›</view>
+        </picker>
+      </view>
+      <view class="field-row" data-person="A" bindtap="openCityModal">
+        <text class="field-label">出生城市</text>
+        <view class="picker-value" wx:if="{{personA.city}}">{{personA.city.province}} · {{personA.city.name}} ›</view>
+        <view class="picker-value placeholder" wx:else>请选择城市 ›</view>
+      </view>
+    </view>
+
+    <view class="person-form-card">
+      <view class="form-title"><text class="form-badge b">B</text> 第二个人的出生信息</view>
+      <view class="field-row">
+        <text class="field-label">出生日期</text>
+        <picker mode="date" value="{{personB.birthDate}}" start="1900-01-01" end="{{today}}" data-person="B" bindchange="onDateChange">
+          <view class="picker-value">{{personB.birthDate}} ›</view>
+        </picker>
+      </view>
+      <view class="field-row">
+        <text class="field-label">出生时间</text>
+        <picker mode="time" value="{{personB.birthTime}}" data-person="B" bindchange="onTimeChange">
+          <view class="picker-value">{{personB.birthTime}} ›</view>
+        </picker>
+      </view>
+      <view class="field-row" data-person="B" bindtap="openCityModal">
+        <text class="field-label">出生城市</text>
+        <view class="picker-value" wx:if="{{personB.city}}">{{personB.city.province}} · {{personB.city.name}} ›</view>
+        <view class="picker-value placeholder" wx:else>请选择城市 ›</view>
+      </view>
+    </view>
+
+    <view class="section-label">宫位制</view>
+    <view class="system-row">
+      <view class="system-item {{houseSystem === 'placidus' ? 'active' : ''}}" data-system="placidus" bindtap="selectHouseSystem">普拉西度</view>
+      <view class="system-item {{houseSystem === 'whole' ? 'active' : ''}}" data-system="whole" bindtap="selectHouseSystem">整宫制</view>
+    </view>
+
+    <view class="section-label">想了解的关系问题（可选）</view>
+    <textarea
+      class="question-input"
+      value="{{question}}"
+      maxlength="200"
+      placeholder="例如：我们相处时需要注意什么？"
+      placeholder-class="input-placeholder"
+      bindinput="onQuestionInput"
+      auto-height
+    ></textarea>
+
+    <view class="primary-btn submit-btn {{submitting ? 'disabled' : ''}}" bindtap="submitSynastry">
+      {{submitting ? '合盘计算中...' : '开始双人合盘'}}
+    </view>
+    <view class="disclaimer">合盘解读仅供文化娱乐与自我探索参考。</view>
+  </block>
+
+  <view wx:if="{{cityModal}}" class="modal-mask" bindtap="closeCityModal">
+    <view class="city-panel" catchtap="noop">
+      <view class="city-head">
+        <text class="city-title">选择 {{activePerson}} 的出生城市</text>
+        <text class="city-close" bindtap="closeCityModal">×</text>
+      </view>
+      <input
+        class="city-search"
+        value="{{cityKeyword}}"
+        placeholder="搜索城市或省份，如：北京 / 广东"
+        placeholder-class="input-placeholder"
+        bindinput="onCityKeyword"
+      />
+      <scroll-view scroll-y class="city-scroll">
+        <view class="city-item" wx:for="{{cityList}}" wx:key="id" data-id="{{item.id}}" bindtap="selectCity">
+          <text class="city-name">{{item.name}}</text>
+          <text class="city-province">{{item.province}}</text>
+        </view>
+        <view wx:if="{{!cityList.length}}" class="city-empty">没有找到匹配的城市</view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,126 @@
+<nav-bar title="玄武解签" background="#1E1740" color="#FFFFFF" />
+
+<view class="page page-divination-sub">
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <!-- 解签结果 -->
+  <block wx:elif="{{result}}">
+    <view class="result-head">
+      <view class="result-method">{{result.methodText || '静心摇签'}}{{recordMode ? ' · 历史记录' : ''}}</view>
+      <view wx:if="{{result.question}}" class="result-question">所问：{{result.question}}</view>
+    </view>
+
+    <view class="fortune-board">
+      <view class="fortune-card-wrap" bindtap="onSignCardTap">
+        <view class="fortune-flip {{revealCount > 0 ? 'flipped' : ''}}">
+          <view class="fortune-flip-inner">
+            <view class="fortune-face fortune-back">
+              <view class="fortune-back-frame">
+                <text class="fortune-back-symbol">玄武</text>
+                <text class="fortune-back-star">✦</text>
+              </view>
+            </view>
+            <view class="fortune-face fortune-front">
+              <view class="fortune-front-top">
+                <text class="fortune-no">第 {{result.signNo}} 签</text>
+                <text class="fortune-level {{result.tone}}">{{result.level}}</text>
+              </view>
+              <view class="fortune-title">{{result.title}}</view>
+              <view class="fortune-poem">
+                <view class="poem-line" wx:for="{{result.poemLines}}" wx:key="*this">{{item}}</view>
+              </view>
+              <view wx:if="{{result.story}}" class="fortune-story">典故 · {{result.story}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{!revealDone}}" class="reveal-tip">轻触签牌可立即翻开</view>
+    </view>
+
+    <block wx:if="{{revealDone}}">
+      <view class="content-card">
+        <view class="card-title">📜 解曰</view>
+        <view class="content-text">{{result.meaning}}</view>
+        <view wx:if="{{result.keywords}}" class="fortune-keywords">关键词：{{result.keywords}}</view>
+      </view>
+
+      <view wx:if="{{result.advice}}" class="content-card">
+        <view class="card-title">🧭 断曰与建议</view>
+        <view class="content-text">{{result.advice}}</view>
+      </view>
+
+      <view class="result-actions">
+        <view class="ghost-btn" bindtap="drawAgain">重新摇签</view>
+        <view class="primary-btn" bindtap="goInterpret">解读</view>
+      </view>
+      <view class="poster-wrap">
+        <share-poster
+          bind:generated="onPosterGenerated"
+          badge="算什么 · 玄武解签"
+          title="第{{result.signNo}}签 · {{result.title}}"
+          subtitle="{{result.level}}{{result.story ? ' · ' + result.story : ''}}"
+          lines="{{result.posterLines}}"
+          fortune="{{result.posterFortune}}"
+        />
+      </view>
+      <view class="disclaimer">{{result.disclaimer || '签文解读仅供文化娱乐与自我探索参考。'}}</view>
+    </block>
+  </block>
+
+  <!-- 摇签 -->
+  <block wx:else>
+    <view class="intro-card">
+      <view class="sign-tube">
+        <view class="tube-sticks">
+          <view class="tube-stick s1"></view>
+          <view class="tube-stick s2"></view>
+          <view class="tube-stick s3"></view>
+          <view class="tube-stick s4"></view>
+          <view class="tube-stick s5"></view>
+        </view>
+        <view class="tube-body">
+          <view class="tube-band"></view>
+          <text class="tube-text">玄武灵签</text>
+        </view>
+      </view>
+      <view class="intro-title">静心默念所问之事</view>
+      <view class="intro-desc">轻摇签筒，抽取属于当下的一支签，共三十六签。</view>
+    </view>
+
+    <view class="section-label">写下所问之事（可选）</view>
+    <textarea
+      class="question-input"
+      value="{{question}}"
+      maxlength="200"
+      placeholder="例如：最近的工作方向该如何选择？"
+      placeholder-class="input-placeholder"
+      bindinput="onQuestionInput"
+      auto-height
+    ></textarea>
+
+    <view class="primary-btn draw-btn {{drawing ? 'disabled' : ''}}" bindtap="drawSign">
+      {{drawing ? '静心摇签中...' : '静心摇签'}}
+    </view>
+    <view class="disclaimer">签文解读仅供文化娱乐与自我探索参考，不构成任何决策建议。</view>
+
+    <view wx:if="{{drawing}}" class="shake-mask">
+      <view class="shake-tube">
+        <view class="shake-sticks">
+          <view class="shake-stick s1"></view>
+          <view class="shake-stick s2"></view>
+          <view class="shake-stick s3"></view>
+          <view class="shake-stick s4"></view>
+        </view>
+        <view class="shake-body">
+          <text class="shake-text">玄武</text>
+        </view>
+      </view>
+      <view class="shake-tip">静心摇签中...</view>
+    </view>
+  </block>
+</view>

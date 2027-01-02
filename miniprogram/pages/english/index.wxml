@@ -1,0 +1,61 @@
+<nav-bar title="单向历" />
+
+<view class="page page-english-home">
+  <view class="hero-card">
+    <view class="hero-calendar">
+      <view class="cal-top">TODAY</view>
+      <view class="cal-emoji">📖</view>
+    </view>
+    <view class="hero-main">
+      <view class="hero-title">单向历</view>
+      <view class="hero-sub">CEFR 分级 · 完形填空与阅读理解</view>
+      <view class="hero-tags">
+        <text class="hero-tag">A1 - C2</text>
+        <text class="hero-tag">词汇高亮</text>
+        <text class="hero-tag">答案 & 全文翻译</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-emoji">🗂️</text>
+    <text class="section-title">选择难度</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <view wx:else class="level-grid">
+    <view
+      class="level-card level-{{item.theme}}"
+      wx:for="{{levels}}"
+      wx:key="code"
+      data-level="{{item.code}}"
+      bindtap="openLevel"
+      hover-class="card-hover"
+    >
+      <view class="level-top">
+        <view class="level-code">{{item.code}}</view>
+        <view class="level-emoji">{{item.emoji}}</view>
+      </view>
+      <view class="level-name">{{item.name}}</view>
+      <view class="level-desc">{{item.desc}}</view>
+      <view class="level-counts">
+        <text>完形 {{item.clozeCount}}</text>
+        <text>阅读 {{item.readingCount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="home-note">
+    <view class="note-line">📌 文章改写自公版材料并标注出处</view>
+    <view class="note-line">💡 文章内当前难度的词汇会浅色高亮，点击查看英文解释</view>
+    <view class="note-line">📝 底部可查看答案、解析和全文翻译</view>
+  </view>
+
+  <view class="footer-note">词汇参考 CEFR-J / Octanove 公开词表（CC BY-SA 4.0）</view>
+</view>

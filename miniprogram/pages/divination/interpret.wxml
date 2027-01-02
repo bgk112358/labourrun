@@ -1,0 +1,100 @@
+<nav-bar title="解读" background="#1E1740" color="#FFFFFF" />
+
+<view class="page page-divination-sub">
+  <view wx:if="{{loading}}" class="state-box">正在生成解读...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新解读</view>
+  </view>
+
+  <block wx:elif="{{interpretation}}">
+    <view class="head-card">
+      <view class="head-top">
+        <text class="head-badge">{{interpretation.categoryText}}</text>
+        <text class="head-title">{{interpretation.title}}</text>
+      </view>
+      <view wx:if="{{interpretation.question}}" class="head-question">问题：{{interpretation.question}}</view>
+      <view class="age-row">
+        <text class="age-icon">🕰️</text>
+        <text class="age-text">{{interpretation.age.display}}</text>
+        <text wx:if="{{interpretation.age.editable}}" class="age-edit" bindtap="openAgeSheet">修改</text>
+      </view>
+    </view>
+
+    <view class="focus-row">
+      <view
+        class="focus-chip {{focus === item.key ? 'active' : ''}}"
+        wx:for="{{focusOptions}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="changeFocus"
+      >{{item.label}}</view>
+    </view>
+    <view wx:if="{{updating}}" class="updating-tip">解读更新中...</view>
+
+    <view class="interpret-body {{updating ? 'dim' : ''}}">
+      <view class="section-card">
+        <view class="section-title">📖 综合解读</view>
+        <view class="para" wx:for="{{interpretation.overview}}" wx:key="*this">{{item}}</view>
+      </view>
+
+      <view wx:if="{{interpretation.details.length}}" class="section-card">
+        <view class="section-title">🔍 分项解读</view>
+        <view class="detail-item" wx:for="{{interpretation.details}}" wx:key="title">
+          <view class="detail-title">{{item.title}}</view>
+          <view
+            class="detail-line"
+            wx:for="{{item.lines}}"
+            wx:for-item="lineText"
+            wx:for-index="lineIndex"
+            wx:key="*this"
+          >{{lineText}}</view>
+        </view>
+      </view>
+
+      <view class="section-card">
+        <view class="section-title">🌱 {{interpretation.age.lensTitle}}</view>
+        <view class="para" wx:for="{{interpretation.ageLens}}" wx:key="*this">{{item}}</view>
+      </view>
+
+      <view class="section-card">
+        <view class="section-title">✅ 行动建议</view>
+        <view class="advice-item" wx:for="{{interpretation.advice}}" wx:key="*this">
+          <text class="advice-dot">✦</text>
+          <text class="advice-text">{{item}}</text>
+        </view>
+      </view>
+
+      <view class="disclaimer">{{interpretation.disclaimer}}</view>
+    </view>
+  </block>
+
+  <view wx:else class="empty-panel">
+    <view class="empty-icon">🔮</view>
+    <view class="empty-title">选择年龄段，开始解读</view>
+    <view class="empty-desc">年龄段只用于调整解读视角，保存在本机，可随时修改。</view>
+    <view class="primary-btn" bindtap="openAgeSheet">选择年龄段</view>
+    <view class="ghost-link" bindtap="skipAge">暂不选择，按通用视角解读</view>
+  </view>
+
+  <view wx:if="{{ageSheetVisible}}" class="sheet-mask" bindtap="closeAgeSheet">
+    <view class="age-sheet" catchtap="noop">
+      <view class="sheet-title">选择年龄段</view>
+      <view class="sheet-sub">用于按所处人生阶段调整解读视角，仅保存在本机</view>
+      <view class="age-list">
+        <view
+          class="age-item {{ageSelected === item.value ? 'active' : ''}}"
+          wx:for="{{ageOptions}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          bindtap="selectAge"
+        >
+          <view class="age-item-label">{{item.label}}</view>
+          <view class="age-item-desc">{{item.desc}}</view>
+        </view>
+      </view>
+      <view class="sheet-skip" data-value="" bindtap="selectAge">暂不选择（按通用视角）</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,64 @@
+<nav-bar title="星座" background="#1E1740" color="#FFFFFF" />
+
+<view class="page page-divination-sub">
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view class="sign-grid">
+      <view
+        class="sign-item {{selected && selected.code === item.code ? 'active' : ''}}"
+        wx:for="{{signs}}"
+        wx:key="code"
+        data-code="{{item.code}}"
+        bindtap="selectSign"
+      >
+        <text class="sign-symbol">{{item.symbol}}</text>
+        <text class="sign-name">{{item.nameCn}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{selected}}" class="detail-card">
+      <view class="detail-head">
+        <view class="detail-symbol">{{selected.symbol}}</view>
+        <view class="detail-main">
+          <view class="detail-name">{{selected.nameCn}} <text class="detail-en">{{selected.nameEn}}</text></view>
+          <view class="detail-tags">
+            <text class="tag-pill">{{selected.dates}}</text>
+            <text class="tag-pill">{{selected.element}}</text>
+            <text class="tag-pill">{{selected.modality}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{selected.keywords}}" class="keywords">关键词：{{selected.keywords}}</view>
+
+      <view class="section" wx:if="{{selected.description}}">
+        <view class="section-title">✨ 星座简介</view>
+        <view class="section-text">{{selected.description}}</view>
+      </view>
+      <view class="section" wx:if="{{selected.personality}}">
+        <view class="section-title">🌟 性格特点</view>
+        <view class="section-text">{{selected.personality}}</view>
+      </view>
+      <view class="section" wx:if="{{selected.love}}">
+        <view class="section-title">💗 恋爱风格</view>
+        <view class="section-text">{{selected.love}}</view>
+      </view>
+      <view class="section" wx:if="{{selected.career}}">
+        <view class="section-title">💼 事业方向</view>
+        <view class="section-text">{{selected.career}}</view>
+      </view>
+      <view class="section" wx:if="{{selected.compatibility}}">
+        <view class="section-title">🤝 配对提示</view>
+        <view class="section-text">{{selected.compatibility}}</view>
+      </view>
+    </view>
+
+    <view class="disclaimer">星座内容仅供文化娱乐与自我探索参考，请勿作为决策依据。</view>
+  </block>
+</view>

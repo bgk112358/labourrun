@@ -1,0 +1,232 @@
+.page-personality {
+  padding-top: 20rpx;
+  background: #FFF7F0;
+}
+
+.hero-card {
+  position: relative;
+  margin: 0 30rpx;
+  padding: 50rpx 36rpx 34rpx;
+  border-radius: 40rpx;
+  overflow: hidden;
+  background: linear-gradient(150deg, #FFE6D5 0%, #FFDCD3 48%, #FFE8F0 100%);
+  box-shadow: 0 18rpx 40rpx rgba(255, 164, 130, .22);
+  text-align: center;
+}
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .45);
+}
+.bubble.b1 {
+  width: 190rpx;
+  height: 190rpx;
+  top: -80rpx;
+  right: -50rpx;
+}
+.bubble.b2 {
+  width: 110rpx;
+  height: 110rpx;
+  left: -36rpx;
+  top: 120rpx;
+  background: rgba(255, 255, 255, .32);
+}
+.bubble.b3 {
+  width: 70rpx;
+  height: 70rpx;
+  right: 120rpx;
+  bottom: 70rpx;
+  background: rgba(255, 255, 255, .38);
+}
+.hero-bear {
+  position: relative;
+  z-index: 1;
+  font-size: 96rpx;
+  line-height: 1;
+}
+.hero-title {
+  position: relative;
+  z-index: 1;
+  margin-top: 18rpx;
+  font-size: 44rpx;
+  font-weight: 800;
+  color: #5A3B2E;
+  letter-spacing: 1rpx;
+}
+.hero-sub {
+  position: relative;
+  z-index: 1;
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #8A6252;
+  line-height: 1.6;
+}
+.hero-tags {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+.hero-pill {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, .68);
+  color: #B0745C;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+.btn {
+  position: relative;
+  z-index: 1;
+  height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 999rpx;
+  font-size: 31rpx;
+  font-weight: 700;
+  text-align: center;
+}
+.btn.primary {
+  margin-top: 32rpx;
+  background: linear-gradient(135deg, #FFB38A, #FF8FA3);
+  color: #FFFFFF;
+  box-shadow: 0 12rpx 24rpx rgba(255, 143, 163, .32);
+}
+.btn.ghost {
+  margin-top: 16rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  background: rgba(255, 255, 255, .72);
+  color: #B0745C;
+  font-size: 27rpx;
+}
+.btn-emoji {
+  margin-right: 8rpx;
+}
+.resume-box {
+  position: relative;
+  z-index: 1;
+  margin-top: 26rpx;
+}
+.resume-text {
+  font-size: 25rpx;
+  color: #8A6252;
+}
+.resume-box .btn.primary {
+  margin-top: 18rpx;
+}
+.hero-note {
+  position: relative;
+  z-index: 1;
+  margin-top: 22rpx;
+  font-size: 20rpx;
+  color: #B08D7D;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin: 38rpx 38rpx 18rpx;
+}
+.section-emoji {
+  font-size: 30rpx;
+}
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #5A3B2E;
+}
+
+.records-tip,
+.empty-records {
+  margin: 0 30rpx;
+  padding: 56rpx 0;
+  border-radius: 28rpx;
+  background: #FFFFFF;
+  text-align: center;
+  color: #B59A8C;
+  font-size: 25rpx;
+  box-shadow: 0 8rpx 22rpx rgba(190, 140, 110, .08);
+}
+.empty-emoji {
+  font-size: 54rpx;
+  margin-bottom: 12rpx;
+}
+
+.record-card {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin: 0 30rpx 18rpx;
+  padding: 24rpx 26rpx;
+  border-radius: 28rpx;
+  background: #FFFFFF;
+  box-shadow: 0 8rpx 22rpx rgba(190, 140, 110, .08);
+}
+.card-hover {
+  opacity: .9;
+  transform: scale(.995);
+}
+.record-emoji {
+  flex: none;
+  width: 86rpx;
+  height: 86rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(140deg, #FFEBDD, #FFE1EC);
+  font-size: 42rpx;
+  line-height: 86rpx;
+  text-align: center;
+}
+.record-main {
+  flex: 1;
+  min-width: 0;
+}
+.record-title {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.record-code {
+  padding: 2rpx 14rpx;
+  border-radius: 999rpx;
+  background: #FFF0E6;
+  color: #E8865A;
+  font-size: 26rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+}
+.record-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #5A3B2E;
+}
+.record-summary {
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  color: #9A7E70;
+  line-height: 1.5;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.record-time {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: #C2AA9D;
+}
+.record-arrow {
+  flex: none;
+  color: #D8C0B3;
+  font-size: 44rpx;
+}
+
+.footer-note {
+  margin: 30rpx 40rpx 20rpx;
+  text-align: center;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: #C2AA9D;
+}

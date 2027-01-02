@@ -1,0 +1,63 @@
+<nav-bar title="我的占卜记录" background="#1E1740" color="#FFFFFF" />
+
+<view class="page page-divination-sub">
+  <view class="tabs">
+    <view
+      class="tab-item {{category === item.key ? 'active' : ''}}"
+      wx:for="{{categories}}"
+      wx:key="key"
+      data-category="{{item.key}}"
+      bindtap="switchCategory"
+    >{{item.label}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <view wx:elif="{{!list.length}}" class="empty-box">
+    <view class="empty-icon">🔮</view>
+    <text>还没有记录，去体验一下吧～</text>
+  </view>
+
+  <view wx:else class="record-list">
+    <view
+      class="record-card"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      data-category="{{item.category}}"
+      bindtap="openRecord"
+    >
+      <view class="record-head">
+        <view class="record-title">{{item.title}}</view>
+        <text
+          class="record-delete"
+          data-id="{{item.id}}"
+          catchtap="deleteRecord"
+        >删除</text>
+      </view>
+      <view wx:if="{{item.question}}" class="record-question">问题：{{item.question}}</view>
+      <view wx:if="{{item.thumbs.length}}" class="record-thumbs">
+        <image
+          class="record-thumb {{thumb.reversed ? 'reversed' : ''}}"
+          wx:for="{{item.thumbs}}"
+          wx:key="key"
+          wx:for-item="thumb"
+          src="{{thumb.image}}"
+          mode="aspectFit"
+        />
+      </view>
+      <view wx:if="{{item.summary}}" class="record-summary">{{item.summary}}</view>
+      <view class="record-foot">
+        <text class="record-time">{{item.timeText}}</text>
+        <text class="record-enter">查看详情 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="disclaimer">每个板块只保留最新 10 条记录，较早的记录会自动清理。</view>
+</view>

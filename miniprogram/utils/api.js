@@ -372,6 +372,122 @@ function cancelRelayEntry(id, entryId) {
   })
 }
 
+
+function getPersonalityQuestions() {
+  return request({ url: '/personality/questions' })
+}
+
+function submitPersonality(payload) {
+  return request({
+    url: '/personality/submit',
+    method: 'POST',
+    data: payload || {}
+  })
+}
+
+function getPersonalityMine(params) {
+  return request({ url: '/personality/mine', data: params || {} })
+}
+
+function getPersonalityResult(id) {
+  return request({ url: '/personality/results/' + id })
+}
+
+
+function recordThinkingTraining(payload) {
+  return request({
+    url: '/thinking/training',
+    method: 'POST',
+    data: payload || {}
+  })
+}
+
+function getThinkingMine() {
+  return request({ url: '/thinking/mine' })
+}
+
+
+function getEnglishLevels() {
+  return request({ url: '/english/levels' })
+}
+
+function getEnglishPassages(level, type) {
+  return request({ url: '/english/passages', data: { level: level, type: type } })
+}
+
+function getEnglishPassage(id) {
+  return request({ url: '/english/passages/' + id })
+}
+
+
+function getDivinationCities(keyword) {
+  return request({ url: '/divination/cities', data: { keyword: keyword || undefined } })
+}
+
+function getDivinationCulture() {
+  return request({ url: '/divination/culture' })
+}
+
+function getDivinationSigns() {
+  return request({ url: '/divination/signs' })
+}
+
+function getTarotSpreads() {
+  return request({ url: '/divination/tarot/spreads' })
+}
+
+function getTarotCards() {
+  return request({ url: '/divination/tarot/cards' })
+}
+
+function drawTarot(payload) {
+  return request({ url: '/divination/tarot/draw', method: 'POST', data: payload || {} })
+}
+
+function getAstrologyChart(payload) {
+  return request({ url: '/divination/astrology/chart', method: 'POST', data: payload || {} })
+}
+
+function getAstrologySynastry(payload) {
+  return request({ url: '/divination/astrology/synastry', method: 'POST', data: payload || {} })
+}
+
+function getIChingHexagrams() {
+  return request({ url: '/divination/iching/hexagrams' })
+}
+
+function castIChing(payload) {
+  return request({ url: '/divination/iching/cast', method: 'POST', data: payload || {} })
+}
+
+function getDivinationRecords(category) {
+  return request({ url: '/divination/records', data: { category: category || undefined } })
+}
+
+function getDivinationRecord(id) {
+  return request({ url: '/divination/records/' + id })
+}
+
+function deleteDivinationRecord(id) {
+  return request({ url: '/divination/records/' + id, method: 'DELETE' })
+}
+
+function interpretDivination(payload) {
+  return request({ url: '/divination/interpret', method: 'POST', data: payload || {} })
+}
+
+function drawFortune(payload) {
+  return request({ url: '/divination/fortune/draw', method: 'POST', data: payload || {} })
+}
+
+function analyzeDream(payload) {
+  return request({ url: '/divination/dream/analyze', method: 'POST', data: payload || {} })
+}
+
+function getDreamHot() {
+  return request({ url: '/divination/dream/hot' })
+}
+
 module.exports = {
   login,
   bindPhone,
@@ -422,5 +538,31 @@ module.exports = {
   getRelay,
   createRelayEntry,
   updateRelayEntry,
-  cancelRelayEntry
+  cancelRelayEntry,
+  getPersonalityQuestions,
+  submitPersonality,
+  getPersonalityMine,
+  getPersonalityResult,
+  recordThinkingTraining,
+  getThinkingMine,
+  getEnglishLevels,
+  getEnglishPassages,
+  getEnglishPassage,
+  getDivinationCities,
+  getDivinationCulture,
+  getDivinationSigns,
+  getTarotSpreads,
+  getTarotCards,
+  drawTarot,
+  getAstrologyChart,
+  getAstrologySynastry,
+  getIChingHexagrams,
+  castIChing,
+  getDivinationRecords,
+  getDivinationRecord,
+  deleteDivinationRecord,
+  interpretDivination,
+  drawFortune,
+  analyzeDream,
+  getDreamHot
 }

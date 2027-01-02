@@ -1,0 +1,149 @@
+.page-english-list {
+  padding-top: 20rpx;
+  background: #FBFAF6;
+}
+
+.list-head {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  margin: 0 30rpx;
+  padding: 24rpx 28rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(140deg, #FFFDF8, #F5EFE3);
+  border: 2rpx solid #EFE6D4;
+}
+.level-badge {
+  flex: none;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 26rpx;
+  background: #E85D4A;
+  color: #FFFFFF;
+  font-size: 36rpx;
+  font-weight: 800;
+  line-height: 96rpx;
+  text-align: center;
+  letter-spacing: 1rpx;
+}
+.head-name {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #3F3A34;
+}
+.head-sub {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: #9A9084;
+}
+
+.type-tabs {
+  display: flex;
+  gap: 16rpx;
+  margin: 24rpx 30rpx 0;
+}
+.type-tab {
+  flex: 1;
+  height: 76rpx;
+  line-height: 76rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #EDE4D4;
+  color: #8A8175;
+  font-size: 27rpx;
+  font-weight: 600;
+  text-align: center;
+  box-sizing: border-box;
+}
+.type-tab.active {
+  background: #3F3A34;
+  border-color: #3F3A34;
+  color: #FFFFFF;
+}
+
+.state-box,
+.empty-box {
+  margin: 26rpx 30rpx 0;
+  padding: 70rpx 0;
+  border-radius: 26rpx;
+  background: #FFFFFF;
+  text-align: center;
+  color: #A39A8D;
+  font-size: 25rpx;
+}
+.empty-emoji {
+  font-size: 54rpx;
+  margin-bottom: 12rpx;
+}
+.state-btn {
+  margin: 22rpx auto 0;
+  width: 220rpx;
+  height: 70rpx;
+  line-height: 70rpx;
+  border-radius: 999rpx;
+  background: #E85D4A;
+  color: #FFFFFF;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.passage-list {
+  margin: 24rpx 30rpx 0;
+}
+.passage-card {
+  margin-bottom: 20rpx;
+  padding: 26rpx 26rpx 22rpx;
+  border-radius: 28rpx;
+  background: #FFFFFF;
+  box-shadow: 0 8rpx 22rpx rgba(120, 100, 70, .07);
+}
+.card-hover {
+  opacity: .9;
+  transform: scale(.995);
+}
+.passage-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14rpx;
+}
+.passage-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #3F3A34;
+}
+.passage-arrow {
+  flex: none;
+  color: #C8BBA6;
+  font-size: 42rpx;
+  line-height: 1;
+}
+.passage-source {
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #A89C8B;
+}
+.passage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+.meta-tag {
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  background: #F7F2E8;
+  color: #9A7D55;
+  font-size: 21rpx;
+}
+.list-tip {
+  margin: 20rpx 40rpx 20rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: #BEB4A5;
+  line-height: 1.6;
+}

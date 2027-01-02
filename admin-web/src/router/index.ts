@@ -101,6 +101,30 @@ const router = createRouter({
           meta: { title: '接龙管理' },
         },
         {
+          path: 'divination',
+          name: 'divination',
+          component: () => import('@/pages/Divination.vue'),
+          meta: { title: '算什么' },
+        },
+        {
+          path: 'english',
+          name: 'english',
+          component: () => import('@/pages/English.vue'),
+          meta: { title: '单向历' },
+        },
+        {
+          path: 'thinking',
+          name: 'thinking',
+          component: () => import('@/pages/Thinking.vue'),
+          meta: { title: '思维训练' },
+        },
+        {
+          path: 'personality',
+          name: 'personality',
+          component: () => import('@/pages/Personality.vue'),
+          meta: { title: '性格测试' },
+        },
+        {
           path: 'scripts',
           name: 'scripts',
           component: () => import('@/pages/Scripts.vue'),

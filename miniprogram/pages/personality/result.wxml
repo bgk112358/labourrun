@@ -1,0 +1,69 @@
+<nav-bar title="测试结果" />
+
+<view wx:if="{{loading}}" class="state-box">
+  <view class="state-emoji">🎈</view>
+  <text>正在打开你的结果...</text>
+</view>
+
+<view wx:elif="{{error}}" class="state-box">
+  <view class="state-emoji">🌧️</view>
+  <text>{{error}}</text>
+  <view class="state-btn" bindtap="retryLoad">重新加载</view>
+</view>
+
+<view wx:elif="{{result}}" class="page page-result">
+  <view class="result-hero">
+    <view class="hero-bubble hb1"></view>
+    <view class="hero-bubble hb2"></view>
+    <view class="type-emoji">{{result.typeEmoji}}</view>
+    <view class="type-code">{{result.typeCode}}</view>
+    <view class="type-name">{{result.typeName}}</view>
+    <view class="type-summary">{{result.summary}}</view>
+    <view class="hero-meta">
+      测试于 {{result.completedText}}{{result.durationText ? ' · 用时 ' + result.durationText : ''}}
+    </view>
+  </view>
+
+  <view class="dims-card">
+    <view class="card-head">
+      <text class="card-icon">🍬</text>
+      <text class="card-title">你的性格小维度</text>
+    </view>
+    <view class="dims-list">
+      <view wx:for="{{result.dimensions}}" wx:key="key" class="dim-item">
+        <view class="dim-top">
+          <text class="dim-pole {{item.leftActive ? 'active' : ''}}">{{item.left}} {{item.leftName}}</text>
+          <text class="dim-badge">倾向 {{item.preferred}} · {{item.strength}}</text>
+          <text class="dim-pole {{item.rightActive ? 'active' : ''}}">{{item.right}} {{item.rightName}}</text>
+        </view>
+        <view class="dim-track">
+          <view
+            class="dim-fill {{item.leftActive ? 'left' : 'right'}}"
+            style="width: {{item.preferredPercent}}%;"
+          ></view>
+        </view>
+        <view class="dim-percent">
+          <text>{{item.leftPercent}}%</text>
+          <text>{{item.rightPercent}}%</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-card" wx:for="{{result.sections}}" wx:key="key">
+    <view class="section-head">
+      <text class="section-icon">{{item.icon}}</text>
+      <text class="section-name">{{item.name}}</text>
+    </view>
+    <view class="section-content">{{item.content}}</view>
+  </view>
+
+  <view class="result-actions">
+    <view class="btn ghost" bindtap="restartTest">再测一次</view>
+    <view class="btn primary" bindtap="goBack">返回活动</view>
+  </view>
+
+  <view class="footer-note">
+    非官方性格测试，仅供自我探索与娱乐参考 · 题库来源 MIT 开源项目
+  </view>
+</view>
