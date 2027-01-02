@@ -2,6 +2,14 @@ from app.db.base import Base
 from app.models.activity import Activity, ActivitySession, ActivityStaff
 from app.models.admin import AdminUser, Permission, Role
 from app.models.blacklist import BlacklistEntry
+from app.models.buzzer import (
+    BuzzerAnswer,
+    BuzzerChannel,
+    BuzzerDestroyConfirm,
+    BuzzerMember,
+    BuzzerParticipation,
+    BuzzerRound,
+)
 from app.models.category import Category
 from app.models.content import Banner, Notice
 from app.models.divination import (
@@ -61,6 +69,12 @@ __all__ = [
     "Permission",
     "BlacklistEntry",
     "Category",
+    "BuzzerChannel",
+    "BuzzerMember",
+    "BuzzerRound",
+    "BuzzerParticipation",
+    "BuzzerAnswer",
+    "BuzzerDestroyConfirm",
     "Banner",
     "Notice",
     "Activity",

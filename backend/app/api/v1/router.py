@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     activities,
     auth,
+    buzzer,
     divination,
     english,
     files,
@@ -36,3 +37,4 @@ api_router.include_router(personality.router)
 api_router.include_router(thinking.router)
 api_router.include_router(english.router)
 api_router.include_router(divination.router)
+api_router.include_router(buzzer.router)

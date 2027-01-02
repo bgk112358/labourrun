@@ -2,7 +2,7 @@ const FEATURE_ENTRIES = [
   { key: 'script', label: '剧本杀', icon: '🎭', theme: 'purple' },
   { key: 'survey', label: '问卷星', icon: '📝', theme: 'blue' },
   { key: 'music', label: '静心听', icon: '🎵', theme: 'green' },
-  { key: 'buzzer', label: '快抢答', icon: '⚡', theme: 'orange', placeholder: true },
+  { key: 'buzzer', label: '快抢答', icon: '⚡', theme: 'orange' },
   { key: 'relay', label: '去接龙', icon: '🔗', theme: 'teal' },
   { key: 'personality', label: '测性格', icon: '🔮', theme: 'indigo' },
   { key: 'thinking', label: '思维训练', icon: '🚌', theme: 'orange' },
@@ -50,6 +50,10 @@ Page({
     }
     if (key === 'thinking') {
       wx.navigateTo({ url: '/pages/thinking/index' })
+      return
+    }
+    if (key === 'buzzer') {
+      wx.navigateTo({ url: '/pages/buzzer/index' })
       return
     }
     if (key === 'calendar') {

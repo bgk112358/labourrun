@@ -488,6 +488,67 @@ function getDreamHot() {
   return request({ url: '/divination/dream/hot' })
 }
 
+
+function getBuzzerChannels() {
+  return request({ url: '/buzzer/channels' })
+}
+
+function createBuzzerChannel(payload) {
+  return request({ url: '/buzzer/channels', method: 'POST', data: payload || {} })
+}
+
+function joinBuzzerChannel(payload) {
+  return request({ url: '/buzzer/channels/join', method: 'POST', data: payload || {} })
+}
+
+function getBuzzerChannel(id) {
+  return request({ url: '/buzzer/channels/' + id })
+}
+
+function leaveBuzzerChannel(id) {
+  return request({ url: '/buzzer/channels/' + id + '/leave', method: 'POST', data: {} })
+}
+
+function transferBuzzerOwner(id, payload) {
+  return request({ url: '/buzzer/channels/' + id + '/transfer-owner', method: 'POST', data: payload || {} })
+}
+
+function dissolveBuzzerChannel(id) {
+  return request({ url: '/buzzer/channels/' + id + '/dissolve', method: 'POST', data: {} })
+}
+
+function setBuzzerInitiator(id, payload) {
+  return request({ url: '/buzzer/channels/' + id + '/initiator', method: 'POST', data: payload || {} })
+}
+
+function createBuzzerRound(id, payload) {
+  return request({ url: '/buzzer/channels/' + id + '/rounds', method: 'POST', data: payload || {} })
+}
+
+function startBuzzerRound(channelId, roundId) {
+  return request({ url: '/buzzer/channels/' + channelId + '/rounds/' + roundId + '/start', method: 'POST', data: {} })
+}
+
+function buzzBuzzerRound(channelId, roundId) {
+  return request({ url: '/buzzer/channels/' + channelId + '/rounds/' + roundId + '/buzz', method: 'POST', data: {} })
+}
+
+function submitBuzzerAnswer(channelId, roundId, payload) {
+  return request({ url: '/buzzer/channels/' + channelId + '/rounds/' + roundId + '/answer', method: 'POST', data: payload || {} })
+}
+
+function revealBuzzerRound(channelId, roundId) {
+  return request({ url: '/buzzer/channels/' + channelId + '/rounds/' + roundId + '/reveal', method: 'POST', data: {} })
+}
+
+function judgeBuzzerRound(channelId, roundId, payload) {
+  return request({ url: '/buzzer/channels/' + channelId + '/rounds/' + roundId + '/judge', method: 'POST', data: payload || {} })
+}
+
+function confirmBuzzerDestroy(id) {
+  return request({ url: '/buzzer/channels/' + id + '/destroy-confirm', method: 'POST', data: {} })
+}
+
 module.exports = {
   login,
   bindPhone,
@@ -564,5 +625,20 @@ module.exports = {
   interpretDivination,
   drawFortune,
   analyzeDream,
-  getDreamHot
+  getDreamHot,
+  getBuzzerChannels,
+  createBuzzerChannel,
+  joinBuzzerChannel,
+  getBuzzerChannel,
+  leaveBuzzerChannel,
+  transferBuzzerOwner,
+  dissolveBuzzerChannel,
+  setBuzzerInitiator,
+  createBuzzerRound,
+  startBuzzerRound,
+  buzzBuzzerRound,
+  submitBuzzerAnswer,
+  revealBuzzerRound,
+  judgeBuzzerRound,
+  confirmBuzzerDestroy
 }

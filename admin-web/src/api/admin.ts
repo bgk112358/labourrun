@@ -25,6 +25,8 @@ import type {
   AstroHouseAdminItem,
   AstroPlanetAdminItem,
   AstroSignAdminItem,
+  BuzzerChannelAdminDetail,
+  BuzzerChannelAdminItem,
   IChingHexagramAdminItem,
   TarotCardAdminItem,
   TarotSpreadAdminItem,
@@ -878,4 +880,27 @@ export async function updateAdminDreamEntry(
 
 export async function deleteAdminDreamEntry(id: string): Promise<void> {
   await http.delete(`/divination/dream/entries/${id}`)
+}
+
+
+export async function getBuzzerChannels(
+  params: Record<string, unknown> = {},
+): Promise<BuzzerChannelAdminItem[]> {
+  const res = await http.get<{ list: BuzzerChannelAdminItem[] }>('/buzzer/channels', { params })
+  return res.data.list
+}
+
+export async function getBuzzerChannelDetail(id: string): Promise<BuzzerChannelAdminDetail> {
+  const res = await http.get<BuzzerChannelAdminDetail>(`/buzzer/channels/${id}`)
+  return res.data
+}
+
+export async function requestBuzzerDestroy(id: string): Promise<BuzzerChannelAdminItem> {
+  const res = await http.post<BuzzerChannelAdminItem>(`/buzzer/channels/${id}/destroy-request`)
+  return res.data
+}
+
+export async function cancelBuzzerDestroy(id: string): Promise<BuzzerChannelAdminItem> {
+  const res = await http.post<BuzzerChannelAdminItem>(`/buzzer/channels/${id}/destroy-cancel`)
+  return res.data
 }

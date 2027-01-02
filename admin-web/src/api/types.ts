@@ -1326,3 +1326,86 @@ export interface DivinationStats {
     dreamEntries: number
   }
 }
+
+
+export interface BuzzerChannelAdminItem {
+  id: string
+  code: string
+  name: string
+  status: string
+  statusText: string
+  ownerId: string
+  ownerName: string
+  initiatorId?: string | null
+  initiatorName?: string | null
+  memberCount: number
+  onlineCount: number
+  roundStatus: string
+  roundNo?: number | null
+  roundType?: string | null
+  roundQuestion?: string | null
+  createdAtMs: number
+  deletedAtMs?: number | null
+  deleteReason?: string | null
+  destroy?: {
+    requestedAtMs?: number | null
+    forceAtMs?: number | null
+    requestedBy?: string
+    confirmedCount: number
+    totalMembers: number
+  } | null
+}
+
+export interface BuzzerMemberAdminItem {
+  userId: string
+  nickname: string
+  avatarUrl?: string
+  online: boolean
+  isOwner: boolean
+  isInitiator: boolean
+  score: number
+  totalEffectiveMs: number
+  joinedMs: number
+}
+
+export interface BuzzerAnswerAdminItem {
+  id: string
+  userId: string
+  nickname: string
+  option?: string | null
+  answerText?: string | null
+  isCorrect: boolean
+  penaltyMs: number
+  effectiveMs?: number | null
+  submittedMs: number
+}
+
+export interface BuzzerRoundAdminItem {
+  id: string
+  no: number
+  type: string
+  question: string
+  options?: { key: string; text: string }[] | null
+  correctOption?: string | null
+  durationSeconds: number
+  status: string
+  createdBy: string
+  createdByName: string
+  createdAtMs: number
+  startAtMs?: number | null
+  endAtMs?: number | null
+  revealedAtMs?: number | null
+  finishedAtMs?: number | null
+  finishReason?: string | null
+  winnerUserId?: string | null
+  winnerName?: string | null
+  correctAnswerText?: string | null
+  answers: BuzzerAnswerAdminItem[]
+}
+
+export interface BuzzerChannelAdminDetail extends BuzzerChannelAdminItem {
+  members: BuzzerMemberAdminItem[]
+  confirms: { userId: string; nickname: string; confirmedAtMs: number }[]
+  rounds: BuzzerRoundAdminItem[]
+  onlineUserIds: string[]
+}

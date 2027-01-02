@@ -107,6 +107,12 @@ const router = createRouter({
           meta: { title: '算什么' },
         },
         {
+          path: 'buzzer',
+          name: 'buzzer',
+          component: () => import('@/pages/Buzzer.vue'),
+          meta: { title: '快抢答' },
+        },
+        {
           path: 'english',
           name: 'english',
           component: () => import('@/pages/English.vue'),

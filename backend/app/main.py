@@ -22,6 +22,7 @@ from app.core.exceptions import (
 from app.core.logging import setup_logging
 from app.core.middleware import OperationLogMiddleware, TraceIdMiddleware
 from app.db.session import SessionLocal, dispose_engine
+from app.services import buzzer as buzzer_service
 from app.services.admin_auth import bootstrap_admin
 from app.services.c_end_script_rooms import expire_overdue_rooms
 from app.services.messages import run_auto_reminders
@@ -58,6 +59,17 @@ async def _auto_reminder_loop() -> None:
             logger.exception("activity auto-reminder loop failed")
 
 
+async def _buzzer_expire_loop() -> None:
+    while True:
+        try:
+            await buzzer_service.process_expired_tasks()
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("buzzer expire loop failed")
+        await asyncio.sleep(0.5)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging(settings.log_level)
@@ -76,12 +88,14 @@ async def lifespan(app: FastAPI):
         logger.exception("admin bootstrap failed")
     expire_task = asyncio.create_task(_expire_script_rooms_loop())
     reminder_task = asyncio.create_task(_auto_reminder_loop())
+    buzzer_task = asyncio.create_task(_buzzer_expire_loop())
     try:
         yield
     finally:
         expire_task.cancel()
         reminder_task.cancel()
-        for task in (expire_task, reminder_task):
+        buzzer_task.cancel()
+        for task in (expire_task, reminder_task, buzzer_task):
             try:
                 await task
             except asyncio.CancelledError:

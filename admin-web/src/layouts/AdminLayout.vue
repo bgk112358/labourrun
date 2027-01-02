@@ -6,6 +6,7 @@ import {
   Collection,
   DataBoard,
   DocumentChecked,
+  Lightning,
   Link,
   MagicStick,
   Memo,
@@ -63,6 +64,11 @@ const canViewSurveys = computed(() => {
 const canManageDivination = computed(() => {
   const permissions = auth.admin?.permissions || []
   return permissions.includes('*') || permissions.includes('divination:manage')
+})
+
+const canManageBuzzer = computed(() => {
+  const permissions = auth.admin?.permissions || []
+  return permissions.includes('*') || permissions.includes('buzzer:manage')
 })
 
 const canManageEnglish = computed(() => {
@@ -158,6 +164,10 @@ function handleCommand(command: string) {
         <el-menu-item v-if="canManageDivination" index="/divination">
           <el-icon><Star /></el-icon>
           <span>算什么</span>
+        </el-menu-item>
+        <el-menu-item v-if="canManageBuzzer" index="/buzzer">
+          <el-icon><Lightning /></el-icon>
+          <span>快抢答</span>
         </el-menu-item>
         <el-menu-item v-if="canManageEnglish" index="/english">
           <el-icon><Collection /></el-icon>

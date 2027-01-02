@@ -5,6 +5,7 @@ from app.api.admin.endpoints import (
     admins,
     auth,
     blacklist,
+    buzzer,
     categories,
     checkins,
     content,
@@ -39,6 +40,7 @@ admin_router.include_router(personality.router)
 admin_router.include_router(thinking.router)
 admin_router.include_router(english.router)
 admin_router.include_router(divination.router)
+admin_router.include_router(buzzer.router)
 admin_router.include_router(messages.router)
 admin_router.include_router(checkins.router)
 admin_router.include_router(users.router)

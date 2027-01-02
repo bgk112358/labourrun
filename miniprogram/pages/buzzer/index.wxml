@@ -1,0 +1,92 @@
+<nav-bar title="快抢答" background="#FFFFFF" color="#1F2937" />
+
+<view class="page page-buzzer-lobby">
+  <view class="hero">
+    <view class="hero-icon">⚡</view>
+    <view class="hero-title">快抢答</view>
+    <view class="hero-sub">创建或加入频道，红灯变绿灯，手速与知识一起在线</view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">创建频道</view>
+    <view class="form-row">
+      <input
+        class="input"
+        value="{{channelName}}"
+        maxlength="20"
+        placeholder="输入频道名称（20字以内）"
+        placeholder-class="input-placeholder"
+        bindinput="onNameInput"
+      />
+      <view class="primary-btn {{creating ? 'disabled' : ''}}" bindtap="createChannel">
+        {{creating ? '创建中...' : '创建'}}
+      </view>
+    </view>
+    <view class="form-tip">创建人默认成为发起人，进入频道后可指定其他成员发起抢答</view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">频道号加入</view>
+    <view class="form-row">
+      <input
+        class="input"
+        type="number"
+        value="{{joinCode}}"
+        maxlength="6"
+        placeholder="输入6位频道号"
+        placeholder-class="input-placeholder"
+        bindinput="onCodeInput"
+      />
+      <view class="join-btn {{joining ? 'disabled' : ''}}" bindtap="joinByCode">
+        {{joining ? '加入中...' : '加入'}}
+      </view>
+    </view>
+  </view>
+
+  <view class="lobby-head">
+    <view class="lobby-title">频道大厅</view>
+    <view class="lobby-count">{{channels.length}} 个频道</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <text>{{error}}</text>
+    <view class="retry-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <view wx:elif="{{!channels.length}}" class="empty-box">
+    <view class="empty-icon">📢</view>
+    <view>还没有频道，创建一个开始抢答吧</view>
+  </view>
+
+  <view wx:else class="channel-list">
+    <view
+      class="channel-card"
+      wx:for="{{channels}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="joinChannel"
+      hover-class="card-hover"
+    >
+      <view class="channel-main">
+        <view class="channel-name-row">
+          <text class="channel-name">{{item.name}}</text>
+          <text class="status-tag status-{{item.roundStatus}}">{{item.statusText}}</text>
+        </view>
+        <view class="channel-meta">频道号 {{item.code}} · 创建人 {{item.ownerName}}</view>
+        <view class="channel-meta">{{item.memberCount}} 人参与 · {{item.onlineCount}} 人在线</view>
+      </view>
+      <view class="channel-action {{item.joined ? 'enter' : ''}}">{{item.joined ? '进入' : '加入'}}</view>
+    </view>
+  </view>
+
+  <view class="rule-card">
+    <view class="rule-title">玩法说明</view>
+    <view class="rule-line">· 创建人可指定频道内任意成员为发起人，发起人负责出题与判定</view>
+    <view class="rule-line">· 红灯时点击抢答按钮会被罚时 1 秒；绿灯后开始抢答</view>
+    <view class="rule-line">· 文字题全员可抢答一次，答案揭晓前隐藏为 ***，由发起人选出正确用户</view>
+    <view class="rule-line">· 选择题直接点选项提交，答错罚时 3 秒后可重选；最先答对者停止本题</view>
+    <view class="rule-line">· 每题默认 60 秒倒计时，每答对一题累计 1 分</view>
+  </view>
+</view>

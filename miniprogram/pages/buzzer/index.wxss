@@ -1,0 +1,230 @@
+page {
+  background: #FFF6F0;
+}
+
+.page-buzzer-lobby {
+  min-height: 100vh;
+  padding: 20rpx 30rpx calc(50rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #FFEFE3 0%, #FFF8F3 42%, #F7F8FA 100%);
+  box-sizing: border-box;
+  color: #1F2937;
+}
+
+.hero {
+  padding: 24rpx 10rpx 20rpx;
+  text-align: center;
+}
+.hero-icon {
+  font-size: 72rpx;
+  line-height: 1;
+}
+.hero-title {
+  margin-top: 8rpx;
+  font-size: 44rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+  color: #1F2937;
+}
+.hero-sub {
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: #8A94A6;
+}
+
+.panel {
+  margin-top: 18rpx;
+  padding: 24rpx;
+  border-radius: 26rpx;
+  background: #FFFFFF;
+  box-shadow: 0 8rpx 24rpx rgba(249, 115, 22, .08);
+}
+.panel-title {
+  margin-bottom: 14rpx;
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+  padding: 0 22rpx;
+  border-radius: 20rpx;
+  background: #FFF7F2;
+  border: 2rpx solid #FFE0CC;
+  font-size: 26rpx;
+  color: #1F2937;
+  box-sizing: border-box;
+}
+.input-placeholder {
+  color: #B9C0CC;
+}
+.primary-btn {
+  flex: none;
+  width: 160rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  border-radius: 20rpx;
+  background: linear-gradient(135deg, #FF8A3D, #FF5A2A);
+  color: #FFFFFF;
+  font-size: 27rpx;
+  font-weight: 700;
+  box-shadow: 0 8rpx 18rpx rgba(255, 90, 42, .25);
+}
+.join-btn {
+  flex: none;
+  width: 160rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  border-radius: 20rpx;
+  background: linear-gradient(135deg, #5B9BFF, #2F6BFF);
+  color: #FFFFFF;
+  font-size: 27rpx;
+  font-weight: 700;
+  box-shadow: 0 8rpx 18rpx rgba(47, 107, 255, .22);
+}
+.disabled {
+  opacity: .6;
+}
+.form-tip {
+  margin-top: 12rpx;
+  font-size: 21rpx;
+  color: #A0A8B7;
+}
+
+.lobby-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 26rpx 6rpx 12rpx;
+}
+.lobby-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+.lobby-count {
+  font-size: 22rpx;
+  color: #A0A8B7;
+}
+
+.state-box,
+.empty-box {
+  padding: 90rpx 0;
+  text-align: center;
+  color: #9AA3B2;
+  font-size: 25rpx;
+  line-height: 1.6;
+}
+.retry-btn {
+  margin: 20rpx auto 0;
+  width: 200rpx;
+  height: 68rpx;
+  line-height: 68rpx;
+  border-radius: 999rpx;
+  background: #FF6B35;
+  color: #FFFFFF;
+  font-size: 24rpx;
+}
+.empty-icon {
+  margin-bottom: 12rpx;
+  font-size: 64rpx;
+}
+
+.channel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+.channel-card {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  box-shadow: 0 6rpx 18rpx rgba(31, 41, 55, .06);
+}
+.channel-main {
+  flex: 1;
+  min-width: 0;
+}
+.channel-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.channel-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+.status-tag {
+  padding: 2rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  background: #F3F4F6;
+  color: #6B7280;
+}
+.status-tag.status-ready {
+  background: rgba(255, 59, 48, .12);
+  color: #E53935;
+}
+.status-tag.status-running {
+  background: rgba(34, 197, 94, .14);
+  color: #16A34A;
+}
+.status-tag.status-judging {
+  background: rgba(59, 130, 246, .12);
+  color: #2563EB;
+}
+.channel-meta {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+.channel-action {
+  flex: none;
+  padding: 12rpx 26rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #FF8A3D, #FF5A2A);
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+.channel-action.enter {
+  background: #EEF2F7;
+  color: #4B5563;
+}
+.card-hover {
+  opacity: .85;
+}
+
+.rule-card {
+  margin-top: 26rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, .72);
+  border: 2rpx dashed #FFD9BF;
+}
+.rule-title {
+  margin-bottom: 8rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #B45309;
+}
+.rule-line {
+  font-size: 21rpx;
+  line-height: 1.75;
+  color: #8A6A55;
+}

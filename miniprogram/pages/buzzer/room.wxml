@@ -1,0 +1,362 @@
+<nav-bar title="{{channel ? channel.name : '快抢答频道'}}" background="#FFFFFF" color="#1F2937" />
+
+<view class="page page-buzzer-room">
+  <view wx:if="{{loading}}" class="state-box">正在进入频道...</view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <view class="error-icon">😵</view>
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="backToLobby">返回频道大厅</view>
+  </view>
+
+  <block wx:elif="{{channel}}">
+    <!-- 频道信息 -->
+    <view class="top-card">
+      <view class="top-row">
+        <view class="channel-name">{{channel.name}}</view>
+        <view class="ws-state {{wsConnected ? 'on' : 'off'}}">{{wsText}}</view>
+      </view>
+      <view wx:if="{{wsError}}" class="ws-error">实时连接失败：{{wsError}}，已自动切换定时刷新</view>
+      <view class="top-meta">
+        频道号 {{channel.code}}
+        <text class="copy-btn" bindtap="copyCode">复制</text>
+        · {{channel.memberCount}} 人参与 · {{channel.onlineCount}} 人在线
+      </view>
+      <view class="top-meta">创建人：{{channel.ownerName}} · 发起人：{{channel.initiatorName || '未指定'}}</view>
+      <view class="top-actions">
+        <button class="mini-btn share-btn" open-type="share">邀请好友</button>
+        <view wx:if="{{isOwner && !activeRound}}" class="mini-btn" bindtap="openInitiatorPicker">
+          {{channel.initiatorId ? '更换发起人' : '指定发起人'}}
+        </view>
+        <view wx:if="{{isOwner}}" class="mini-btn" bindtap="openTransferPicker">转让创建人</view>
+        <view wx:if="{{isOwner}}" class="mini-btn danger" bindtap="dissolveChannel">解散频道</view>
+        <view wx:if="{{!isOwner}}" class="mini-btn danger" bindtap="leaveChannel">退出频道</view>
+      </view>
+    </view>
+
+    <!-- 尚无题目 -->
+    <view wx:if="{{!round}}" class="empty-round-card">
+      <view class="empty-round-icon">🎯</view>
+      <view class="empty-round-title">{{isInitiator ? '频道已就绪，出题开始抢答吧' : '等待发起人出题'}}</view>
+      <view wx:if="{{!channel.initiatorId}}" class="empty-round-tip">当前还没有发起人，请创建人先指定发起人</view>
+      <view wx:if="{{isInitiator}}" class="primary-btn empty-btn" bindtap="openQuestionForm">出题</view>
+    </view>
+
+    <!-- 当前题目 -->
+    <view wx:if="{{round}}" class="round-card">
+      <view class="round-head">
+        <view class="round-no">第 {{round.no}} 题 · {{round.type === 'text' ? '文字回答' : '选择题'}}</view>
+        <view class="round-state state-{{round.status}}">
+          {{round.status === 'ready' ? '红灯准备' : round.status === 'running' ? '绿灯抢答中' : round.status === 'judging' ? '待判定' : '已结束'}}
+        </view>
+      </view>
+
+      <!-- 红灯准备 -->
+      <block wx:if="{{round.status === 'ready'}}">
+        <view wx:if="{{isInitiator}}" class="ready-initiator">
+          <view class="preview-tip">题目预览（其他成员暂时看不到，点击开始后公开）</view>
+          <view class="question-text">{{round.question}}</view>
+          <view wx:if="{{round.type === 'choice'}}" class="preview-options">
+            <view class="preview-option" wx:for="{{round.options}}" wx:key="key">
+              <text class="preview-option-text">{{item.key}}. {{item.text}}</text>
+              <text wx:if="{{round.correctOption === item.key}}" class="correct-badge">正确答案</text>
+            </view>
+          </view>
+          <view class="ready-meta">答题时长 {{round.durationSeconds}} 秒 · 点击开始后全体同时变绿灯</view>
+          <view class="start-btn" bindtap="startRound">开始抢答</view>
+        </view>
+        <view wx:else class="lamp-area {{myState.eligible ? '' : 'spectator'}}" bindtap="onLightTap">
+          <view class="lamp red {{buzzLoading ? 'pulse' : ''}}">
+            <view class="lamp-core"></view>
+          </view>
+          <view class="lamp-title">红灯 · 等待发起人开始</view>
+          <view wx:if="{{myState.eligible}}" class="lamp-sub {{myState.earlyPenaltyMs ? 'warn' : ''}}">
+            {{myState.earlyPenaltyMs ? '已抢跑，罚时 1 秒' : '未到绿灯点击抢答会被罚时 1 秒'}}
+          </view>
+          <view wx:else class="lamp-sub">本题加入较晚，仅可观看，下一题开始后可参与</view>
+        </view>
+      </block>
+
+      <!-- 绿灯 / 待判定 / 已结束 -->
+      <block wx:if="{{round.status !== 'ready'}}">
+        <view wx:if="{{round.status === 'running'}}" class="green-strip">
+          <view class="green-strip-dot"></view>
+          <text>绿灯已亮 · 抢答进行中</text>
+        </view>
+        <view class="question-text">{{round.question}}</view>
+
+        <view wx:if="{{round.type === 'choice'}}" class="choice-options">
+          <view
+            wx:for="{{optionItems}}"
+            wx:key="key"
+            class="choice-option {{item.wrong ? 'wrong' : ''}} {{item.showCorrect ? 'correct' : ''}} {{item.disabled ? 'disabled' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="chooseOption"
+          >
+            <view class="choice-key">{{item.key}}</view>
+            <view class="choice-text">{{item.text}}</view>
+            <view wx:if="{{item.showCorrect}}" class="correct-badge">正确答案</view>
+            <view wx:elif="{{item.correctNow}}" class="correct-badge">正确答案</view>
+            <view wx:elif="{{item.wrong}}" class="wrong-badge">已答错</view>
+          </view>
+        </view>
+
+        <view class="timer-row">
+          <view wx:if="{{round.status === 'running'}}" class="timer {{remainSec <= 10 ? 'urgent' : ''}}">
+            剩余 {{remainSec}} 秒
+          </view>
+          <view wx:elif="{{round.status === 'judging'}}" class="timer judging">已停止抢答，等待发起人判定</view>
+          <view wx:else class="timer finished">
+            {{round.finishReason === 'correct' ? '已有正确答案，本题结束' : round.finishReason === 'timeout' ? '时间到，本题结束' : round.finishReason === 'judged' ? '发起人已判定' : round.finishReason === 'no_answer' ? '发起人判定无人答对' : '本题已结束'}}
+          </view>
+          <view wx:if="{{round.status === 'running' && round.endAtMs && remainSec <= 0}}" class="settling">结算中...</view>
+        </view>
+
+        <!-- 文字题区域 -->
+        <block wx:if="{{round.type === 'text'}}">
+          <view wx:if="{{round.status === 'running' && !isInitiator && myState.eligible}}" class="text-answer-area">
+            <block wx:if="{{!myState.buzzedMs && !myState.submitted}}">
+              <view class="buzzer-btn green {{buzzLoading ? 'pulse' : ''}}" bindtap="onLightTap">抢答</view>
+              <view class="buzzer-hint">绿灯已亮，点击抢答后输入答案（每人一次，提交后不可修改）</view>
+            </block>
+            <block wx:elif="{{myState.buzzedMs && !myState.submitted}}">
+              <view class="buzzer-opened">已抢答，请在剩余时间内填写答案</view>
+              <textarea
+                class="answer-input"
+                value="{{answerDraft}}"
+                maxlength="300"
+                placeholder="输入你的答案..."
+                placeholder-class="input-placeholder"
+                bindinput="onAnswerInput"
+                auto-height
+              ></textarea>
+              <view class="submit-btn {{submitLoading ? 'disabled' : ''}}" bindtap="submitTextAnswer">
+                {{submitLoading ? '提交中...' : '提交答案'}}
+              </view>
+            </block>
+            <block wx:else>
+              <view class="submitted-tip">✅ 已提交答案，等待揭晓</view>
+            </block>
+          </view>
+          <view wx:if="{{round.status === 'running' && !isInitiator && !myState.eligible}}" class="spectator-tip">
+            本题加入较晚，仅可观看，下一题开始后可参与
+          </view>
+          <view wx:if="{{round.status === 'running' && isInitiator}}" class="initiator-running">
+            <view class="initiator-tip">发起人本轮不参与抢答</view>
+            <view class="ghost-btn" bindtap="revealRound">提前揭晓答案</view>
+          </view>
+          <view wx:if="{{round.status === 'judging' && isInitiator}}" class="judge-bar">
+            <view class="judge-tip">已揭晓全部答案，请选择正确用户（或选择无人答对）</view>
+            <view class="ghost-btn danger" bindtap="judgeNone">无人答对</view>
+          </view>
+          <view wx:if="{{round.status === 'judging' && !isInitiator}}" class="spectator-tip">
+            答案已揭晓，等待发起人判定正确用户
+          </view>
+
+          <view wx:if="{{round.answers && round.answers.length}}" class="answer-rank">
+            <view class="rank-title">抢答排名（{{round.answers.length}} 人）</view>
+            <view class="rank-row {{item.isCorrect ? 'correct' : ''}}" wx:for="{{round.answers}}" wx:key="id">
+              <view class="rank-no">{{item.rank}}</view>
+              <view class="rank-main">
+                <view class="rank-user">
+                  {{item.nickname}}
+                  <text wx:if="{{item.penaltyMs}}" class="penalty-tag">罚时1秒</text>
+                  <text wx:if="{{item.isCorrect}}" class="correct-text-tag">正确用户</text>
+                </view>
+                <view class="rank-meta">有效用时 {{item.effectiveMs}} ms</view>
+                <view wx:if="{{item.hidden}}" class="rank-answer hidden">***</view>
+                <view wx:else class="rank-answer">{{item.answerText}}</view>
+              </view>
+              <view wx:if="{{round.status === 'judging' && isInitiator}}" class="judge-btn" data-id="{{item.id}}" bindtap="judgeAnswer">
+                选为正确
+              </view>
+            </view>
+          </view>
+          <view wx:elif="{{round.status === 'running'}}" class="answer-empty">
+            还没有人提交答案，抢答后的答案会以 *** 出现在排名中
+          </view>
+          <view wx:elif="{{round.status === 'judging'}}" class="answer-empty">
+            本题暂无有效答案，可点击“无人答对”结束
+          </view>
+        </block>
+
+        <!-- 选择题提示 -->
+        <block wx:if="{{round.type === 'choice'}}">
+          <view wx:if="{{round.status === 'running' && !isInitiator && !myState.eligible}}" class="spectator-tip">
+            本题加入较晚，仅可观看，下一题开始后可参与
+          </view>
+          <view wx:if="{{round.status === 'running' && isInitiator}}" class="initiator-tip center">
+            发起人本轮不参与抢答，等待成员作答
+          </view>
+          <view wx:if="{{round.status === 'running' && !isInitiator && myState.eligible && lockRemainSec > 0}}" class="lock-tip">
+            {{lockLabel}}，请 {{lockRemainSec}} 秒后再作答
+          </view>
+          <view wx:if="{{round.status === 'running' && !isInitiator && myState.eligible && lockRemainSec <= 0}}" class="choice-hint">
+            点击选项即抢答提交；答错罚时 3 秒后可重选其他选项
+          </view>
+        </block>
+
+        <!-- 本题结果 -->
+        <view wx:if="{{round.status === 'finished'}}" class="result-panel">
+          <view wx:if="{{round.winnerUserId}}" class="winner-box">
+            <view class="winner-icon">🏆</view>
+            <view class="winner-name">正确用户：{{round.winnerName}}</view>
+            <view class="winner-answer">
+              正确答案：{{round.type === 'text' ? round.correctAnswerText : round.correctOption}}
+            </view>
+          </view>
+          <view wx:else class="winner-box none">
+            <view class="winner-icon">📭</view>
+            <view class="winner-name">本题无人答对</view>
+            <view wx:if="{{round.type === 'choice' && round.correctOption}}" class="winner-answer">
+              正确答案：{{round.correctOption}}
+            </view>
+          </view>
+          <view wx:if="{{isInitiator}}" class="primary-btn next-btn" bindtap="openQuestionForm">出下一题</view>
+          <view wx:else class="waiting-next">等待发起人出下一题</view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 积分榜 -->
+    <view class="card">
+      <view class="card-title">🏆 累计积分榜</view>
+      <view
+        class="lb-row {{item.userId === viewer.userId ? 'self' : ''}}"
+        wx:for="{{leaderboard}}"
+        wx:key="userId"
+      >
+        <view class="lb-rank rank-{{item.rank}}">{{item.rank}}</view>
+        <image wx:if="{{item.avatarUrl}}" class="lb-avatar" src="{{item.avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="lb-avatar fallback">{{item.initial}}</view>
+        <view class="lb-main">
+          <view class="lb-name-row">
+            <text class="lb-name">{{item.nickname}}</text>
+            <text wx:if="{{item.userId === viewer.userId}}" class="self-tag">我</text>
+            <text wx:if="{{item.isOwner}}" class="role-tag owner">创建人</text>
+            <text wx:if="{{item.isInitiator}}" class="role-tag initiator">发起人</text>
+            <text wx:if="{{item.online}}" class="online-dot">在线</text>
+          </view>
+          <view class="lb-sub">累计有效用时 {{item.totalEffectiveMs}} ms</view>
+        </view>
+        <view class="lb-score">{{item.score}} 分</view>
+      </view>
+    </view>
+
+    <!-- 历史题目 -->
+    <view wx:if="{{history.length}}" class="card">
+      <view class="card-title">📜 历史题目</view>
+      <view class="history-item" wx:for="{{history}}" wx:key="roundId">
+        <view class="history-top">第 {{item.no}} 题 · {{item.typeText}}</view>
+        <view class="history-q">{{item.question}}</view>
+        <view class="history-res">{{item.resultText}}</view>
+      </view>
+    </view>
+
+    <view class="rule-note">快抢答以服务器时间为准；罚时、排名与判定结果由后台原子计算</view>
+
+    <!-- 销毁确认遮罩 -->
+    <view wx:if="{{channel.status === 'pending_delete' && channel.destroy}}" class="destroy-mask">
+      <view class="destroy-panel">
+        <view class="destroy-icon">⚠️</view>
+        <view class="destroy-title">频道待销毁</view>
+        <view class="destroy-desc">管理员申请销毁该频道。所有成员确认后立即销毁；倒计时结束仍未全部确认将强制销毁。</view>
+        <view class="destroy-progress">已确认 {{channel.destroy.confirmedCount}} / {{channel.destroy.totalMembers}} 人</view>
+        <view class="destroy-countdown">剩余 {{destroyRemainSec}} 秒</view>
+        <view wx:if="{{channel.destroy.confirmedByViewer}}" class="destroy-done">✅ 你已确认，等待其他成员确认</view>
+        <view wx:else class="destroy-btn" bindtap="confirmDestroy">确认销毁频道</view>
+      </view>
+    </view>
+
+    <!-- 出题弹层 -->
+    <view wx:if="{{showQuestionForm}}" class="modal-mask" bindtap="closeQuestionForm">
+      <view class="question-panel" catchtap="noop">
+        <view class="panel-head">
+          <text class="panel-title">出题</text>
+          <text class="panel-close" bindtap="closeQuestionForm">×</text>
+        </view>
+        <view class="type-row">
+          <view class="type-item {{qType === 'text' ? 'active' : ''}}" data-type="text" bindtap="onQTypeTap">文字回答</view>
+          <view class="type-item {{qType === 'choice' ? 'active' : ''}}" data-type="choice" bindtap="onQTypeTap">选择题</view>
+        </view>
+        <textarea
+          class="q-question"
+          value="{{qQuestion}}"
+          maxlength="500"
+          placeholder="输入题目内容"
+          placeholder-class="input-placeholder"
+          bindinput="onQQuestionInput"
+          auto-height
+        ></textarea>
+        <block wx:if="{{qType === 'choice'}}">
+          <view class="q-option-row" wx:for="{{qOptions}}" wx:key="key">
+            <text class="q-option-key">{{item.key}}</text>
+            <input
+              class="q-option-input"
+              value="{{item.value}}"
+              maxlength="100"
+              placeholder="{{index < 2 ? '必填选项' : '选填，末尾留空不显示'}}"
+              placeholder-class="input-placeholder"
+              data-index="{{index}}"
+              bindinput="onQOptionInput"
+            />
+          </view>
+          <view class="q-correct-row">
+            <text class="q-correct-label">正确答案</text>
+            <view
+              wx:for="{{qOptionKeys}}"
+              wx:key="*this"
+              class="q-correct-chip {{qCorrect === item ? 'active' : ''}}"
+              data-key="{{item}}"
+              bindtap="onQCorrectTap"
+            >{{item}}</view>
+          </view>
+        </block>
+        <view class="q-duration-row">
+          <text class="q-duration-label">答题时长（秒）</text>
+          <input
+            class="q-duration-input"
+            type="number"
+            value="{{qDuration}}"
+            maxlength="3"
+            bindinput="onQDurationInput"
+          />
+          <text class="q-duration-tip">10-300 秒，默认 60 秒</text>
+        </view>
+        <view class="primary-btn q-submit {{qSubmitting ? 'disabled' : ''}}" bindtap="submitQuestion">
+          {{qSubmitting ? '发布中...' : '发布题目（红灯准备）'}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 成员选择弹层 -->
+    <view wx:if="{{showMemberPicker}}" class="modal-mask" bindtap="closeMemberPicker">
+      <view class="picker-panel" catchtap="noop">
+        <view class="panel-head">
+          <text class="panel-title">{{pickerTitle}}</text>
+          <text class="panel-close" bindtap="closeMemberPicker">×</text>
+        </view>
+        <scroll-view scroll-y class="picker-list">
+          <view
+            class="picker-item"
+            wx:for="{{pickerMembers}}"
+            wx:key="userId"
+            data-user-id="{{item.userId}}"
+            bindtap="pickMember"
+          >
+            <text class="picker-name">{{item.nickname}}{{item.isSelf ? '（我）' : ''}}</text>
+            <view class="picker-tags">
+              <text wx:if="{{item.isOwner}}" class="role-tag owner">创建人</text>
+              <text wx:if="{{item.isInitiator}}" class="role-tag initiator">当前发起人</text>
+            </view>
+          </view>
+        </scroll-view>
+        <view
+          wx:if="{{pickerMode === 'initiator' && channel.initiatorId}}"
+          class="picker-clear"
+          bindtap="clearInitiator"
+        >暂不指定发起人（收回）</view>
+      </view>
+    </view>
+  </block>
+</view>

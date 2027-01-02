@@ -34,6 +34,8 @@
     "pages/divination/interpret",
     "pages/divination/fortune",
     "pages/divination/dream",
+    "pages/buzzer/index",
+    "pages/buzzer/room",
     "pages/music/index",
     "pages/activity/detail",
     "pages/registration/form",
